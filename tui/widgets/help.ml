@@ -19,7 +19,7 @@ let section_image (s : Keys.section) =
 let overlay size screen =
   let footer =
     Canvas.hjoin ~sep:(Canvas.space ~back:bg 3)
-      [ Paint.key_hint ~back:bg "? / Esc" "close"; Paint.key_hint ~back:bg "q" "quit" ]
+      [ Paint.key_hint ~back:bg "F1 / ? / Esc" "close"; Paint.key_hint ~back:bg "q" "quit" ]
   in
   let blocks = List.map section_image Keys.sections in
   let rows =

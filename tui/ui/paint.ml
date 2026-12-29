@@ -167,6 +167,55 @@ let filter_expr ?(back = Theme.surface) ?caret ?force_kind text =
     I.(body <|> Canvas.text ~back Theme.caret_style " ")
   else body
 
+(* ── weekly calendar slot styling (single funnel for detailed + compact calendars) ── *)
+let slot_attr ?(back = Theme.surface) (f : Frame.t) (e : Week.entry) =
+  let base =
+    let k = Theme.of_slot_kind e.kind in
+    if e.counted then k else Theme.on k Theme.italic
+  in
+  if Frame.is_selected f e.code then Theme.on base Theme.selected_emphasis
+  else if Frame.is_neighbour f e.code then
+    Theme.on (Theme.on back base) Theme.neighbour_emphasis
+  else Theme.on back base
+
+let slot_legend ?(back = Theme.surface) () =
+  let item attr label =
+    I.(Canvas.text ~back attr "■" <|> Canvas.text ~back Theme.dim (" " ^ label))
+  in
+  Canvas.hjoin ~sep:(Canvas.space ~back 2)
+    [
+      item Theme.slot_lecture "lecture";
+      item Theme.slot_exercises "exercises";
+      item Theme.slot_lab "lab";
+      item Theme.clash "clash";
+    ]
+
+(* ── formal constraint row (single funnel for course + global solver constraints) ── *)
+let constraint_cells ?(back = Theme.surface) (c : Constraint.t) =
+  let mark =
+    match c.status with
+    | Satisfied -> "✓"
+    | Advisory -> "!"
+    | Violated -> "✗"
+  in
+  let kind_tag =
+    match c.kind with
+    | Hard -> "hard"
+    | Soft -> "soft"
+  in
+  let stat_attr = Theme.of_constraint_status c.status in
+  let detail_attr =
+    match c.status with
+    | Satisfied -> Theme.dim
+    | Advisory | Violated -> stat_attr
+  in
+  [
+    Canvas.Table.text ~back ~attr:stat_attr mark;
+    Canvas.Table.text ~back ~attr:(Theme.of_constraint_kind c.kind) kind_tag;
+    Canvas.Table.text ~back ~attr:Theme.plain c.formula;
+    Canvas.Table.text ~back ~attr:detail_attr c.detail;
+  ]
+
 (* ── keybinding hints (single funnel for status bar and all popups) ── *)
 let key_hint ?(back = Theme.surface) k desc =
   I.(Canvas.text ~back Theme.strong k <|> Canvas.text ~back Theme.dim (" " ^ desc))

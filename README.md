@@ -28,9 +28,9 @@ To use it for another degree, list your plans in `config.sexp`, run `python3 too
 
 ## Keys
 
-Press `?` at any time inside the TUI for the full keybinding overlay.
+Press `F1` (or `?`) at any time inside the TUI for the full command help overlay.
 
-`↑↓` course · `Space` cycle in → maybe → out · `←→` slide a course to another semester (this pins it) · `a` unpin · `1 2 3 + -` rate · `0` unrate · `o` course page · `/` filter · `c` constraints · `w` next layout · `Tab` focus a widget · `[ ]` move it · `< >` resize it · `f` flip its split · `s` save · `u` undo · `q` quit · `?` help
+`↑↓` course · `Space` cycle in → maybe → out · `←→` slide a course to another semester (this pins it) · `a` unpin · `1 2 3 + -` rate · `0` unrate · `o` course page · `/` filter · `c` solver & constraints · `w` next layout · `Tab` focus a widget · `[ ]` move it · `< >` resize it · `f` flip its split · `s` save · `u` undo · `q` quit · `F1` / `?` help
 
 ## Filtering the catalogue
 
@@ -69,15 +69,16 @@ Combine predicates with `(all ...)`, `(any ...)` and `(not ...)`, just as in
 For example, find unchosen courses worth at least four credits in either of two departments with
 `(all (status out) (ects >= 4) (any (department CS) (department MATH)))`.
 
-## Scheduling constraints
+## Solver & constraints
 
-Press **c** to open the scheduling constraints overlay for the selected course
-(and press **c** or **Esc** to close it). While it is open, you can still move
-with **↑↓**, slide with **←→**, cycle with **Space**, or unpin with **a** to
-inspect impacts live. Each row previews one pin independently.
-For an unchosen course the preview assumes you choose it. Tentative courses add
-zero ECTS. The table shows unavailable terms, category and master start dates,
-uncertain offerings, unmet required prerequisites and one-per-semester conflicts.
+Press **c** to open the **Solver & Constraints** overlay for the selected course
+(press **c** or **Esc** to close it). It lists the formal constraint formulas
+for the selected course (offering, level/category start, prerequisites, credit
+cap), simulates pinning the course into every future semester with plain-English
+outcomes (`fits`, `shifts`, `over cap`, `invalid`, `blocked`), and shows the
+global solver invariants across the whole plan. While it is open, you can still
+move with **↑↓**, pin with **←→**, cycle with **Space**, or unpin with **a** to
+inspect impacts live.
 
 For example, `37+8=45/42 → 39/42  NX-422 MA2→MA4` means the proposed pin
 would put 45 credits in a 42-credit semester. The scheduler moves NX-422 to

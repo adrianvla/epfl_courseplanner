@@ -25,7 +25,7 @@ let left_hints (f : Frame.t) =
         hint "a" "unpin";
         hint "c/Esc" "close";
       ]
-  | Some App.Help -> [ hint "?/Esc" "close" ]
+  | Some App.Help -> [ hint "F1/Esc" "close" ]
   | None -> (
       match f.selected with
       | None ->
@@ -66,7 +66,7 @@ let right_status (f : Frame.t) =
           Canvas.text ~back:bg Theme.dim (" · " ^ m.focus);
         ]
   in
-  dirty @ [ layout_info; hint "?" "help" ]
+  dirty @ [ layout_info; hint "F1" "help" ]
 
 let draw (f : Frame.t) w =
   let right = I.(Canvas.hjoin ~sep:gap (right_status f) <|> Canvas.space ~back:bg 1) in

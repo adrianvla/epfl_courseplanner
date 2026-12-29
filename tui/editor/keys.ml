@@ -26,9 +26,9 @@ let sections =
         [
           { keys = "/"; desc = "filter catalogue (Tab, F1)" };
           { keys = "Esc"; desc = "close popup / clear filter" };
-          { keys = "c"; desc = "scheduling constraints" };
+          { keys = "c"; desc = "solver & constraints" };
           { keys = "w"; desc = "switch layout" };
-          { keys = "?"; desc = "toggle keybinding help" };
+          { keys = "F1 / ?"; desc = "toggle command help" };
         ];
     };
     {
@@ -73,7 +73,7 @@ let filter_key : Notty.Unescape.key -> action option = function
   | _ -> None
 
 let help_key : Notty.Unescape.key -> action option = function
-  | `ASCII '?', _ | `Escape, _ | `Enter, _ -> Some (Msg Close_overlay)
+  | `Function 1, _ | `ASCII '?', _ | `Escape, _ | `Enter, _ -> Some (Msg Close_overlay)
   | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
   | _ -> None
 
@@ -95,7 +95,7 @@ let course_action : Notty.Unescape.key -> action option = function
   | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
   | `ASCII 'c', _ -> Some (Msg Constraints)
   | `ASCII '/', _ -> Some (Msg Filter_start)
-  | `ASCII '?', _ -> Some (Msg Toggle_help)
+  | `Function 1, _ | `ASCII '?', _ -> Some (Msg Toggle_help)
   | `ASCII 'w', _ -> Some (Msg Next_layout)
   | _ -> None
 

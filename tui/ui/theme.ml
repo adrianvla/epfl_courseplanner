@@ -22,6 +22,9 @@ let italic = A.(st italic)
 let strong = A.(fg white ++ st bold)
 let required = A.(fg magenta)
 let recommended = A.(fg cyan)
+let slot_lecture = A.(fg lightblue)
+let slot_exercises = A.(fg green)
+let slot_lab = A.(fg magenta)
 let clash = A.(fg white ++ bg red)
 let focus_title = A.(fg black ++ bg lightblack ++ st bold)
 let idle_title = dim
@@ -38,6 +41,20 @@ let dim_italic = A.(dim ++ st italic)
 let of_prereq_kind : Prereq.kind -> A.t = function
   | Required -> required
   | Recommended -> recommended
+
+let of_slot_kind : Slot.kind -> A.t = function
+  | Lecture -> slot_lecture
+  | Exercises -> slot_exercises
+  | Lab -> slot_lab
+
+let of_constraint_status : Constraint.status -> A.t = function
+  | Satisfied -> good
+  | Advisory -> warn
+  | Violated -> bad
+
+let of_constraint_kind : Constraint.kind -> A.t = function
+  | Hard -> accent
+  | Soft -> dim
 
 let of_severity : Check.severity -> A.t = function
   | Blocking -> bad

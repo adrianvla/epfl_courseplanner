@@ -19,7 +19,7 @@ let data =
     "data"
 
 let data = if Sys.file_exists data then data else "../data"
-let widgets = [ "catalogue"; "projection"; "rules"; "detail"; "weeks" ]
+let widgets = Layout_spec.default_widgets
 
 (* ── codes are parsed, not trusted ── *)
 let () =

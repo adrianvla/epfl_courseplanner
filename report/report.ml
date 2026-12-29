@@ -2,7 +2,7 @@
 open Course
 open Table
 
-let widgets = [ "catalogue"; "projection"; "rules"; "detail"; "weeks" ]
+let widgets = Layout_spec.default_widgets
 
 let load dir =
   try Load.folder ~widgets dir

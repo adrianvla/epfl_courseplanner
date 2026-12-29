@@ -46,12 +46,25 @@ let sizes total children =
   List.mapi (fun i k -> if i = last_weighted then k + (total - used) else k) raw
   |> List.map (max 0)
 
+let row_gap = 1
+
+(* widths for a Row: reserve a clean gutter between adjacent panes so highlights never bleed *)
+let row_sizes total cs =
+  let gutters = row_gap * max 0 (List.length cs - 1) in
+  sizes (max 0 (total - gutters)) cs
+
 (* render: each widget name -> a function of its size *)
 let rec render draw tree w h =
   match tree with
   | Widget name -> draw name w h
   | Row cs ->
-      List.map2 (fun (_, c) cw -> render draw c cw h) cs (sizes w cs) |> Notty.I.hcat
+      let panes = List.map2 (fun (_, c) cw -> render draw c cw h) cs (row_sizes w cs) in
+      let rec join = function
+        | [] -> Notty.I.empty
+        | [ p ] -> p
+        | p :: rest -> Notty.I.(p <|> void row_gap h <|> join rest)
+      in
+      join panes
   | Column cs ->
       List.map2 (fun (_, c) ch -> render draw c w ch) cs (sizes h cs) |> Notty.I.vcat
 
@@ -116,7 +129,7 @@ let rec size_of name tree w h =
   | Widget n -> if n = name then Some (w, h) else None
   | Row cs ->
       List.find_map Fun.id
-        (List.map2 (fun (_, c) cw -> size_of name c cw h) cs (sizes w cs))
+        (List.map2 (fun (_, c) cw -> size_of name c cw h) cs (row_sizes w cs))
   | Column cs ->
       List.find_map Fun.id
         (List.map2 (fun (_, c) ch -> size_of name c w ch) cs (sizes h cs))
