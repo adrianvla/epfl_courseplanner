@@ -63,9 +63,14 @@ let is_master x = x.counts.level = Category.Master
 
 (* x could sit in t: maybe offered, after its category's earliest semester, and not a
    master course before the master *)
-let possible p x t =
-  Offer.eval x.info.offer t <> Offer.No
-  && Option.fold ~none:true
-       ~some:(fun t0 -> Sem.index t >= Sem.index t0)
-       x.counts.not_before
-  && ((not (is_master x)) || Profile.is_master p t)
+type restriction = Not_offered | Before_category of Sem.t | Before_master
+
+let restriction p x t =
+  if Offer.eval x.info.offer t = Offer.No then Some Not_offered
+  else
+    match x.counts.not_before with
+    | Some first when Sem.index t < Sem.index first -> Some (Before_category first)
+    | _ when is_master x && not (Profile.is_master p t) -> Some Before_master
+    | _ -> None
+
+let possible p x t = restriction p x t = None

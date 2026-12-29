@@ -1,4 +1,14 @@
+(include_subdirs unqualified)
+
+(library
+ (name planner_ui)
+ (wrapped false)
+ (modules
+  (:standard \ tui))
+ (libraries engine store notty-community))
+
 (executable
  (name tui)
+ (modules tui)
  (public_name tui)
- (libraries engine store notty-community.unix))
+ (libraries planner_ui notty-community.unix))

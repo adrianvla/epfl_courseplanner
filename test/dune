@@ -1,5 +1,5 @@
-(test
- (name test)
- (libraries engine store)
+(tests
+ (names test filter_test placement_test)
+ (libraries engine store planner_ui)
  (deps
   (glob_files %{project_root}/data/*.sexp)))

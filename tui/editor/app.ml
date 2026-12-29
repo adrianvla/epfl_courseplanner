@@ -3,6 +3,8 @@
    where courses land is projected. *)
 open Course
 
+type draft = { editor : Filter_editor.t; previous : Code.t option; previous_top : int }
+
 type model = {
   world : World.t;
   edits : Edit.t list;
@@ -11,11 +13,12 @@ type model = {
   saved_layouts : (string * Layout_spec.t) list;
   current : int;  (** which layout is on screen *)
   focus : string;  (** the focused widget *)
-  cursor : Code.t;
+  cursor : Code.t option;
       (** the selected course; it follows the course when the list re-sorts *)
   top : int;  (** first visible line of the catalogue *)
-  filter : string;  (** catalogue search *)
-  typing : bool;  (** / was pressed: keys go to the search *)
+  filter : Filter_editor.query;
+  draft : draft option;
+  constraints : bool;
   quitting : bool;  (** q with unsaved changes: the next q discards them *)
 }
 
@@ -36,16 +39,21 @@ type msg =
   | Swap of dir
   | Resize of int
   | Flip
-  | Search_start
-  | Search_key of char
-  | Search_back
-  | Search_end of bool  (** true: keep the filter *)
+  | Constraints
+  | Filter_start
+  | Filter_edit of Filter_editor.action
+  | Filter_apply
+  | Filter_cancel
+  | Filter_clear
 
 let state m = Edit.replay m.world.initial m.edits
 let project m st = World.project m.world st
 let courses m = fst (project m (state m))
 let layout m = snd (List.nth m.layouts m.current)
-let selected m = List.find (fun x -> Code.equal (code x) m.cursor) (courses m)
+
+let selected m =
+  Option.bind m.cursor (fun c ->
+      List.find_opt (fun x -> Code.equal (code x) c) (courses m))
 
 (* ── the catalogue: grouped by when a course is given; chosen first, then by priority ── *)
 type group = Autumn_only | Spring_only | Either | History
@@ -66,21 +74,15 @@ let group p x =
 
 let groups = [ Autumn_only; Spring_only; Either; History ]
 
-let matches filter x =
-  filter = ""
-  ||
-  let low = String.lowercase_ascii in
-  let has hay =
-    let hay = low hay and needle = low filter in
-    let n = String.length needle in
-    let rec go i =
-      i + n <= String.length hay && (String.sub hay i n = needle || go (i + 1))
-    in
-    go 0
-  in
-  has (Code.to_string (code x)) || has x.info.name
+let active m =
+  match m.draft with
+  | Some { editor = { parsed = Ok query; _ }; _ } -> query
+  | _ -> m.filter
 
-let ordered m (st : Edit.state) =
+let matches m = Filter.matches m.world.profile (active m).predicate
+
+let ordered m (st : Edit.state) cs =
+  let visible = List.filter (matches m) cs in
   let p = m.world.profile in
   let rank x =
     match x.choice with
@@ -91,11 +93,20 @@ let ordered m (st : Edit.state) =
   let key x = (rank x, -.World.priority m.world st x, Code.to_string (code x)) in
   groups
   |> List.concat_map (fun gr ->
-      List.filter (fun x -> group p x = gr && matches m.filter x) st.courses
+      List.filter (fun x -> group p x = gr) visible
       |> List.stable_sort (fun a b -> compare (key a) (key b)))
 
+let visible m =
+  let st = state m in
+  ordered m st (fst (project m st))
+
+let reconcile m =
+  match visible m with
+  | [] -> { m with cursor = None }
+  | xs when List.exists (fun x -> Some (code x) = m.cursor) xs -> m
+  | x :: _ -> { m with cursor = Some (code x) }
+
 let init world edits layouts =
-  let first = List.hd world.World.initial.courses in
   let m =
     {
       world;
@@ -105,16 +116,15 @@ let init world edits layouts =
       saved_layouts = layouts;
       current = 0;
       focus = "catalogue";
-      cursor = code first;
+      cursor = None;
       top = 0;
-      filter = "";
-      typing = false;
+      filter = Filter_editor.empty;
+      draft = None;
+      constraints = false;
       quitting = false;
     }
   in
-  match ordered m (state m) with
-  | x :: _ -> { m with cursor = code x }
-  | [] -> m
+  reconcile m
 
 (* unsaved = the logs differ in effect, or the layout changed *)
 let dirty m =
@@ -187,46 +197,41 @@ let focus_next m =
   in
   { m with focus = (if List.mem m.focus ws then after ws else List.hd ws) }
 
-(* after the filter changes, keep the cursor on a visible course *)
-let step_to_first m =
-  match ordered m (state m) with
-  | [] -> m
-  | xs when List.exists (fun x -> Code.equal (code x) m.cursor) xs -> m
-  | x :: _ -> { m with cursor = code x }
-
 let update m msg =
-  let st = state m in
-  let x = selected m in
-  let push e = { m with edits = m.edits @ [ e ] } in
-  let set = function
-    | None -> m
-    | Some choice -> push (Edit.Set (code x, choice))
-  in
+  let push e = reconcile { m with edits = m.edits @ [ e ] } in
   let step d =
-    let codes = List.map code (ordered m st) in
-    match index_of codes m.cursor with
+    let codes = List.map code (visible m) in
+    match Option.bind m.cursor (index_of codes) with
     | Some i ->
-        { m with cursor = List.nth codes (max 0 (min (List.length codes - 1) (i + d))) }
-    | None -> (
-        match codes with
-        | c :: _ -> { m with cursor = c }
-        | [] -> m)
+        {
+          m with
+          cursor = List.nth_opt codes (max 0 (min (List.length codes - 1) (i + d)));
+        }
+    | None -> m
+  in
+  let on_selected f = Option.fold ~none:m ~some:f (selected m) in
+  let change f =
+    on_selected (fun x ->
+        Option.fold ~none:m ~some:(fun choice -> push (Edit.Set (code x, choice))) (f x))
   in
   match msg with
   | Up -> step (-1)
   | Down -> step 1
-  | Left -> set (slid m x (-1))
-  | Right -> set (slid m x 1)
-  | Auto -> set (unpinned x)
-  | Cycle -> set (Some (cycled x))
-  | Rate r -> push (Edit.Rate (code x, Option.map Rating.clamp r))
+  | Left -> change (fun x -> slid m x (-1))
+  | Right -> change (fun x -> slid m x 1)
+  | Auto -> change unpinned
+  | Cycle -> change (fun x -> Some (cycled x))
+  | Rate r -> on_selected (fun x -> push (Edit.Rate (code x, Option.map Rating.clamp r)))
   | Nudge d ->
-      let own = Option.value ~default:2. (Code.Map.find_opt (code x) st.ratings) in
-      push (Edit.Rate (code x, Some (Rating.clamp (own +. d))))
+      on_selected (fun x ->
+          let own =
+            Option.value ~default:2. (Code.Map.find_opt (code x) (state m).ratings)
+          in
+          push (Edit.Rate (code x, Some (Rating.clamp (own +. d)))))
   | Undo -> (
       match List.rev m.edits with
       | [] -> m
-      | _ :: rest -> { m with edits = List.rev rest })
+      | _ :: rest -> reconcile { m with edits = List.rev rest })
   | Next_layout ->
       let m = { m with current = (m.current + 1) mod List.length m.layouts } in
       if List.mem m.focus (Layout_spec.widgets (layout m)) then m else focus_next m
@@ -234,11 +239,31 @@ let update m msg =
   | Swap d -> with_layout m (Layout.swap m.focus (if d = Back then -1 else 1))
   | Resize d -> with_layout m (Layout.resize m.focus d)
   | Flip -> with_layout m (Layout.flip m.focus)
-  | Search_start -> { m with typing = true; filter = "" }
-  | Search_key c -> step_to_first { m with filter = m.filter ^ String.make 1 c; top = 0 }
-  | Search_back ->
-      let n = String.length m.filter in
-      step_to_first
-        { m with filter = (if n = 0 then "" else String.sub m.filter 0 (n - 1)); top = 0 }
-  | Search_end keep ->
-      { m with typing = false; filter = (if keep then m.filter else ""); top = 0 }
+  | Constraints -> { m with constraints = not m.constraints }
+  | Filter_start ->
+      {
+        m with
+        draft =
+          Some
+            {
+              editor = Filter_editor.start m.filter;
+              previous = m.cursor;
+              previous_top = m.top;
+            };
+      }
+  | Filter_edit action -> (
+      match m.draft with
+      | None -> m
+      | Some d ->
+          let editor = Filter_editor.update m.world d.editor action in
+          reconcile { m with draft = Some { d with editor }; top = 0 })
+  | Filter_apply -> (
+      match m.draft with
+      | Some { editor = { parsed = Ok filter; _ }; _ } -> { m with filter; draft = None }
+      | _ -> m)
+  | Filter_cancel -> (
+      match m.draft with
+      | Some d -> { m with draft = None; cursor = d.previous; top = d.previous_top }
+      | None -> m)
+  | Filter_clear ->
+      reconcile { m with filter = Filter_editor.empty; draft = None; top = 0 }

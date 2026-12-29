@@ -2,34 +2,15 @@
    The measures are a small language with an evaluator. *)
 open Course
 
-type filter =
-  | Is of Category.id
-  | Group of string
-  | Level of Category.level
-  | In_master  (** placed in a master semester *)
-  | All of filter list
-  | Any of filter list
-  | Not of filter
-
 type measure =
-  | Ects of filter
-  | Distinct of filter  (** number of different categories *)
+  | Ects of Filter.t
+  | Distinct of Filter.t  (** number of different categories *)
 
 type bound = At_least of int | At_most of int
 type t = { what : string; section : string; bound : bound; measure : measure }
 
-let rec matches p f x =
-  match f with
-  | Is id -> x.counts.id = id
-  | Group g -> x.counts.group = Some g
-  | Level l -> x.counts.level = l
-  | In_master -> Option.fold ~none:false ~some:(Profile.is_master p) (slot x)
-  | All fs -> List.for_all (fun f -> matches p f x) fs
-  | Any fs -> List.exists (fun f -> matches p f x) fs
-  | Not f -> not (matches p f x)
-
 let have p cs r =
-  let these f = List.filter (matches p f) (Plan.placed cs) in
+  let these f = List.filter (Filter.matches p f) (Plan.placed cs) in
   match r.measure with
   | Ects f -> Plan.ects (these f)
   | Distinct f ->

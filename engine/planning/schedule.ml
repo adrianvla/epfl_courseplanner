@@ -48,6 +48,16 @@ type result = {
   unplaced : Code.t list;  (** chosen, but no semester ahead can take it *)
 }
 
+let category_conflict cs at x t =
+  if not x.counts.one_per_semester then None
+  else
+    List.find_opt
+      (fun y ->
+        (not (Code.equal (code y) (code x)))
+        && Category.equal y.counts x.counts
+        && Code.Map.find_opt (code y) at = Some t)
+      cs
+
 let project (p : Profile.t) (g : Prereq.t) ~priority cs =
   let fixed =
     List.fold_left
@@ -82,19 +92,13 @@ let project (p : Profile.t) (g : Prereq.t) ~priority cs =
         |> List.fold_left (fun acc i -> Some (Option.fold ~none:i ~some:(min i) acc)) None)
     |> List.fold_left max min_int
   in
-  let clash at x t =
-    x.counts.one_per_semester
-    && List.exists
-         (fun y ->
-           (not (Code.equal (code y) (code x)))
-           && Category.equal y.counts x.counts
-           && Code.Map.find_opt (code y) at = Some t)
-         cs
-  in
   let place (at, unplaced) x =
     let allowed =
       List.filter
-        (fun t -> possible p x t && Sem.index t >= after at x && not (clash at x t))
+        (fun t ->
+          possible p x t
+          && Sem.index t >= after at x
+          && category_conflict cs at x t = None)
         (Profile.future p)
     in
     let fits t = (not (counts x)) || load at t + Course.ects x <= p.max_load in

@@ -1,3 +1,5 @@
+(include_subdirs unqualified)
+
 ; the boundary: data files in, typed values out (or errors with file:line:col)
 
 (library

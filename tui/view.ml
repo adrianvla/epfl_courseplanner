@@ -1,7 +1,7 @@
 (* The whole screen: the layout tree with each widget under a one-line title, and the key hints.
    draw is pure: model -> size -> image. *)
 open Notty
-open Widgets
+open Widget_base
 
 let title_bar ~focused name w =
   let attr = if focused then A.(fg black ++ bg lightblack ++ st bold) else dim in
@@ -24,28 +24,37 @@ let say s = I.string dim (" " ^ s ^ "   ")
 
 let hints f w =
   let m = f.m in
-  let x = f.selected in
   let course =
-    if m.typing then
-      [ key "type"; say "to search"; key "Enter"; say "keep"; key "Esc"; say "clear" ]
-    else
-      [ key "↑↓"; say "course"; key "Space"; say (App.cycle_label x) ]
-      @ (match x.choice with
-        | Course.Want _ when Course.slot x <> None -> [ key "←→"; say "slide (pins)" ]
-        | _ -> [])
-      @ (match x.choice with
-        | Course.Want { pin = Some _; _ } -> [ key "a"; say "unpin" ]
-        | _ -> [])
-      @ [
-          key "1 2 3 + -";
-          say "rate";
-          key "0";
-          say "unrate";
-          key "o";
-          say "course page";
-          key "/";
-          say "search";
+    match (m.draft, f.selected) with
+    | Some _, _ ->
+        [
+          key "Enter";
+          say "apply";
+          key "Esc";
+          say "cancel";
+          key "Tab";
+          say "complete";
+          key "F1";
+          say "help";
+          key "Ctrl-U";
+          say "clear input";
+          key "↑↓";
+          say "course";
         ]
+    | None, None -> [ key "/"; say "filter"; key "Esc"; say "clear" ]
+    | None, Some x ->
+        [ key "/"; say "filter"; key "c"; say "constraints" ]
+        @ (if m.filter.source = "" then [] else [ key "Esc"; say "clear" ])
+        @ [ key "↑↓"; say "course"; key "Space"; say (App.cycle_label x) ]
+        @ (match x.choice with
+          | Course.Want _ when Course.slot x <> None -> [ key "←→"; say "slide (pins)" ]
+          | _ -> [])
+        @ (match x.choice with
+          | Course.Want { pin = Some _; _ } -> [ key "a"; say "unpin" ]
+          | _ -> [])
+        @ [
+            key "1 2 3 + -"; say "rate"; key "0"; say "unrate"; key "o"; say "course page";
+          ]
   in
   let screen =
     [
@@ -76,7 +85,15 @@ let hints f w =
   I.vcat [ line course; line (screen @ saving) ]
 
 let hint_lines = 2
-let body _m (w, h) = (w, h - hint_lines)
+
+let constraints_height (m : App.model) h =
+  if Option.is_some m.draft then 0
+  else if m.constraints then
+    min (max 0 (h - hint_lines)) (2 + List.length (Profile.future m.world.profile))
+  else if h >= 6 then 1
+  else 0
+
+let body m (w, h) = (w, max 0 (h - hint_lines - constraints_height m h))
 
 (* the catalogue's own height, for scrolling *)
 let catalogue_height m size =
@@ -86,6 +103,17 @@ let catalogue_height m size =
   | None -> 0
 
 let draw (m : App.model) size =
-  let f = Widgets.frame m in
+  let f = frame m in
+  let m = Catalogue.scroll (catalogue_height m size) f in
+  let f = { f with m } in
   let w, h = body m size in
-  I.(Layout.render (leaf f) (App.layout m) w h <-> hints f w)
+  let ch = constraints_height m (snd size) in
+  let constraints = if ch = 0 then I.empty else Constraints.draw f w ch in
+  let layout =
+    if h = 0 then I.empty else fit w h (Layout.render (leaf f) (App.layout m) w h)
+  in
+  let screen = I.(layout <-> constraints <-> hints f w) in
+  ( m,
+    match m.draft with
+    | None -> screen
+    | Some d -> Filter_popup.draw m.world d.editor (List.length f.visible) size screen )
