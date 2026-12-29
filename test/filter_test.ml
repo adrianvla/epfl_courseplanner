@@ -23,7 +23,7 @@ let () =
   let cs x = String.starts_with ~prefix:"CS-" (Code.to_string (code x)) in
   (* clean infix syntax + backward-compatible S-expression syntax *)
   expect "BA and dept cs" (fun x -> (not (is_master x)) && cs x);
-  expect "MA or not (ects >= 4)" (fun x -> is_master x || ects x < 4);
+  expect "MA or not (ects >= 4cr)" (fun x -> is_master x || ects x < 4);
   expect "listed minor and spring" (fun x ->
       List.mem In_minor x.info.listed && List.mem Sem.Spring x.info.offer.seasons);
   expect "in or maybe" chosen;
@@ -33,7 +33,7 @@ let () =
   expect "*/option" (fun x -> Category.matches_pattern "*/option" x.counts.id);
   expect "core" (fun x -> Category.matches_pattern "ma/core/*" x.counts.id);
   expect "(all (level BA) (department cs))" (fun x -> (not (is_master x)) && cs x);
-  expect "(any (level master) (not (ects >= 4)))" (fun x -> is_master x || ects x < 4);
+  expect "(any (level master) (not (ects >= 4cr)))" (fun x -> is_master x || ects x < 4);
   expect "(all (listed minor) (season spring))" (fun x ->
       List.mem In_minor x.info.listed && List.mem Sem.Spring x.info.offer.seasons);
   expect "(any (status in) (status maybe))" chosen;
@@ -62,6 +62,12 @@ let () =
       "(not (group no-such-group))";
       "(level phd)";
       "(ects >= many)";
+      "start >= 13";
+      "start >= 13cr";
+      "ects >= 6";
+      "ects >= 6h";
+      "grade >= 4h";
+      "grade >= 4cr";
       "(all) (any)";
     ]
 
@@ -118,7 +124,7 @@ let () =
     "cycle core completion";
   check (complete "start >" = "start > ") "comparison completion";
   check ((tab (tab (buffer "start >"))).text = "start >= ") "cycle comparison completion";
-  let sample = "(lab or lecture) -> start >= 10 and name \"a (b)\"" in
+  let sample = "(lab or lecture) -> start >= 10h and name \"a (b)\"" in
   check
     (String.concat ""
        (List.map (fun (t : Expr_lexer.token) -> t.word) (Expr_lexer.tokens sample))

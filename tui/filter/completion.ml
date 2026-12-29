@@ -110,19 +110,20 @@ let candidates_for ?profile (world : World.t) ~constraints prev_tokens =
   | "level" :: _ | "=" :: "level" :: _ -> Filter.level_names
   | "day" :: _ | "=" :: "day" :: _ -> Filter.day_names
   | "slot" :: _ | "=" :: "slot" :: _ -> Filter.slot_kind_names
-  | "max-load" :: _ -> [ "30"; "36"; "40"; "42" ]
+  | "max-load" :: _ -> [ "30cr"; "36cr"; "40cr"; "42cr" ]
   | "no-clash" :: _ -> [ "lecture"; "lab"; "exercises"; "not" ] @ expr_starters
   | "prefer" :: _ -> [ "lecture"; "lab"; "exercises"; "block"; "core" ] @ expr_starters
   | ("avg" | "distinct") :: _ -> Filter.cat_paths world.categories @ expr_starters
   | ("start" | "end" | "ects" | "grade" | "sem") :: _ -> Filter.comparison_names
   | ("=" | "<" | "<=" | ">" | ">=") :: "grade" :: _ -> [ "4.0"; "4.5"; "5.0"; "5.5"; "6.0" ]
   | ("=" | "<" | "<=" | ">" | ">=") :: "start" :: _ ->
-      [ "8"; "9"; "10"; "11"; "12"; "13"; "14" ]
-  | ("=" | "<" | "<=" | ">" | ">=") :: "end" :: _ -> [ "15"; "16"; "17"; "18"; "19" ]
+      [ "8h"; "9h"; "10h"; "11h"; "12h"; "13h"; "14h" ]
+  | ("=" | "<" | "<=" | ">" | ">=") :: "end" :: _ ->
+      [ "15h"; "16h"; "17h"; "18h"; "19h" ]
   | ("=" | "<" | "<=" | ">" | ">=") :: "ects" :: _ ->
-      List.map (fun x -> string_of_int (Course.ects x)) cs |> unique
+      List.map (fun x -> Printf.sprintf "%dcr" (Course.ects x)) cs |> unique
   | ("=" | "<" | "<=" | ">" | ">=") :: ")" :: _ ->
-      [ "target"; "4.0"; "4"; "10"; "32"; "40"; "120" ]
+      [ "target"; "4.0"; "4"; "10cr"; "32cr"; "40cr"; "120cr" ]
   | ("before" | "after") :: _ | ("=" | "<" | "<=" | ">" | ">=") :: "sem" :: _ ->
       sems () @ unique (codes ())
   | ("code" | "search") :: _ -> unique (codes ())

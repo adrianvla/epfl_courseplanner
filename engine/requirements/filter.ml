@@ -421,7 +421,7 @@ let rec to_infix = function
   | Status Maybe -> "maybe"
   | Status Out -> "out"
   | Status Taken -> "taken"
-  | Credits (op, n) -> Printf.sprintf "ects %s %d" (comp_to_string op) n
+  | Credits (op, n) -> Printf.sprintf "ects %s %dcr" (comp_to_string op) n
   | Grade (op, g) -> Printf.sprintf "grade %s %s" (comp_to_string op) (Grade.show_gpa g)
   | Graded -> "graded"
   | Compulsory -> "compulsory"
@@ -433,8 +433,8 @@ let rec to_infix = function
   | Section s -> "section " ^ s
   | In_section -> "in-section"
   | On_day d -> String.lowercase_ascii (Slot.day_name d)
-  | Start (op, h) -> Printf.sprintf "start %s %d" (comp_to_string op) h
-  | End (op, h) -> Printf.sprintf "end %s %d" (comp_to_string op) h
+  | Start (op, h) -> Printf.sprintf "start %s %dh" (comp_to_string op) h
+  | End (op, h) -> Printf.sprintf "end %s %dh" (comp_to_string op) h
   | Slot_kind Slot.Lecture -> "lecture"
   | Slot_kind Slot.Exercises -> "exercises"
   | Slot_kind Slot.Lab -> "lab"

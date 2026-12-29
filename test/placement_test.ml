@@ -14,9 +14,9 @@ let () =
   let moved = App.update model Right in
   let actual = Frame.of_model moved in
   check
-    (preview.before = Plan.sem_ects f.cs target
+    (preview.before = Plan.sem_ects ~grades:f.grades f.cs target
     && preview.demand = preview.before + Course.ects x
-    && preview.after = Plan.sem_ects actual.cs target)
+    && preview.after = Plan.sem_ects ~grades:actual.grades actual.cs target)
     "load preview matches actual load";
   check
     (preview.moves = Placement.changes ~except:(code x) f.projection actual.projection)

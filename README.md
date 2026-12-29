@@ -29,7 +29,7 @@ Set `COURSE_PLANNING_DATA=/path/to/dir` to load a different data folder.
 | Context | Keys | Action |
 |---|---|---|
 | Course | `↑↓` / `j k` · `Space` · `←→` / `h l` · `a` | Select · cycle `in → maybe → out` (or retake failed) · slide/pin semester · unpin |
-| Course | `G` · `C` · `1-3`/`+`/`-`/`0` · `o` | Enter/clear grade (1.0–6.0) · switch where it counts (incl. `hors-plan`) · rate · open EPFL page |
+| Course | `G` · `C` · `n` · `1-3`/`+`/`-`/`0` · `o` | Enter/clear grade (1.0–6.0) · switch where it counts (incl. `hors-plan`) · edit/clear note (`?`) · rate · open EPFL page |
 | Bulk & View | `I` / `M` / `X` · `g` · `b` · `/` · `Esc` · `N` | Bulk in/maybe/out visible · group (block/season/sem) · quick block filter · filter expression · clear · marquee names/codes |
 | Degree | `S` · `T` · `E` | Switch BA/MA/Minor sections · edit BA/MA timeline & merge semesters · equivalences & transfers (forwarded GPA) |
 | Constraints | `c` · `n` / `e` / `d` · `Space` · `t` · `f` | Focus constraints list · add/edit/delete rule · enable/disable · hard/soft · filter violating courses |
@@ -40,27 +40,28 @@ Set `COURSE_PLANNING_DATA=/path/to/dir` to load a different data folder.
 Shared infix language across `/` filtering, `rules.sexp`, and the `c` constraints pane (with `Tab` completion and `F1` syntax help).
 
 **Operators:** `and`, `or`, `not`, `->` (`implies`), parentheses.
+**Typed literals:** time `10h` (`13:00`), credits `6cr` (`32ects`), grade `4.0`, count `4`, stage/sem `MA1`/`S27`.
 
 | Predicate | Examples |
 |---|---|
 | Category / level | `ba/block/*`, `ma/core/*`, `cat ba/option`, `hors-plan`, `BA`, `MA`, `compulsory`, `compensated` |
-| Course metadata | `dept CS`, `section SC`, `in-section`, `listed minor`, `ects >= 6`, `autumn`, `spring`, `search "machine"` |
+| Course metadata | `dept CS`, `section SC`, `in-section`, `listed minor`, `ects >= 6cr`, `autumn`, `spring`, `search "machine"` |
 | Status & grades | `in`, `maybe`, `out`, `taken`, `graded`, `grade >= 4.0` |
-| Timetable & order | `mon`..`fri`, `lecture`, `exercises`, `lab`, `untimed`, `start >= 10`, `end <= 18`, `sem >= MA1`, `before MA1`, `after COM-202` |
+| Timetable & order | `mon`..`fri`, `lecture`, `exercises`, `lab`, `untimed`, `start >= 10h`, `end <= 18h`, `sem >= MA1`, `before MA1`, `after COM-202` |
 
 **Constraint forms (`n` / `e` in constraints pane & `data/rules.sexp`):**
 
 ```text
-max-load 42
+max-load 42cr
 no-clash
 no-clash (lecture or lab)
 no-clash (not taken)
 prefer lecture > lab > exercises
-exercises or start >= 10
+exercises or start >= 10h
 not fri
 ba/block/c -> before MA1
 ects (*) >= target
-ects (BA and sem >= MA1) <= 10
+ects (BA and sem >= MA1) <= 10cr
 avg (ba/block/*) >= 4.0
 distinct (ma/core/*) >= 4
 ```

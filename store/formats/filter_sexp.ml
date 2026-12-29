@@ -60,13 +60,119 @@ let status = enum Filter.statuses
 let day = enum Filter.days
 let slot_kind = enum Filter.slot_kinds
 
-let hour s =
-  let* h = int s in
-  if h < 7 || h > 23 then fail s "expected an hour between 7 and 23" else Ok h
+(* Single typed scalar literal funnel: every numeric literal carries its unit.
+   - Time:    10h, 13h, 13h00, 13:00  (7h..23h)
+   - Credits: 6cr, 32cr, 42cr, 6ects  (whole ECTS)
+   - Grade:   4.0, 4.25, 5            (dimensionless 1.0..6.0)
+   - Count:   4                       (dimensionless integer) *)
+type scalar =
+  | S_time of int
+  | S_credits of int
+  | S_number of float * bool
 
-let grade_val s =
-  let* g = float s in
-  if g < 1.0 || g > 6.0 then fail s "expected a grade between 1.0 and 6.0" else Ok g
+let strip_suffix suf s =
+  if String.ends_with ~suffix:suf s then
+    Some (String.sub s 0 (String.length s - String.length suf))
+  else None
+
+let parse_scalar raw =
+  let s = String.lowercase_ascii raw in
+  let try_time () =
+    match strip_suffix "h" s with
+    | Some n -> (
+        match int_of_string_opt n with
+        | Some h -> Some (Ok (S_time h))
+        | None -> Some (Error (Printf.sprintf "invalid time %S (expected e.g. 10h)" raw)))
+    | None -> (
+        let base =
+          match strip_suffix "h00" s with
+          | Some _ as x -> x
+          | None -> strip_suffix ":00" s
+        in
+        match base with
+        | Some n -> (
+            match int_of_string_opt n with
+            | Some h -> Some (Ok (S_time h))
+            | None ->
+                Some (Error (Printf.sprintf "invalid time %S (expected e.g. 10h)" raw)))
+        | None -> None)
+  in
+  let try_credits () =
+    let base =
+      match strip_suffix "cr" s with
+      | Some _ as x -> x
+      | None -> strip_suffix "ects" s
+    in
+    match base with
+    | Some n -> (
+        match int_of_string_opt n with
+        | Some c -> Some (Ok (S_credits c))
+        | None ->
+            Some
+              (Error
+                 (Printf.sprintf "credits must be a whole integer (e.g. 6cr), got %S" raw)))
+    | None -> None
+  in
+  match try_time () with
+  | Some r -> r
+  | None -> (
+      match try_credits () with
+      | Some r -> r
+      | None -> (
+          match int_of_string_opt s with
+          | Some n -> Ok (S_number (float_of_int n, true))
+          | None -> (
+              match float_of_string_opt s with
+              | Some f -> Ok (S_number (f, false))
+              | None -> Error (Printf.sprintf "expected a typed value, got %S" raw))))
+
+let expect_time raw =
+  match parse_scalar raw with
+  | Ok (S_time h) when h >= 7 && h <= 23 -> Ok h
+  | Ok (S_time h) -> Error (Printf.sprintf "time must be between 7h and 23h, got %dh" h)
+  | Ok (S_credits c) ->
+      Error (Printf.sprintf "expected a time (e.g. 13h), got credits %dcr" c)
+  | Ok (S_number _) ->
+      Error (Printf.sprintf "expected a time with unit (e.g. %sh), got untyped %s" raw raw)
+  | Error e -> Error e
+
+let expect_credits raw =
+  match parse_scalar raw with
+  | Ok (S_credits c) when c >= 0 -> Ok c
+  | Ok (S_credits c) -> Error (Printf.sprintf "credits must be >= 0cr, got %dcr" c)
+  | Ok (S_time h) -> Error (Printf.sprintf "expected credits (e.g. 6cr), got time %dh" h)
+  | Ok (S_number (_, true)) ->
+      Error (Printf.sprintf "expected credits with unit (e.g. %scr), got untyped %s" raw raw)
+  | Ok (S_number (_, false)) ->
+      Error (Printf.sprintf "credits must be a whole integer with unit (e.g. 22cr), got %s" raw)
+  | Error e -> Error e
+
+let expect_count raw =
+  match parse_scalar raw with
+  | Ok (S_number (f, true)) -> Ok (int_of_float f)
+  | Ok (S_time h) -> Error (Printf.sprintf "expected a count (e.g. 4), got time %dh" h)
+  | Ok (S_credits c) -> Error (Printf.sprintf "expected a count (e.g. 4), got credits %dcr" c)
+  | Ok (S_number (_, false)) -> Error (Printf.sprintf "expected a whole count, got %s" raw)
+  | Error e -> Error e
+
+let expect_grade raw =
+  match parse_scalar raw with
+  | Ok (S_number (g, _)) when g >= 1.0 && g <= 6.0 -> Ok g
+  | Ok (S_number (g, _)) ->
+      Error (Printf.sprintf "grade must be between 1.0 and 6.0, got %g" g)
+  | Ok (S_time h) -> Error (Printf.sprintf "expected a grade (1.0–6.0), got time %dh" h)
+  | Ok (S_credits c) -> Error (Printf.sprintf "expected a grade (1.0–6.0), got credits %dcr" c)
+  | Error e -> Error e
+
+let lift_scalar check s =
+  let* a = atom s in
+  match check a with
+  | Ok v -> Ok v
+  | Error msg -> fail s "%s" msg
+
+let hour = lift_scalar expect_time
+let credits_val = lift_scalar expect_credits
+let grade_val = lift_scalar expect_grade
 
 let target ~profile s =
   let* a = atom s in
@@ -149,8 +255,8 @@ let rec decode ?profile : Filter.t Decode.t = function
           match args with
           | [ op; n ] ->
               let* op = comparison op in
-              map (fun n -> Credits (op, n)) int n
-          | _ -> fail s "expected (ects OP N), e.g. (ects >= 4)")
+              map (fun n -> Credits (op, n)) credits_val n
+          | _ -> fail s "expected (ects OP CREDITS), e.g. (ects >= 4cr)")
       | "all" -> Result.map (fun fs -> All fs) (all (decode ?profile) args)
       | "any" -> Result.map (fun fs -> Any fs) (all (decode ?profile) args)
       | "not" -> unary (fun f -> Not f) (decode ?profile)
@@ -190,9 +296,9 @@ let parse_constraint ?profile categories text =
       | [] -> Ok (Plan_constraint.Prefer preds)
       | msg :: _ -> Error msg)
   | Sexp.List [ Sexp.Atom "max-load"; n ] -> (
-      match int n with
+      match credits_val n with
       | Ok k when k > 0 -> Ok (Plan_constraint.Max_load k)
-      | Ok _ -> Error "max-load must be positive"
+      | Ok _ -> Error "max-load must be positive (e.g. max-load 42cr)"
       | Error e -> Error e.msg)
   | _ ->
       let* f = Result.map_error (fun e -> e.msg) (decode ?profile s) in

@@ -121,7 +121,7 @@ let timeline_overlay (f : Frame.t) idx size screen =
                 Canvas.text ~back:bg Theme.accent_bold tag;
                 Canvas.text ~back:bg Theme.dim
                   (Printf.sprintf "  (%s · %s · %d ECTS)" season_s kind_s
-                     (Plan.sem_ects f.cs t));
+                     (Plan.sem_ects ~grades:f.grades f.cs t));
               ];
             Canvas.text ~back:bg Theme.plain
               (Printf.sprintf "%s   ·   %s   ·   x: unmerge" merge_hint same_hint);

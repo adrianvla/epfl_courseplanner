@@ -1,11 +1,10 @@
-(* Student-friendly infix grammar for catalogue filters and unified constraints:
-     exercises or start >= 10
-     (lab or lecture) -> start >= 10
-     ba/block/*   ·   ma/core/*   ·   block a   ·   grade >= 4.0
-     at-least 4.0 avg ba/block/*
-     at-least all ects *
-     max-load 42  ·  no-clash (not exercises)  ·  prefer lecture > lab > exercises
-   Delegates S-expression file decoding and legacy fallback to Filter_sexp. *)
+(* Unit-typed infix grammar for catalogue filters and unified constraints:
+     exercises or start >= 10h
+     (lab or lecture) -> start >= 10h
+     ba/block/*   ·   ma/core/*   ·   grade >= 4.0   ·   ects >= 6cr
+     avg ba/block/* >= 4.0   ·   ects * >= target   ·   ects ma/core/* >= 32cr
+     max-load 42cr  ·  no-clash (not exercises)  ·  prefer lecture > lab > exercises
+   Delegates S-expression file decoding and typed scalar parsing to Filter_sexp. *)
 open Decode
 open Filter
 
@@ -48,31 +47,17 @@ let lex text =
   in
   convert [] (Expr_lexer.tokens text)
 
-let parse_int_word = function
+let parse_typed what check = function
   | Word s :: rest -> (
-      match int_of_string_opt s with
-      | Some n -> Ok (n, rest)
-      | None -> Error (Printf.sprintf "expected a number, got %s" s))
-  | _ -> Error "expected a number"
+      match check s with
+      | Ok v -> Ok (v, rest)
+      | Error msg -> Error msg)
+  | _ -> Error ("expected " ^ what)
 
-let parse_float_word = function
-  | Word s :: rest -> (
-      match float_of_string_opt s with
-      | Some x -> Ok (x, rest)
-      | None -> Error (Printf.sprintf "expected a number, got %s" s))
-  | _ -> Error "expected a number"
-
-let parse_hour_word ts =
-  match parse_int_word ts with
-  | Ok (h, rest) when h >= 7 && h <= 23 -> Ok (h, rest)
-  | Ok (h, _) -> Error (Printf.sprintf "expected an hour between 7 and 23, got %d" h)
-  | Error e -> Error e
-
-let parse_grade_word ts =
-  match parse_float_word ts with
-  | Ok (g, rest) when g >= 1.0 && g <= 6.0 -> Ok (g, rest)
-  | Ok (g, _) -> Error (Printf.sprintf "expected a grade between 1.0 and 6.0, got %g" g)
-  | Error e -> Error e
+let parse_time_word = parse_typed "a time (e.g. 10h)" Filter_sexp.expect_time
+let parse_credits_word = parse_typed "credits (e.g. 6cr)" Filter_sexp.expect_credits
+let parse_count_word = parse_typed "a count (e.g. 4)" Filter_sexp.expect_count
+let parse_grade_word = parse_typed "a grade (1.0–6.0)" Filter_sexp.expect_grade
 
 let skip_eq = function
   | Cmp Eq :: rest -> rest
@@ -193,9 +178,9 @@ let parse_infix_expr ?profile categories tokens =
               Ok (mk v, rest)
             in
             match w with
-            | "start" -> cmp_field parse_hour_word (fun op h -> Start (op, h))
-            | "end" -> cmp_field parse_hour_word (fun op h -> End (op, h))
-            | "ects" -> cmp_field parse_int_word (fun op n -> Credits (op, n))
+            | "start" -> cmp_field parse_time_word (fun op h -> Start (op, h))
+            | "end" -> cmp_field parse_time_word (fun op h -> End (op, h))
+            | "ects" -> cmp_field parse_credits_word (fun op n -> Credits (op, n))
             | "grade" -> cmp_field parse_grade_word (fun op g -> Grade (op, g))
             | "sem" ->
                 let* op, rest = parse_cmp rest in
@@ -289,11 +274,11 @@ let parse_measure_rule ?profile categories kind rest =
       | _, _, [ Word ("target" | "all") ] ->
           Error "target/all is only valid with: ects (EXPR) >= target"
       | "ects", _, _ ->
-          let* limit, trailing = parse_int_word rhs in
+          let* limit, trailing = parse_credits_word rhs in
           if trailing <> [] then Error "unexpected tokens after ECTS limit"
           else Ok (Rules.Ects { filter; op; limit })
       | "distinct", _, _ ->
-          let* limit, trailing = parse_int_word rhs in
+          let* limit, trailing = parse_count_word rhs in
           if trailing <> [] then Error "unexpected tokens after distinct limit"
           else Ok (Rules.Distinct { filter; op; limit })
       | "avg", _, _ ->
@@ -345,10 +330,10 @@ let parse_infix_constraint ?profile categories tokens =
         parse_all [] groups
   | Word "max-load" :: rest -> (
       let rest = match rest with (Cmp Eq | Cmp Le) :: r -> r | r -> r in
-      match parse_int_word rest with
+      match parse_credits_word rest with
       | Ok (k, []) when k > 0 -> Ok (Plan_constraint.Max_load k)
-      | Ok (_, []) -> Error "max-load must be positive"
-      | Ok _ -> Error "expected: max-load N"
+      | Ok (_, []) -> Error "max-load must be positive (e.g. max-load 42cr)"
+      | Ok _ -> Error "expected: max-load Ncr"
       | Error e -> Error e)
   | Word (("ects" | "distinct" | "avg") as kind) :: (tk :: _ as rest)
     when (match tk with Cmp _ -> false | _ -> true) ->

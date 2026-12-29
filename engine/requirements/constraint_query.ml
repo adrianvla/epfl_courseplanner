@@ -65,6 +65,10 @@ let violating_semesters ?(grades = Code.Map.empty) (p : Profile.t)
     match ev.rule.spec with
     | Max_load cap ->
         Profile.future p |> List.filter (fun t -> Plan.sem_ects ~grades cs t > cap)
+    | No_clash pred ->
+        let relevant = clash_relevant p idx pred in
+        Profile.span p
+        |> List.filter (fun t -> Week.clash_spans ~relevant (Week.of_semester cs t) <> [])
     | Forall pred ->
         let sem_forbidden t =
           List.for_all

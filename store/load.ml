@@ -386,7 +386,6 @@ let world ~config ~catalog ~rules ~plan =
       defaults;
       rules = rd.rules;
       prereqs;
-      notes;
       assumed;
       questions;
       initial =
@@ -396,6 +395,7 @@ let world ~config ~catalog ~rules ~plan =
             categories = Code.Map.empty;
             ratings;
             grades;
+            notes;
             attempts = Code.Map.empty;
             equivs;
             constraints = Plan_constraint.default_rules ~degree_rules:rd.rules profile;

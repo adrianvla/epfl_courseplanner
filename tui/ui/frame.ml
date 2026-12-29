@@ -297,12 +297,12 @@ let preview_slot_at f t d hrs =
         x.info.slots
   | _ -> None
 
-let preview_would_clash f t (s : Slot.t) (es : Week.entry list) =
+let preview_would_clash f _t (s : Slot.t) (es : Week.entry list) =
   match f.selected with
   | None -> false
   | Some x ->
       let preds = active_clash_preds f in
-      if preds = [] || not (Profile.is_future f.p t) then false
+      if preds = [] then false
       else
         let fake : Week.entry =
           { code = code x; kind = s.kind; slot = s; counted = true }

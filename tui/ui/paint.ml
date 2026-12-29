@@ -112,7 +112,7 @@ let health_mark ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
   | Broken, [] -> Canvas.text ~back Theme.bad "✗"
   | Broken, _ -> Canvas.text ~back Theme.bad "⊘"
   | Shaky, _ -> Canvas.text ~back Theme.warn "!"
-  | Ok, _ when Code.Map.mem (Course.code x) f.w.notes -> Canvas.text ~back Theme.warn "?"
+  | Ok, _ when Code.Map.mem (Course.code x) f.st.notes -> Canvas.text ~back Theme.warn "?"
   | Ok, _ -> Canvas.text ~back Theme.plain " "
 
 let rating ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =

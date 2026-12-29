@@ -107,7 +107,8 @@ let of_degree_rule (r : Rules.t) : t =
   let source =
     match r.spec with
     | Rules.Ects { filter; op; limit } ->
-        Printf.sprintf "ects %s %s %d" (wrap_filter filter) (Filter.comp_to_string op) limit
+        Printf.sprintf "ects %s %s %dcr" (wrap_filter filter) (Filter.comp_to_string op)
+          limit
     | Rules.Distinct { filter; op; limit } ->
         Printf.sprintf "distinct %s %s %d" (wrap_filter filter) (Filter.comp_to_string op)
           limit
@@ -127,7 +128,7 @@ let of_degree_rule (r : Rules.t) : t =
 let default_rules ?(degree_rules = []) (p : Profile.t) =
   (match p.max_load with
   | Some cap ->
-      [ make ~hard:true ~source:(Printf.sprintf "max-load %d" cap) (Max_load cap) ]
+      [ make ~hard:true ~source:(Printf.sprintf "max-load %dcr" cap) (Max_load cap) ]
   | None -> [])
   @ [
       make ~source:"no-clash" (No_clash (Filter.All []));

@@ -164,7 +164,7 @@ let section_header (f : Frame.t) key xs =
       in
       I.(Canvas.text Theme.bold (season_name gr) <|> Canvas.text Theme.dim summary)
   | App.Term (Some t) ->
-      let total = Plan.sem_ects f.cs t in
+      let total = Plan.sem_ects ~grades:f.grades f.cs t in
       I.hcat
         [
           Paint.sem ~form:`Full ~attr:Theme.bold f.p t;

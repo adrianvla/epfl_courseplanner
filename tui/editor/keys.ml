@@ -19,6 +19,7 @@ let sections =
           { keys = "1-3 / + - / 0"; desc = "rate interest (1–3) / clear" };
           { keys = "G"; desc = "enter or clear a course grade (1.0–6.0)" };
           { keys = "C"; desc = "switch where course counts (incl. hors-plan)" };
+          { keys = "n"; desc = "add, edit, or clear course note (?)" };
           { keys = "o"; desc = "open course page" };
         ];
     };
@@ -107,6 +108,12 @@ let grade_edit_key : Notty.Unescape.key -> action option = function
   | `Escape, _ -> Some (Msg Close_overlay)
   | `Tab, _ -> Some (Msg Grade_complete)
   | key -> Option.map (fun a -> Msg (App.Grade_edit_action a)) (text_edit_key key)
+
+let note_edit_key : Notty.Unescape.key -> action option = function
+  | `ASCII 'C', [ `Ctrl ] -> Some Quit
+  | `Enter, _ -> Some (Msg Note_apply)
+  | `Escape, _ -> Some (Msg Close_overlay)
+  | key -> Option.map (fun a -> Msg (App.Note_edit_action a)) (text_edit_key key)
 
 let equiv_edit_key (d : Equiv_ops.draft) : Notty.Unescape.key -> action option =
   match d.adding with
@@ -224,6 +231,7 @@ let course_action : Notty.Unescape.key -> action option = function
   | `ASCII 'E', _ -> Some (Msg Equiv_open)
   | `ASCII 'G', _ -> Some (Msg Grade_open)
   | `ASCII 'C', [] -> Some (Msg Counts_open)
+  | `ASCII 'n', [] -> Some (Msg Note_open)
   | `ASCII 'N', _ -> Some (Msg Toggle_names)
   | `ASCII (('1' | '2' | '3') as d), _ ->
       Some (Msg (Rate (Some (float_of_string (String.make 1 d)))))
@@ -245,6 +253,7 @@ let resolve (m : App.model) (key : Notty.Unescape.key) =
   | Some (Filter _) -> filter_key key
   | Some (Constraint_edit _) -> constraint_edit_key key
   | Some (Grade_edit _) -> grade_edit_key key
+  | Some (Note_edit _) -> note_edit_key key
   | Some (Equiv_edit d) -> equiv_edit_key d key
   | Some (Counts_picker _) -> counts_picker_key key
   | Some (Program_picker _) -> program_picker_key key

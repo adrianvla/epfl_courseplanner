@@ -7,6 +7,7 @@ type state = {
   ratings : float Code.Map.t;
   grades : Grade.t Code.Map.t;  (** Exam (0.25-step) or Gpa (exact continuous) *)
   categories : Category.id Code.Map.t;  (** explicit "where it counts" overrides (e.g. hors-plan) *)
+  notes : string Code.Map.t;  (** per-course notes (`?` badge), editable in TUI with `n` *)
   attempts : attempt list Code.Map.t;  (** recorded past attempts for retaken courses *)
   equivs : Equiv.t list;  (** section-transfer / exchange / prior-credit equivalences *)
   constraints : Plan_constraint.t list;
@@ -19,6 +20,7 @@ type t =
   | Rate of Code.t * float option
   | Grade of Code.t * Grade.t option
   | Set_category of Code.t * Category.id option
+  | Note of Code.t * string option
   | Record_attempt of Code.t * attempt
   | Set_equivs of Equiv.t list
   | Batch of (Code.t * Course.choice) list
@@ -47,6 +49,8 @@ let apply st = function
   | Grade (c, None) -> { st with grades = Code.Map.remove c st.grades }
   | Set_category (c, Some id) -> { st with categories = Code.Map.add c id st.categories }
   | Set_category (c, None) -> { st with categories = Code.Map.remove c st.categories }
+  | Note (c, Some text) -> { st with notes = Code.Map.add c text st.notes }
+  | Note (c, None) -> { st with notes = Code.Map.remove c st.notes }
   | Record_attempt (c, att) ->
       let prev = Option.value ~default:[] (Code.Map.find_opt c st.attempts) in
       let next = if List.mem att prev then prev else prev @ [ att ] in
@@ -72,6 +76,7 @@ let compact initial edits =
     | Rate (c, _) -> `Course (1, c)
     | Grade (c, _) -> `Course (2, c)
     | Set_category (c, _) -> `Course (3, c)
+    | Note (c, _) -> `Course (4, c)
     | Record_attempt (c, a) -> `Attempt (c, a)
     | Set_equivs _ -> `Equivs
     | Set_constraints _ -> `Constraints
@@ -87,6 +92,7 @@ let compact initial edits =
     | Rate (c, r) -> Code.Map.find_opt c initial.ratings = r
     | Grade (c, g) -> Code.Map.find_opt c initial.grades = g
     | Set_category (c, id) -> Code.Map.find_opt c initial.categories = id
+    | Note (c, n) -> Code.Map.find_opt c initial.notes = n
     | Record_attempt (c, a) ->
         List.mem a (Option.value ~default:[] (Code.Map.find_opt c initial.attempts))
     | Set_equivs eqs -> eqs = initial.equivs

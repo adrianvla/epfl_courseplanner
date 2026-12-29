@@ -119,7 +119,7 @@ let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
     | _, Plan_constraint.Max_load cap ->
         Profile.future f.p
         |> List.filter_map (fun t ->
-            let n = Plan.sem_ects f.cs t in
+            let n = Plan.sem_ects ~grades:f.grades f.cs t in
             if n > cap then
               Some
                 (I.hcat
@@ -132,7 +132,7 @@ let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
             else None)
     | _, Plan_constraint.No_clash pred ->
         let relevant = Plan_constraint.clash_relevant f.p f.idx pred in
-        Profile.future f.p
+        Profile.span f.p
         |> List.concat_map (fun t ->
             Week.clash_spans ~relevant (Week.of_semester f.cs t)
             |> List.map (Paint.clash_span ~sem:t f))
@@ -279,7 +279,7 @@ let detail (f : Frame.t) w h =
         @ (match Health.explain h_ with
           | Some why -> [ Canvas.text (Theme.of_health h_.level) why ]
           | None -> [])
-        @ (match Code.Map.find_opt (code x) f.w.notes with
+        @ (match Code.Map.find_opt (code x) f.st.notes with
           | Some n -> [ Canvas.text Theme.warn ("? " ^ n) ]
           | None -> [])
         @ moves

@@ -71,7 +71,7 @@ let note_cell x =
     |> Option.to_list
   in
   let note =
-    Code.Map.find_opt (code x) w.notes |> Option.map (cell ~tone:Warn) |> Option.to_list
+    Code.Map.find_opt (code x) state.notes |> Option.map (cell ~tone:Warn) |> Option.to_list
   in
   match worst @ blocked @ note with
   | first :: _ -> first
@@ -141,7 +141,7 @@ let overview () =
       ];
       [
         cell "to check";
-        cell ~tone:Warn (string_of_int (List.length (Plan.with_notes w.notes plan)));
+        cell ~tone:Warn (string_of_int (List.length (Plan.with_notes state.notes plan)));
       ];
     ]
 
@@ -175,10 +175,11 @@ let constraints_table () =
 let check () =
   title "To check";
   let notes =
-    Plan.with_notes w.notes plan
+    Plan.with_notes state.notes plan
     |> List.map (fun x ->
         [
-          cell (Code.to_string (code x)); cell ~tone:Warn (Code.Map.find (code x) w.notes);
+          cell (Code.to_string (code x));
+          cell ~tone:Warn (Code.Map.find (code x) state.notes);
         ])
   in
   print (notes @ List.map (fun (k, v) -> [ cell k; cell ~tone:Warn v ]) w.questions)

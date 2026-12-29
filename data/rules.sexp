@@ -73,13 +73,13 @@
 
 (defaults (bachelor ba/option) (master ma/option) (minor ma/minor))
 
-;; pure measure-comparison degree rules (same DSL as the TUI constraints pane)
+;; pure measure-comparison degree rules (same unit-typed DSL as the TUI constraints pane)
 (rule (section Degree)   (what "Block targets")    (check "ects (*) >= target"))
 (rule (section Bachelor) (what "Block avg")        (check "avg (ba/block/*) >= 4.0"))
 (rule (section Bachelor) (what "Proped avg")       (check "avg (ba/proped/*) >= 4.0"))
-(rule (section Bachelor) (what "Missing at entry") (check "ects (BA and sem >= MA1) <= 10"))
+(rule (section Bachelor) (what "Missing at entry") (check "ects (BA and sem >= MA1) <= 10cr"))
 
-(rule (section Master)   (what "Core")             (check "ects (ma/core/*) >= 32"))
+(rule (section Master)   (what "Core")             (check "ects (ma/core/*) >= 32cr"))
 (rule (section Master)   (what "Core areas")       (check "distinct (ma/core/*) >= 4"))
-(rule (section Master)   (what "Minor + options")  (check "ects (ma/minor or ma/option) >= 40"))
-(rule (section Master)   (what "Total")            (check "ects (MA) >= 120"))
+(rule (section Master)   (what "Minor + options")  (check "ects (ma/minor or ma/option) >= 40cr"))
+(rule (section Master)   (what "Total")            (check "ects (MA) >= 120cr"))

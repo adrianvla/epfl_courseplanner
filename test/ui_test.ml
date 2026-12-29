@@ -46,7 +46,7 @@ let () =
   (* 1. Edit built-in (max-load 42) -> (max-load 36) and verify solver updates live! *)
   let editing_cap = App.update m Rule_edit in
   let cleared_cap = App.update editing_cap (Rule_editor_action Clear) in
-  let cap36 = App.update (type_rule cleared_cap "(max-load 36)") Rule_editor_apply in
+  let cap36 = App.update (type_rule cleared_cap "(max-load 36cr)") Rule_editor_apply in
   check ((Frame.of_model cap36).p.max_load = Some 36)
     "editing (max-load 42) -> (max-load 36) updates live solver cap";
 
@@ -107,10 +107,10 @@ let () =
   check (parse "(block a)" = parse "(is block-a)") "(block a) maps cleanly to block-a";
   check (parse "(core cg)" = parse "(is core-cg)") "(core cg) maps cleanly to core-cg";
   let f0 = Frame.of_model initial in
-  let start_ge9 = Result.get_ok (parse "(start >= 9)") in
-  let not_start_lt9 = Result.get_ok (parse "(not (start < 9))") in
-  let end_le18 = Result.get_ok (parse "(end <= 18)") in
-  let not_end_gt18 = Result.get_ok (parse "(not (end > 18))") in
+  let start_ge9 = Result.get_ok (parse "(start >= 9h)") in
+  let not_start_lt9 = Result.get_ok (parse "(not (start < 9h))") in
+  let end_le18 = Result.get_ok (parse "(end <= 18h)") in
+  let not_end_gt18 = Result.get_ok (parse "(not (end > 18h))") in
   List.iter
     (fun x ->
       check
@@ -263,7 +263,7 @@ let () =
   let m_c = App.update initial Constraints in
   let m_start9 =
     let m1 = App.update m_c Rule_new in
-    let m2 = type_rule m1 "(start >= 9)" in
+    let m2 = type_rule m1 "(start >= 9h)" in
     (* Live preview BEFORE pressing Enter already spotlights 8am forbidden zone! *)
     let f_live = Frame.of_model m2 in
     check (Option.is_some f_live.focused_constraint)
@@ -314,7 +314,7 @@ let () =
   let fri_noon =
     Result.get_ok
       (Filter_format.parse ~profile:world.profile world.categories
-         "(implies (day fri) (end <= 12))")
+         "(implies (day fri) (end <= 12h))")
   in
   check
     (Filter.eval_time ~sem:ba4 world.profile Slot.Fri ~start:14 ~stop:15 fri_noon
@@ -333,17 +333,17 @@ let () =
   let no_early_lec_lab =
     Result.get_ok
       (Filter_format.parse ~profile:world.profile world.categories
-         "(every-slot (any (slot exercises) (start >= 10)))")
+         "(every-slot (any (slot exercises) (start >= 10h)))")
   in
   let no_early_implies =
     Result.get_ok
       (Filter_format.parse ~profile:world.profile world.categories
-         "(every-slot (implies (any (slot lab) (slot lecture)) (start >= 10)))")
+         "(every-slot (implies (any (slot lab) (slot lecture)) (start >= 10h)))")
   in
   let no_early_dual =
     Result.get_ok
       (Filter_format.parse ~profile:world.profile world.categories
-         "(not (any-slot (all (any (slot lab) (slot lecture)) (start < 10))))")
+         "(not (any-slot (all (any (slot lab) (slot lecture)) (start < 10h))))")
   in
   (* Slot-level calendar evaluation: 8am lecture/lab flagged, 8am exercises clean! *)
   check
@@ -411,8 +411,8 @@ let () =
     "course with 8am lecture + 14pm exercises fails";
 
   (* ── clean student-friendly infix syntax (no Lisp parens needed!) ── *)
-  let infix_ex_or_10 = Result.get_ok (parse "exercises or start >= 10") in
-  let infix_impl = Result.get_ok (parse "(lab or lecture) -> start >= 10") in
+  let infix_ex_or_10 = Result.get_ok (parse "exercises or start >= 10h") in
+  let infix_impl = Result.get_ok (parse "(lab or lecture) -> start >= 10h") in
   let infix_not_fri_lab = Result.get_ok (parse "not (fri and lab)") in
   check (Filter.matches ~idx:f0.idx f0.p infix_ex_or_10 early_ex_ok)
     "infix `exercises or start >= 10` allows 8am exercises";
@@ -433,7 +433,7 @@ let () =
     <> Some false)
     "infix `not (fri and lab)` allows Fri lecture";
   check
-    (Filter_format.parse_constraint ~profile:world.profile world.categories "max-load 36"
+    (Filter_format.parse_constraint ~profile:world.profile world.categories "max-load 36cr"
     = Ok (Plan_constraint.Max_load 36))
     "infix `max-load 36` parses cleanly";
 
@@ -640,7 +640,7 @@ let () =
   let s_dag = render_str (snd (View.draw m_com202 (170, 52))) in
   check (has_substr s_dag "COM-202→" && has_substr s_dag "→COM-300")
     "universal Paint.code renders →CODE / CODE→ arrows everywhere including catalogue";
-  check (has_substr s_dag "──→" && has_substr s_dag "┄┄⇢" && has_substr s_dag "max-load 42")
+  check (has_substr s_dag "──→" && has_substr s_dag "┄┄⇢" && has_substr s_dag "max-load 42cr")
     "planner screen shows visual DAG edges AND visible constraints list";
 
   (* Prefer override funnel: lecture beats exercises by default, customizable via `prefer ...` *)
@@ -737,8 +737,8 @@ let () =
   check
     (Result.is_ok
        (Filter_format.parse_constraint ~profile:world.profile world.categories
-          "ects (BA and sem >= MA1) <= 10"))
-    "composed pure measure constraint `ects (BA and sem >= MA1) <= 10` parses cleanly";
+          "ects (BA and sem >= MA1) <= 10cr"))
+    "composed pure measure constraint `ects (BA and sem >= MA1) <= 10cr` parses cleanly";
 
   (* Grade popup `G` + EPFL block compensation + failed uncompensated retake recording *)
   let type_grade m s =
@@ -830,17 +830,29 @@ let () =
   check (has_substr saved_text "(equiv (code EQ-PROPED)" && has_substr saved_text "(gpa 4.83)")
     "equivalence persists exact unrounded (gpa 4.83) cleanly to edits.sexp";
 
-  (* Strictly typed Rules.spec rejects fractional ECTS & target on avg *)
+  (* Strictly typed unit-safe DSL rejects untyped numbers & unit mismatches *)
+  List.iter
+    (fun (bad, msg) ->
+      check
+        (Result.is_error
+           (Filter_format.parse_constraint ~profile:world.profile world.categories bad))
+        msg)
+    [
+      ("ects (ba/block/a) >= 22.5cr", "rejects fractional credits 22.5cr");
+      ("ects (ba/block/a) >= 22", "rejects untyped credits bound 22 (missing cr)");
+      ("ects (ba/block/a) >= 22h", "rejects time unit 22h on ects measure");
+      ("avg (ba/block/*) >= target", "rejects target bound on avg measure");
+      ("avg (ba/block/*) >= 4h", "rejects time unit 4h on avg measure");
+      ("distinct (ma/core/*) >= 4cr", "rejects credits unit 4cr on distinct count");
+      ("max-load 42", "rejects untyped max-load 42 (missing cr)");
+      ("max-load 42h", "rejects time unit 42h on max-load");
+      ("start >= 13", "rejects untyped time 13 (missing h)");
+      ("start >= 13cr", "rejects credits unit 13cr on start time");
+    ];
   check
-    (Result.is_error
-       (Filter_format.parse_constraint ~profile:world.profile world.categories
-          "ects (ba/block/a) >= 22.5"))
-    "strict typing rejects fractional ECTS bound 22.5";
-  check
-    (Result.is_error
-       (Filter_format.parse_constraint ~profile:world.profile world.categories
-          "avg (ba/block/*) >= target"))
-    "strict typing rejects target/all bound on avg measure";
+    (Result.is_ok
+       (Filter_format.parse_constraint ~profile:world.profile world.categories "start >= 13:00"))
+    "accepts clock notation 13:00 as Time";
   (* Dynamic Stage_target: `sem >= MA1` follows timeline MA1 shifts live *)
   let sem_ge_ma1 = Result.get_ok (parse "sem >= MA1") in
   let tl_early_ma = App.update (App.update initial Timeline_open) (Timeline_shift_master (-1)) in
@@ -934,5 +946,31 @@ let () =
   in
   check (Frame.sem_clash_spans (Frame.of_model m_no_taken_clash) ba3 = [])
     "scoping with `no-clash (not taken)` composes cleanly to ignore taken semesters";
+
+  (* ── Inline course note editor (`n`): add, render `?`, persist, clear, undo ── *)
+  let m_n0 = App.update { initial with cursor = Some ee_code } Note_open in
+  let m_n_typed =
+    String.fold_left
+      (fun acc c -> App.update acc (Note_edit_action (Insert (Uchar.of_char c))))
+      m_n0 "check lab room"
+  in
+  let s_note_popup = render_str (snd (View.draw m_n_typed (170, 52))) in
+  check
+    (has_substr s_note_popup "Course Note" && has_substr s_note_popup "check lab room")
+    "n opens inline Note_popup showing live note preview";
+  let m_noted = App.update m_n_typed Note_apply in
+  let f_noted = Frame.of_model m_noted in
+  check (Code.Map.find_opt ee_code f_noted.st.notes = Some "check lab room")
+    "Enter saves note into Edit.state";
+  check
+    (has_substr (Write.edits world.initial m_noted.edits) "(note EE-202b \"check lab room\")")
+    "note persists to edits.sexp";
+  let m_cleared =
+    let m1 = App.update m_noted Note_open in
+    let m2 = App.update m1 (Note_edit_action Clear) in
+    App.update m2 Note_apply
+  in
+  check (Code.Map.find_opt ee_code (App.state m_cleared).notes = None)
+    "clearing note in Note_popup removes it cleanly";
 
   print_endline "ui tests passed"

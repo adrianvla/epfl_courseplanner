@@ -37,16 +37,16 @@ let syntax_help ~constraints categories inner =
   in
   (if constraints then
      [
-       expression "max-load 42   no-clash [lecture or lab]   prefer lecture > lab > exercises";
-       expression "ects (*) >= target   avg (ba/block/*) >= 4.0   ects (ma/core/*) >= 32";
+       expression "max-load 42cr   no-clash [lecture or lab]   prefer lecture > lab > exercises";
+       expression "ects (*) >= target   avg (ba/block/*) >= 4.0   ects (ma/core/*) >= 32cr";
        expression "prereqs-met   recommended-met   offered   (ba/option) -> grade >= 4.0";
      ]
    else [])
   @ [
       expression "A and B   A or B   not A   A -> B   (parentheses only for grouping)";
-      expression "start >= 10   end <= 18   mon..fri   lecture   exercises   lab   untimed";
+      expression "start >= 10h   end <= 18h   mon..fri   lecture   exercises   lab   untimed";
       expression "before MA1|COM-300   after BA4|CS-202   sem >= MA1   autumn   spring";
-      expression "BA   MA   hors-plan   section SC   in-section   dept CS   ects >= 4   grade >= 4.0";
+      expression "BA   MA   hors-plan   section SC   in-section   dept CS   ects >= 4cr   grade >= 4.0";
       expression "compulsory   compensated   graded   in|maybe|out|taken   code/name/search";
     ]
   @ names "cat (supports * wildcards):" paths
@@ -90,8 +90,8 @@ let draw (f : Frame.t) (e : Filter_editor.t) count size screen =
     ~status
     ~examples:
       [
-        "block c and in-section   ·   core cg and start >= 10";
-        "exercises or start >= 10   ·   out and not fri and before MA1";
+        "block c and in-section   ·   core cg and start >= 10h";
+        "exercises or start >= 10h   ·   out and not fri and before MA1";
       ]
     ~footer f.w e size screen
 
@@ -143,7 +143,7 @@ let draw_constraint (f : Frame.t) ~editing ~hard (e : Filter_editor.t) size scre
     ~status
     ~examples:
       [
-        "exercises or start >= 10   ·   no-clash (lecture or lab)   ·   prefer lecture > lab > exercises";
-        "not fri   ·   fri -> end <= 12   ·   max-load 36   ·   block c -> before MA1";
+        "exercises or start >= 10h   ·   no-clash (lecture or lab)   ·   prefer lecture > lab > exercises";
+        "not fri   ·   fri -> end <= 12h   ·   max-load 36cr   ·   block c -> before MA1";
       ]
     ~footer f.w e size screen

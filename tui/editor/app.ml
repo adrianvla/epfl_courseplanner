@@ -14,6 +14,7 @@ type overlay =
   | Filter of draft
   | Constraint_edit of constraint_draft
   | Grade_edit of Text_input.t
+  | Note_edit of Text_input.t
   | Equiv_edit of Equiv_ops.draft
   | Counts_picker of int
   | Program_picker of int
@@ -104,6 +105,9 @@ type msg =
   | Grade_edit_action of Text_input.action
   | Grade_complete
   | Grade_apply
+  | Note_open
+  | Note_edit_action of Text_input.action
+  | Note_apply
   | Equiv_open
   | Equiv_step of int
   | Equiv_new
@@ -440,6 +444,25 @@ let update m msg =
                   in
                   { (push m (Edit.Grade (code course, g_opt))) with overlay = None })
           | _ -> m)
+      (* inline course note editor (`n`) *)
+      | Note_open -> (
+          match selected m with
+          | None -> m
+          | Some x ->
+              let existing = Option.value ~default:"" (Code.Map.find_opt (code x) st.notes) in
+              { m with overlay = Some (Note_edit (Text_input.of_string existing)) })
+      | Note_edit_action action -> (
+          match m.overlay with
+          | Some (Note_edit ed) ->
+              { m with overlay = Some (Note_edit (Text_input.update ed action)) }
+          | _ -> m)
+      | Note_apply -> (
+          match (m.overlay, selected m) with
+          | Some (Note_edit ed), Some x ->
+              let trimmed = String.trim ed.text in
+              let note = if trimmed = "" then None else Some trimmed in
+              { (push m (Edit.Note (code x, note))) with overlay = None }
+          | _ -> { m with overlay = None })
       (* equivalences & transfers overlay *)
       | Equiv_open ->
           {

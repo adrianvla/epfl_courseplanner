@@ -41,6 +41,8 @@ let edit_lines = function
   | Set_category (c, None) -> [ Printf.sprintf "(counts %s auto)" (Code.to_string c) ]
   | Set_category (c, Some id) ->
       [ Printf.sprintf "(counts %s %s)" (Code.to_string c) (Category.name id) ]
+  | Note (c, None) -> [ Printf.sprintf "(note %s clear)" (Code.to_string c) ]
+  | Note (c, Some text) -> [ Printf.sprintf "(note %s %S)" (Code.to_string c) text ]
   | Record_attempt (c, a) ->
       [
         Printf.sprintf "(attempt %s %s %s)" (Code.to_string c) (Sem.to_string a.sem)

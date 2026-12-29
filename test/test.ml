@@ -100,17 +100,18 @@ let () =
     @ [
         Edit.Set_program
           Program.{ bachelor = "IN"; master = "SC"; minor = None; shared = w.available.shared };
+        Edit.Note (code (List.hd some), Some "verify syllabus");
         Edit.Set_constraints
           (w.initial.constraints
           @ [
               Plan_constraint.
                 {
                   label = None;
-                  source = "exercises or start >= 10";
+                  source = "exercises or start >= 10h";
                   spec =
                     Result.get_ok
                       (Filter_format.parse_constraint ~profile:w.profile w.categories
-                         "exercises or start >= 10");
+                         "exercises or start >= 10h");
                   hard = false;
                   enabled = true;
                 };
@@ -191,7 +192,7 @@ let () =
      (fun t ->
        check
          ("your plan: cap " ^ Sem.to_string t)
-         (not (Profile.over_cap w.profile (Plan.sem_ects cs t))))
+         (not (Profile.over_cap w.profile (Plan.sem_ects ~grades:w.initial.grades cs t))))
      (Profile.future w.profile));
   Random.init 42;
   let pool = Array.of_list w.initial.courses in

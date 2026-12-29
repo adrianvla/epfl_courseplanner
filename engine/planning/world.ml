@@ -15,7 +15,6 @@ type t = {
   defaults : (Course.listed * Category.t) list;
   rules : Rules.t list;
   prereqs : Prereq.t;
-  notes : string Code.Map.t;
   assumed : Code.Set.t;
   questions : (string * string) list;
   initial : Edit.state;

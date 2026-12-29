@@ -62,6 +62,7 @@ let draw (m : App.model) ((w, h) as size) =
         Filter_popup.draw_constraint f ~editing:(Option.is_some d.index) ~hard:d.hard
           d.editor size screen
     | Some (Grade_edit ed) -> Grade_popup.draw f ed size screen
+    | Some (Note_edit ed) -> Note_popup.draw f ed size screen
     | Some (Equiv_edit d) -> Equiv_popup.draw f d size screen
     | Some (Counts_picker idx) -> Counts_picker.overlay f idx size screen
     | Some (Program_picker row) -> Program_picker.overlay f row size screen

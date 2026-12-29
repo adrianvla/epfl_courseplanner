@@ -32,6 +32,8 @@ let left_hints (f : Frame.t) =
         hint "clear/-" "remove";
         hint "Esc" "cancel";
       ]
+  | Some (App.Note_edit _) ->
+      [ hint "Enter" "save note"; hint "Ctrl-U" "clear"; hint "Esc" "cancel" ]
   | Some (App.Equiv_edit _) ->
       [
         hint "n" "new equiv";
@@ -78,7 +80,7 @@ let left_hints (f : Frame.t) =
           @ [ hint "w" "layout" ]
       | Some x ->
           let failed = Grade.outcome f.st.grades f.cs x = Grade.Failed in
-          [ hint "Space" (App.cycle_label ~failed x); hint "G" "grade"; hint "C" "counts" ]
+          [ hint "Space" (App.cycle_label ~failed x); hint "G" "grade"; hint "C" "counts"; hint "n" "note" ]
           @ (match x.choice with
             | Course.Want _ when Course.slot x <> None -> [ hint "←→" "slide" ]
             | _ -> [])

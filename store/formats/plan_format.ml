@@ -261,6 +261,14 @@ let edits_doc ~profile ~categories ~shared ~known doc =
         if not (List.exists (fun (k : Category.t) -> k.id = id) categories) then
           fail cat "unknown category %s" cat_s
         else Ok (Some (Edit.Set_category (c, Some id)))
+    | "note", [ c; Sexp.Atom "clear" ] ->
+        let* c = code c in
+        Ok (Some (Edit.Note (c, None)))
+    | "note", [ c; text ] ->
+        let* c = code c in
+        let* text = atom text in
+        let t = String.trim text in
+        Ok (Some (Edit.Note (c, if t = "" then None else Some t)))
     | "attempt", [ c; t; g ] ->
         let* c = code c in
         let* t = sem t in
