@@ -1,48 +1,38 @@
-(* A plan = the initial courses + a log of edits, replayed in order. *)
-open Course
+(* A plan = an initial state + a log of edits, replayed in order. *)
+
+type state = { courses : Course.t list; ratings : float Code.Map.t }
 
 type t =
-  | Move of string * Sem.t option  (** [None] = the bench *)
-  | Status of string * status
+  | Set of Code.t * Course.choice  (** choose a course, or not *)
+  | Rate of Code.t * float option  (** rate it 1-3, or clear the rating *)
 
-let update code f = List.map (fun x -> if x.code = code then f x else x)
-
-let apply courses = function
-  | Move (code, slot) -> update code (fun x -> { x with slot }) courses
-  | Status (code, st) -> update code (fun x -> { x with status = st }) courses
+let apply st = function
+  | Set (c, choice) ->
+      let set (x : Course.t) =
+        if Code.equal (Course.code x) c then
+          { x with choice; place = Course.unprojected choice }
+        else x
+      in
+      { st with courses = List.map set st.courses }
+  | Rate (c, Some r) -> { st with ratings = Code.Map.add c r st.ratings }
+  | Rate (c, None) -> { st with ratings = Code.Map.remove c st.ratings }
 
 let replay initial edits = List.fold_left apply initial edits
 
-(* shortest log with the same result: the last edit per (kind, course),
-   minus edits that just restore the initial value *)
+(* shortest log with the same effect: the last edit per (kind, course), minus no-ops *)
 let compact initial edits =
   let key = function
-    | Move (c, _) -> ("move", c)
-    | Status (c, _) -> ("status", c)
+    | Set (c, _) -> (0, c)
+    | Rate (c, _) -> (1, c)
   in
-  let original code = List.find (fun x -> x.code = code) initial in
   let is_noop = function
-    | Move (c, slot) -> (original c).slot = slot
-    | Status (c, st) -> (original c).status = st
+    | Set (c, choice) ->
+        List.exists
+          (fun (x : Course.t) -> Code.equal (Course.code x) c && x.choice = choice)
+          initial.courses
+    | Rate (c, r) -> Code.Map.find_opt c initial.ratings = r
   in
   List.fold_left
     (fun acc e -> List.filter (fun e' -> key e' <> key e) acc @ [ e ])
     [] edits
   |> List.filter (fun e -> not (is_noop e))
-
-(* the log as an OCaml file, for data/edits.ml *)
-let to_source = function
-  | Move (c, None) -> Printf.sprintf "Move (%S, None)" c
-  | Move (c, Some t) -> Printf.sprintf "Move (%S, Some %s)" c (Sem.to_source t)
-  | Status (c, st) -> Printf.sprintf "Status (%S, %s)" c (status_source st)
-
-let file_contents initial edits =
-  let lines = List.map (fun e -> "  " ^ to_source e ^ ";\n") (compact initial edits) in
-  String.concat ""
-    ([
-       "(* written by the tui on every change; hand edits are fine too *)\n";
-       "[@@@warning \"-33\"]\n";
-       "open Sem\nopen Course\nopen Edit\n\n";
-       "let edits = [\n";
-     ]
-    @ lines @ [ "]\n" ])

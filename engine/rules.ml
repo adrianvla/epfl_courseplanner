@@ -1,59 +1,54 @@
-(* EPFL requirements, as data: each rule measures a plan and compares to a bound. *)
+(* Degree requirements as data: each rule measures the plan and compares to a bound.
+   The measures are a small language with an evaluator. *)
 open Course
 
-type t = { what : string; need : int; have : Course.t list -> int; at_most : bool }
+type filter =
+  | Is of Category.id
+  | Group of string
+  | Level of Category.level
+  | In_master  (** placed in a master semester *)
+  | All of filter list
+  | Any of filter list
+  | Not of filter
 
-let at_least what need have = { what; need; have; at_most = false }
-let at_most what need have = { what; need; have; at_most = true }
-let is b x = x.bucket = b
-let where = Plan.where
+type measure =
+  | Ects of filter
+  | Distinct of filter  (** number of different categories *)
 
-let core_areas cs =
-  Plan.placed cs
-  |> List.filter_map (fun x ->
-      match x.bucket with
-      | Ma (Core ar) when x.ects = 8 -> Some ar
-      | _ -> None)
-  |> List.sort_uniq compare |> List.length
+type bound = At_least of int | At_most of int
+type t = { what : string; section : string; bound : bound; measure : measure }
 
-let entered_before_finishing x =
-  (not (is_ma x))
-  &&
-  match x.slot with
-  | Some t -> Sem.is_master t
-  | None -> false
+let rec matches p f x =
+  match f with
+  | Is id -> x.counts.id = id
+  | Group g -> x.counts.group = Some g
+  | Level l -> x.counts.level = l
+  | In_master -> Option.fold ~none:false ~some:(Profile.is_master p) (slot x)
+  | All fs -> List.for_all (fun f -> matches p f x) fs
+  | Any fs -> List.exists (fun f -> matches p f x) fs
+  | Not f -> not (matches p f x)
 
-let bachelor =
-  [
-    at_least "Block A" 22 (where (is (Bach BlockA)));
-    at_least "Block B" 24 (where (is (Bach BlockB)));
-    at_least "Block C" 22 (where (is (Bach BlockC)));
-    at_least "Options" 36 (where (is (Bach Option)));
-    at_least "Project" 8 (where (is (Bach Project)));
-    at_least "SHS" 8 (where (is (Bach Shs)));
-    at_most "Missing at entry" 10 (where entered_before_finishing);
-  ]
+let have p cs r =
+  let these f = List.filter (matches p f) (Plan.placed cs) in
+  match r.measure with
+  | Ects f -> Plan.ects (these f)
+  | Distinct f ->
+      List.length (List.sort_uniq compare (List.map (fun x -> x.counts.id) (these f)))
 
-let master =
-  [
-    at_least "Core, 8 ECTS" 32
-      (where (fun x ->
-           match x.bucket with
-           | Ma (Core _) -> true
-           | _ -> false));
-    at_least "Core areas" 4 core_areas;
-    at_least "Minor" 30 (where (is (Ma Minor)));
-    at_least "Minor + options" 40 (where (fun x -> is (Ma Minor) x || is (Ma MaOption) x));
-    at_least "Research" 12 (where (is (Ma Research)));
-    at_least "SHS" 6 (where (is (Ma ShsMa)));
-    at_least "Thesis" 30 (where (is (Ma Thesis)));
-    at_least "Total" 120 (where is_ma);
-  ]
+let need r =
+  match r.bound with
+  | At_least n | At_most n -> n
 
-let all = bachelor @ master
+let ok p cs r =
+  let h = have p cs r in
+  match r.bound with
+  | At_least n -> h >= n
+  | At_most n -> h <= n
 
-let ok cs r =
-  let h = r.have cs in
-  if r.at_most then h <= r.need else h >= r.need
+let failing p rules cs = List.filter (fun r -> not (ok p cs r)) rules
 
-let failing cs = List.filter (fun r -> not (ok cs r)) all
+(* section names in the order they first appear *)
+let sections rules =
+  List.fold_left
+    (fun acc r -> if List.mem r.section acc then acc else acc @ [ r.section ])
+    [] rules

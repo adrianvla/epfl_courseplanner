@@ -1,26 +1,25 @@
-(* When a course is given: a predicate on semesters that can answer "don't know". *)
-open Sem
+(* When a course is given, as data, and its meaning as a function: eval : t -> Sem.t -> ternary. *)
 
 type ternary = Yes | No | Unsure
-type t = Sem.t -> ternary
 
-let of_bool b = if b then Yes else No
+type years =
+  | Every  (** every year *)
+  | Biennial of int option  (** every other year; Some y: given in academic year y *)
+  | Not_given_in of int list  (** skipped in these academic years, otherwise unknown *)
 
-let ( &&& ) p q t =
-  match (p t, q t) with
-  | No, _ | _, No -> No
-  | Yes, Yes -> Yes
-  | _ -> Unsure
+type t = { seasons : Sem.season list; years : years; not_before : Sem.t option }
 
-let ( ||| ) p q t =
-  match (p t, q t) with
-  | Yes, _ | _, Yes -> Yes
-  | No, No -> No
-  | _ -> Unsure
+let any = { seasons = [ Autumn; Spring ]; years = Every; not_before = None }
 
-let autumn : t = fun t -> of_bool (t.season = Autumn)
-let spring : t = fun t -> of_bool (t.season = Spring)
-let any : t = autumn ||| spring
-let odd_years : t = fun t -> of_bool (t.year mod 2 = 1)
-let even_years : t = fun t -> of_bool (t.year mod 2 = 0)
-let alt_years : t = fun _ -> Unsure (* every other year, which ones unknown *)
+let eval o (t : Sem.t) =
+  let year = Sem.academic_year t in
+  if not (List.mem t.season o.seasons) then No
+  else if
+    Option.fold ~none:false ~some:(fun t0 -> Sem.index t < Sem.index t0) o.not_before
+  then No
+  else
+    match o.years with
+    | Every -> Yes
+    | Biennial (Some y0) -> if (year - y0) mod 2 = 0 then Yes else No
+    | Biennial None -> Unsure
+    | Not_given_in ys -> if List.mem year ys then No else Unsure

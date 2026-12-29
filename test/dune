@@ -1,0 +1,5 @@
+(test
+ (name test)
+ (libraries engine store)
+ (deps
+  (glob_files %{project_root}/data/*.sexp)))

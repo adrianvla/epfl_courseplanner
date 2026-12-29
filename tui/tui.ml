@@ -1,42 +1,91 @@
-(* The editor.   dune exec tui
+(* The editor.   dune exec tui   (data folder: ./data, or $COURSE_PLANNING_DATA)
    Elm architecture: App.update and View.draw are pure; this file holds the only effects:
-   read a key, draw, write the edit log. *)
+   read the data folder, read keys, draw, write edits.sexp and layout.sexp on s, open a page. *)
 open Notty_unix
 
-let log_path = "data/edits.ml"
+let dir =
+  match Sys.getenv_opt "COURSE_PLANNING_DATA" with
+  | Some d -> d
+  | None -> "data"
 
-let save edits =
-  let oc = open_out log_path in
-  output_string oc (Edit.file_contents Data.courses edits);
-  close_out oc
+let path f = Filename.concat dir f
 
-let key_to_msg : _ -> App.msg option = function
-  | `Arrow `Up, _ | `ASCII 'k', _ -> Some Up
-  | `Arrow `Down, _ | `ASCII 'j', _ -> Some Down
-  | `Arrow `Left, _ | `ASCII 'h', _ -> Some Left
-  | `Arrow `Right, _ | `ASCII 'l', _ -> Some Right
-  | `ASCII ' ', _ -> Some Toggle
+let save (m : App.model) =
+  Write.save (path "edits.sexp") (Write.edits m.world.initial m.edits);
+  Write.save (path "layout.sexp") (Write.layouts m.layouts);
+  { m with saved = m.edits; saved_layouts = m.layouts }
+
+let open_url url =
+  let q = Filename.quote url in
+  ignore (Sys.command (Printf.sprintf "(open %s || xdg-open %s) >/dev/null 2>&1" q q))
+
+let course_key : _ -> App.msg option = function
+  | `Arrow `Up, [] | `ASCII 'k', _ -> Some Up
+  | `Arrow `Down, [] | `ASCII 'j', _ -> Some Down
+  | `Arrow `Left, [] | `ASCII 'h', _ -> Some Left
+  | `Arrow `Right, [] | `ASCII 'l', _ -> Some Right
+  | `ASCII ' ', _ -> Some Cycle
+  | `ASCII 'a', _ -> Some Auto
+  | `ASCII (('1' | '2' | '3') as d), _ ->
+      Some (Rate (Some (float_of_string (String.make 1 d))))
+  | `ASCII '0', _ -> Some (Rate None)
+  | `ASCII ('+' | '='), _ -> Some (Nudge 0.5)
+  | `ASCII '-', _ -> Some (Nudge (-0.5))
   | `ASCII 'u', _ -> Some Undo
+  | `Tab, _ -> Some Focus_next
+  | `ASCII '[', _ | `Arrow `Left, [ `Shift ] | `Arrow `Up, [ `Shift ] -> Some (Swap Back)
+  | `ASCII ']', _ | `Arrow `Right, [ `Shift ] | `Arrow `Down, [ `Shift ] ->
+      Some (Swap Forward)
+  | `ASCII '>', _ -> Some (Resize 1)
+  | `ASCII '<', _ -> Some (Resize (-1))
+  | `ASCII 'f', _ -> Some Flip
+  | `ASCII 'w', _ -> Some Next_layout
+  | `ASCII '/', _ -> Some Search_start
+  | `Escape, _ -> Some (Search_end false)
   | _ -> None
 
-let rec loop term ~can_save m =
-  let w, h = Term.size term in
-  let m = View.scroll (max 1 (h - 3)) m in
-  Term.image term (View.draw (w, h) ~can_save m);
+let search_key : _ -> App.msg option = function
+  | `Enter, _ -> Some (Search_end true)
+  | `Escape, _ -> Some (Search_end false)
+  | `Backspace, _ -> Some Search_back
+  | `ASCII c, [] when c >= ' ' -> Some (Search_key c)
+  | `Arrow `Up, _ -> Some Up
+  | `Arrow `Down, _ -> Some Down
+  | _ -> None
+
+let rec loop term (m : App.model) =
+  let size = Term.size term in
+  let m = Widgets.scroll (View.catalogue_height m size) m in
+  Term.image term (View.draw m size);
+  let next m = loop term { m with App.quitting = false } in
   match Term.event term with
-  | `End | `Key (`ASCII 'q', _) | `Key (`Escape, _) | `Key (`ASCII 'C', [ `Ctrl ]) -> ()
+  | `End -> ()
+  | `Key key when m.typing -> (
+      match search_key key with
+      | Some msg -> next (App.update m msg)
+      | None -> loop term m)
+  | `Key (`ASCII 'q', _) | `Key (`ASCII 'C', [ `Ctrl ]) ->
+      (* with unsaved changes the first q only warns; the second one quits *)
+      if App.dirty m && not m.quitting then loop term { m with quitting = true }
+  | `Key (`ASCII 's', _) -> next (save m)
+  | `Key (`ASCII 'o', _) ->
+      Option.iter open_url (App.page_url (App.selected m));
+      next m
   | `Key key -> (
-      match key_to_msg key with
-      | None -> loop term ~can_save m
-      | Some msg ->
-          let m' = App.update m msg in
-          if can_save && m'.edits != m.edits then save m'.edits;
-          loop term ~can_save m')
-  | _ -> loop term ~can_save m (* resize and the rest: redraw *)
+      match course_key key with
+      | Some msg -> next (App.update m msg)
+      | None -> loop term m)
+  | _ -> loop term m
 
 let () =
+  let world, edits, layouts =
+    try Load.folder ~widgets:Widgets.names dir
+    with Load.Invalid errs ->
+      List.iter prerr_endline errs;
+      exit 1
+  in
+  List.iter (fun s -> prerr_endline ("note: " ^ s)) world.warnings;
   let term = Term.create ~mouse:false () in
-  let can_save = Sys.file_exists log_path in
   Fun.protect
     ~finally:(fun () -> Term.release term)
-    (fun () -> loop term ~can_save (App.init Edits.edits))
+    (fun () -> loop term (App.init world edits layouts))

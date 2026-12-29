@@ -1,91 +1,71 @@
-(* A course: what it counts as, when it's given, where it sits in the plan. *)
-open Sem
+(* A course: catalogue facts (info), what it counts as for you, your choice,
+   and where the projection puts it (place, derived). *)
 
-type area = CAIS | CG | Theory | PLFM | DC
-type bach = BlockA | BlockB | BlockC | Option | Project | Shs
-type ma = Core of area | Minor | MaOption | Research | ShsMa | Thesis
-type bucket = Bach of bach | Ma of ma
-type status = Done | Jan | In | Maybe | Check of string
+type exam =
+  | Passed
+  | Pending
+  | Failed  (** Pending: exam in January; Failed: a what-if *)
 
-type t = {
-  code : string;
+(* intent: the only thing you edit *)
+type choice =
+  | Out  (** not chosen: a candidate *)
+  | Want of { sure : bool; pin : Sem.t option }
+      (** chosen; sure = counted, else a maybe; pin = a semester you fixed, else projected
+      *)
+  | Took of Sem.t * exam  (** history *)
+
+(* where it lands, computed by Schedule; "chosen but in no semester" can't be written *)
+type place = Candidate | Planned of Sem.t | Tentative of Sem.t | Taken of Sem.t * exam
+
+type listed =
+  | In_bachelor
+  | In_master
+  | In_minor  (** which kind of study plan lists it *)
+
+type info = {
+  code : Code.t;
   name : string;
   ects : int;
-  bucket : bucket;
+  listed : listed list;
   offer : Offer.t;
-  slot : Sem.t option;  (** [None] = the bench *)
-  status : status;
+  slots : Slot.t list;
+  page : string option;  (** its course-book page *)
 }
 
-(* shorthands for the data table *)
-let c code name ects bucket offer slot status =
-  { code; name; ects; bucket; offer; slot; status }
+type t = { info : info; counts : Category.t; choice : choice; place : place }
 
-let at t = Some t
-let bench = None
+let code x = x.info.code
+let ects x = x.info.ects
 
-(* properties *)
-let is_ma x =
-  match x.bucket with
-  | Ma _ -> true
-  | Bach _ -> false
+let unprojected = function
+  | Took (t, e) -> Taken (t, e)
+  | Out | Want _ -> Candidate
 
-let counted x = x.status <> Maybe
+let make info counts choice = { info; counts; choice; place = unprojected choice }
 
-let locked x =
-  match x.status with
-  | Done | Jan -> true (* already taken *)
-  | _ -> false
+let slot x =
+  match x.place with
+  | Candidate -> None
+  | Planned t | Tentative t | Taken (t, _) -> Some t
 
-(* x could sit in t: maybe offered, and not a master course before the master *)
-let possible x t = x.offer t <> Offer.No && ((not (is_ma x)) || is_master t)
+let counted x =
+  match x.place with
+  | Planned _ | Taken (_, (Passed | Pending)) -> true
+  | Candidate | Tentative _ | Taken (_, Failed) -> false
 
-(* what's wrong with x sitting in t, worst first *)
-type issue = Not_given | Too_early | Unsure_year of int | Note of string
+let chosen x =
+  match x.choice with
+  | Want _ -> true
+  | Out | Took _ -> false
 
-let issue x t =
-  match (x.offer t, is_ma x && not (is_master t)) with
-  | Offer.No, _ -> Some Not_given
-  | _, true -> Some Too_early
-  | Offer.Unsure, _ -> Some (Unsure_year t.year)
-  | Offer.Yes, _ -> (
-      match x.status with
-      | Check why -> Some (Note why)
-      | _ -> None)
+let movable = chosen
+let is_master x = x.counts.level = Category.Master
 
-let current_issue x = Option.bind x.slot (issue x)
-
-let issue_text = function
-  | Not_given -> "not given then"
-  | Too_early -> "master course before the master"
-  | Unsure_year y -> Printf.sprintf "alternate years: is %d one?" y
-  | Note s -> s
-
-(* names *)
-let area_name = function
-  | CAIS -> "CAIS"
-  | CG -> "CG"
-  | Theory -> "Theory"
-  | PLFM -> "PLFM"
-  | DC -> "DC"
-
-let bucket_name = function
-  | Bach BlockA -> "Block A"
-  | Bach BlockB -> "Block B"
-  | Bach BlockC -> "Block C"
-  | Bach Option -> "option"
-  | Bach Project -> "project"
-  | Bach Shs -> "SHS"
-  | Ma (Core ar) -> "core " ^ area_name ar
-  | Ma Minor -> "minor"
-  | Ma MaOption -> "MA option"
-  | Ma Research -> "research"
-  | Ma ShsMa -> "SHS master"
-  | Ma Thesis -> "thesis"
-
-let status_source = function
-  | Done -> "Done"
-  | Jan -> "Jan"
-  | In -> "In"
-  | Maybe -> "Maybe"
-  | Check s -> Printf.sprintf "(Check %S)" s
+(* x could sit in t: maybe offered, after its category's earliest semester, and not a
+   master course before the master *)
+let possible p x t =
+  Offer.eval x.info.offer t <> Offer.No
+  && Option.fold ~none:true
+       ~some:(fun t0 -> Sem.index t >= Sem.index t0)
+       x.counts.not_before
+  && ((not (is_master x)) || Profile.is_master p t)

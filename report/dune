@@ -1,4 +1,4 @@
 (executable
  (name report)
  (public_name report)
- (libraries engine plan_data))
+ (libraries engine store))

@@ -1,4 +1,4 @@
 (executable
  (name tui)
  (public_name tui)
- (libraries engine plan_data notty-community.unix))
+ (libraries engine store notty-community.unix))

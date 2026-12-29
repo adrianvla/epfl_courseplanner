@@ -1,0 +1,6 @@
+; the boundary: data files in, typed values out (or errors with file:line:col)
+
+(library
+ (name store)
+ (wrapped false)
+ (libraries engine sexplib0 parsexp))

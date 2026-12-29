@@ -1,4 +1,4 @@
-; knows how plans work, not what your plan is
+; the planner's logic: pure, no files, no terminal, no data
 
 (library
  (name engine)
