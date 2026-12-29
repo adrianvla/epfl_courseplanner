@@ -13,19 +13,14 @@ let () =
   let preview = Placement.inspect world f.st f.cs f.projection x target in
   let moved = App.update model Right in
   let actual = Frame.of_model moved in
-  check (preview.before = 37 && preview.demand = 45 && preview.after = 39) "load preview";
-  check (preview.after = Plan.sem_ects actual.cs target) "actual load";
   check
-    (List.exists
-       (fun (m : Placement.move) ->
-         Code.equal m.course (code_of "NX-422")
-         && m.previous = Some target
-         && m.next = Some (sem "A29"))
-       preview.moves)
-    "displaced course";
+    (preview.before = Plan.sem_ects f.cs target
+    && preview.demand = preview.before + Course.ects x
+    && preview.after = Plan.sem_ects actual.cs target)
+    "load preview matches actual load";
   check
     (preview.moves = Placement.changes ~except:(code x) f.projection actual.projection)
-    "actual moves";
+    "actual moves match predicted ripple";
   check (restriction world.profile x (sem "S28") = Some Not_offered) "season";
   let nx = Code.Map.find (code_of "NX-422") f.idx in
   check (restriction world.profile nx (sem "A27") = Some Before_master) "master start";

@@ -21,6 +21,14 @@ let expect text test =
 
 let () =
   let cs x = String.starts_with ~prefix:"CS-" (Code.to_string (code x)) in
+  (* clean infix syntax + backward-compatible S-expression syntax *)
+  expect "BA and dept cs" (fun x -> (not (is_master x)) && cs x);
+  expect "MA or not (ects >= 4)" (fun x -> is_master x || ects x < 4);
+  expect "listed minor and spring" (fun x ->
+      List.mem In_minor x.info.listed && List.mem Sem.Spring x.info.offer.seasons);
+  expect "in or maybe" chosen;
+  expect "is option" (fun x -> Category.name x.counts.id = "option");
+  expect "core" (fun x -> x.counts.group = Some "core");
   expect "(all (level BA) (department cs))" (fun x -> (not (is_master x)) && cs x);
   expect "(any (level master) (not (ects >= 4)))" (fun x -> is_master x || ects x < 4);
   expect "(all (listed minor) (season spring))" (fun x ->
@@ -85,7 +93,7 @@ let () =
       List.iter (fun size -> ignore (View.draw m size)) [ (132, 38); (60, 15); (24, 7) ])
     [ bad; empty; preview; update preview (Filter_edit Help); draft applied text ];
   let edit = Filter_editor.update world in
-  let e = Filter_editor.start Filter_editor.empty in
+  let e = Filter_editor.start_filter Filter_editor.empty in
   let e = edit (edit e (Insert (Uchar.of_int 0xe9))) (Insert (Uchar.of_char 'b')) in
   check ((edit (edit e Left) Backspace).text = "b") "UTF-8 backspace";
   check ((edit (edit e Home) Delete).text = "b") "UTF-8 delete";
@@ -96,25 +104,18 @@ let () =
   let buffer text = (Option.get (filter_draft (draft initial text))).editor in
   let tab e = edit e (Complete 1) in
   let complete text = (tab (buffer text)).text in
-  check (complete "(all (level BA) (dep" = "(all (level BA) (department ") "nested head";
-  check
-    (complete "(all (name \"a ) b\") (lev" = "(all (name \"a ) b\") (level ")
-    "quoted parentheses";
-  check (complete "(group co" = "(group core") "group completion";
-  check (complete "(department cs" = "(department CS") "department completion";
-  check (complete "CS-358a" = "CS-358a") "plain code completion";
-  let common = tab (buffer "(is bl") in
-  check (common.text = "(is block-") "common prefix";
-  let first = tab common in
+  check (complete "BA and dep" = "BA and dept ") "infix field completion";
+  check (complete "group co" = "group core ") "group completion";
+  check (complete "dept cs" = "dept CS ") "department completion";
+  check (complete "block " = "block a ") "block completion";
+  let first = tab (buffer "core c") in
   let second = tab first in
   check
     (second.text <> first.text && (edit second (Complete (-1))).text = first.text)
-    "cycle";
-  let mid = edit (buffer "(level B)") Left in
-  check ((tab mid).text = "(level BA)") "keep suffix";
-  let finished = buffer "(level BA)" in
-  check ((tab finished).text = finished.text) "single expression";
-  let sample = "(all (is block-a) (search \"a (b)\"))" in
+    "cycle core completion";
+  check (complete "start >" = "start > ") "comparison completion";
+  check ((tab (tab (buffer "start >"))).text = "start >= ") "cycle comparison completion";
+  let sample = "(lab or lecture) -> start >= 10 and name \"a (b)\"" in
   check
     (String.concat ""
        (List.map (fun (t : Filter_syntax.token) -> t.word) (Filter_syntax.tokens sample))

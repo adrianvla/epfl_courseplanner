@@ -52,7 +52,7 @@
 (course CS-498      (counts research) want)
 (course NX-493      (counts minor) want)
 (course SHS-MA2     (counts shs-ma) want)
-(course THESIS      (counts thesis) (want-at A29))
+(course THESIS      (counts thesis) (want-at S30))
 (course MICRO-450   (counts minor) out)
 (course CS-472      (counts minor) out)
 (course CS-471      (counts core-cais) out)

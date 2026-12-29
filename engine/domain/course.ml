@@ -22,11 +22,18 @@ type listed =
   | In_master
   | In_minor  (** which kind of study plan lists it *)
 
+type plan_ref = {
+  kind : listed;
+  section : string;  (** EPFL section code, e.g. SC, IN, NX, SHS *)
+  block : string;  (** EPFL study-plan heading, e.g. "Bloc A" *)
+}
+
 type info = {
   code : Code.t;
   name : string;
   ects : int;
   listed : listed list;
+  plans : plan_ref list;  (** study plans and blocks that list this course *)
   offer : Offer.t;
   slots : Slot.t list;
   page : string option;  (** its course-book page *)
@@ -60,6 +67,16 @@ let chosen x =
 
 let movable = chosen
 let is_master x = x.counts.level = Category.Master
+
+let plan_matches (prog : Program.t) (r : plan_ref) =
+  match r.kind with
+  | In_bachelor ->
+      String.equal r.section prog.bachelor || List.mem r.section prog.shared
+  | In_master -> String.equal r.section prog.master
+  | In_minor -> prog.minor = Some r.section
+
+let in_program (prog : Program.t) x =
+  x.info.plans = [] || List.exists (plan_matches prog) x.info.plans
 
 let choice_label = function
   | Want { sure = true; _ } -> "in"

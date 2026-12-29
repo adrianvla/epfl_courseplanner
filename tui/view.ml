@@ -19,20 +19,37 @@ let leaf (f : Frame.t) name w h =
 let status_lines = 1
 let body (w, h) = (w, max 0 (h - status_lines))
 
+(* exact height of a widget leaf (1 title line + natural content); Layout.column_sizes
+   adds 1 breathing line between panes automatically when surplus height permits *)
+let measure (f : Frame.t) name w =
+  Option.map (fun ch -> ch + 1) (Widgets.content_height f name w)
+
+let fit (f : Frame.t) name w avail =
+  if avail < 2 then Some avail
+  else
+    Option.map (fun ch -> ch + 1) (Widgets.fitted_content_height f name w (avail - 1))
+
 (* the catalogue's own height, for scrolling *)
-let catalogue_height (m : App.model) size =
+let catalogue_height (f : Frame.t) size =
+  let m = f.m in
   let w, h = body size in
-  match Layout.size_of "catalogue" (App.layout m) w h with
-  | Some (_, ch) -> ch - 2
+  let extra = if (App.active m).source = "" then 0 else 1 in
+  match
+    Layout.size_of ~measure:(measure f) ~fit:(fit f) "catalogue" (App.layout m) w h
+  with
+  | Some (_, ch) -> max 1 (ch - 2 - extra)
   | None -> 0
 
 let draw (m : App.model) ((w, h) as size) =
   let f = Frame.of_model m in
-  let m = Catalogue.scroll (catalogue_height m size) f in
+  let m = Catalogue.scroll (catalogue_height f size) f in
   let f = { f with m } in
   let bw, bh = body size in
   let layout =
-    if bh = 0 then I.empty else Canvas.fit bw bh (Layout.render (leaf f) (App.layout m) bw bh)
+    if bh = 0 then I.empty
+    else
+      Canvas.fit bw bh
+        (Layout.render ~measure:(measure f) ~fit:(fit f) (leaf f) (App.layout m) bw bh)
   in
   let bar = if h = 0 then I.empty else Status_bar.draw f w in
   let screen = Canvas.fit w h I.(layout <-> bar) in
@@ -40,7 +57,10 @@ let draw (m : App.model) ((w, h) as size) =
     match m.overlay with
     | None -> screen
     | Some (Filter d) -> Filter_popup.draw m.world d.editor (List.length f.visible) size screen
-    | Some Constraints -> Constraints.overlay f size screen
+    | Some (Constraint_edit d) ->
+        Filter_popup.draw_constraint f ~editing:(Option.is_some d.index) ~hard:d.hard
+          d.editor size screen
+    | Some (Program_picker row) -> Program_picker.overlay f row size screen
     | Some Help -> Help.overlay size screen
   in
   (m, screen)

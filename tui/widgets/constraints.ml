@@ -1,187 +1,259 @@
 open Notty
 open Course
 
-(* ══ solver & constraints overlay:
-   1. Formal constraints (formulas to satisfy) for the selected course
-   2. Plain-English pin simulation for every future semester
-   3. Global solver invariants across the whole plan ══ *)
-let bg = Theme.popup_bg
+(* ══ unified editable constraints list (`constraints` widget) + course pin inspector (`inspector` widget)
+   Every row in `constraints` is one uniform Plan_constraint.eval: editable (e/Enter),
+   toggleable (Space), hard/soft (t), deletable (d), and filterable (f) with zero special cases. ══ *)
 
+let status_glyph_attr (ev : Plan_constraint.eval) =
+  match ev.status with
+  | Satisfied -> ("✓", Theme.good)
+  | Advisory -> ("!", Theme.warn)
+  | Violated -> ("✗", Theme.bad)
+  | Disabled -> ("·", Theme.dim)
+
+let detail_image ~back (f : Frame.t) (ev : Plan_constraint.eval) =
+  let _, stat_attr = status_glyph_attr ev in
+  match (ev.status, ev.violators) with
+  | Disabled, _ -> Canvas.text ~back Theme.dim "off"
+  | Satisfied, _ -> Canvas.text ~back Theme.dim ev.detail
+  | (Advisory | Violated), [] -> Canvas.text ~back stat_attr ev.detail
+  | (Advisory | Violated), cs ->
+      let shown = cs |> List.filteri (fun i _ -> i < 3) |> List.map (Paint.code ~back f) in
+      let extra =
+        if List.length cs > 3 then
+          [ Canvas.text ~back Theme.dim (Printf.sprintf "+%d" (List.length cs - 3)) ]
+        else []
+      in
+      I.hcat
+        [
+          Canvas.text ~back stat_attr (ev.detail ^ ": ");
+          Canvas.hjoin ~sep:(Canvas.space ~back 1) (shown @ extra);
+        ]
+
+let constraint_row_cells ~back ~selected (f : Frame.t) (ev : Plan_constraint.eval) =
+  let row_bg = if selected then Theme.selected_bg else back in
+  let ptr = if selected then "▸" else " " in
+  let glyph, base_glyph_attr = status_glyph_attr ev in
+  let glyph_attr =
+    if selected && (ev.status = Violated || ev.status = Advisory) then
+      Theme.rule_flash_code f.m.flash_on
+    else base_glyph_attr
+  in
+  let kind_str = if ev.rule.hard then "hard" else "soft" in
+  let kind_attr = if ev.rule.hard then Theme.accent else Theme.dim in
+  let expr =
+    if ev.rule.enabled then Paint.filter_expr ~back:row_bg ev.rule.source
+    else Canvas.text ~back:row_bg Theme.dim ev.rule.source
+  in
+  [
+    Canvas.Table.text ~back:row_bg ~attr:(if selected then Theme.accent_bold else Theme.dim) ptr;
+    Canvas.Table.text ~back:row_bg ~attr:glyph_attr glyph;
+    Canvas.Table.text ~back:row_bg ~attr:kind_attr kind_str;
+    Canvas.Table.cell expr;
+    Canvas.Table.cell (detail_image ~back:row_bg f ev);
+  ]
+
+(* ── 1. Unified editable Constraints list widget ── *)
+let natural_height (f : Frame.t) = 1 + max 1 (List.length f.constraints)
+
+let widget (f : Frame.t) w h =
+  let focused = f.m.focus = "constraints" in
+  let bg = Theme.surface in
+  let cur = f.m.rule_cursor in
+  let toolbar =
+    if focused then
+      Canvas.hjoin ~sep:(Canvas.space 2)
+        [
+          Paint.key_hint "↑↓" "move";
+          Paint.key_hint "n" "new";
+          Paint.key_hint "e/Enter" "edit";
+          Paint.key_hint "Space" "on/off";
+          Paint.key_hint "t" "hard/soft";
+          Paint.key_hint "d" "del";
+          Paint.key_hint "f" "filter";
+          Paint.key_hint "Esc" "back";
+        ]
+    else
+      I.hcat
+        [
+          Canvas.text Theme.dim "Press ";
+          Canvas.text Theme.strong "c";
+          Canvas.text Theme.dim " to focus & edit any constraint (";
+          Canvas.text Theme.strong "n";
+          Canvas.text Theme.dim " new, ";
+          Canvas.text Theme.strong "e";
+          Canvas.text Theme.dim " edit, ";
+          Canvas.text Theme.strong "Space";
+          Canvas.text Theme.dim " toggle)";
+        ]
+  in
+  let rendered_rows =
+    match f.constraints with
+    | [] ->
+        [
+          I.hcat
+            [
+              Canvas.text Theme.dim "  No constraints — press ";
+              Canvas.text Theme.strong "n";
+              Canvas.text Theme.dim " to add e.g. ";
+              Paint.filter_expr "exercises or start >= 10";
+              Canvas.text Theme.dim ", ";
+              Paint.filter_expr "not fri";
+            ];
+        ]
+    | evals ->
+        let rows =
+          List.mapi
+            (fun i ev -> constraint_row_cells ~back:bg ~selected:(focused && i = cur) f ev)
+            evals
+        in
+        let ws = Canvas.Table.widths rows in
+        List.mapi
+          (fun i row ->
+            let row_bg = if focused && i = cur then Theme.selected_bg else bg in
+            Canvas.line_bg row_bg w (Canvas.Table.row ~back:row_bg ~gap:1 ws row))
+          rows
+  in
+  let avail = max 1 (h - 1) in
+  let total = List.length rendered_rows in
+  let top =
+    if not focused || total <= avail then 0
+    else max 0 (min (total - avail) (cur - (avail / 2)))
+  in
+  let visible =
+    rendered_rows |> List.filteri (fun i _ -> i >= top && i < top + avail)
+  in
+  Canvas.fit w h (I.vcat (toolbar :: visible))
+
+(* ── 2. Course Constraint & Pin Simulation Inspector (`inspector` widget) ── *)
 let status_and_load (f : Frame.t) (x : Course.t) t =
   let current = slot x = Some t in
   match restriction f.p x t with
   | Some r ->
-      ( Canvas.Table.text ~back:bg ~attr:Theme.dim "blocked",
-        Canvas.Table.text ~back:bg ~attr:Theme.dim (restriction_text f.p x r),
+      ( Canvas.Table.text ~attr:Theme.dim "blocked",
+        Canvas.Table.text ~attr:Theme.dim (restriction_text f.p x r),
         Canvas.Table.cell I.empty )
   | None ->
       let r = Placement.inspect f.w f.st f.cs f.projection x t in
       let delta = r.demand - r.before in
       let has_blockers = r.missing <> [] || r.conflict <> None in
       let status_cell =
-        if current then Canvas.Table.text ~back:bg ~attr:Theme.strong "current"
-        else if has_blockers then Canvas.Table.text ~back:bg ~attr:Theme.bad "invalid"
-        else if r.after > f.p.max_load then
-          Canvas.Table.text ~back:bg ~attr:Theme.bad "over cap"
-        else if r.moves <> [] then
-          Canvas.Table.text ~back:bg ~attr:Theme.warn "shifts"
-        else Canvas.Table.text ~back:bg ~attr:Theme.good "fits"
+        if current then Canvas.Table.text ~attr:Theme.strong "current"
+        else if has_blockers then Canvas.Table.text ~attr:Theme.bad "invalid"
+        else if Profile.over_cap f.p r.after then Canvas.Table.text ~attr:Theme.bad "over cap"
+        else if r.moves <> [] then Canvas.Table.text ~attr:Theme.warn "shifts"
+        else Canvas.Table.text ~attr:Theme.good "fits"
       in
       let load_img =
         if current then
-          let free = f.p.max_load - r.before in
-          let note =
-            if free >= 0 then Printf.sprintf " (%d free)" free
-            else Printf.sprintf " (%d over)" (-free)
-          in
-          I.(
-            Paint.load ~back:bg f.p r.before
-            <|> Canvas.text ~back:bg (if free >= 0 then Theme.dim else Theme.bad) note)
+          match f.p.max_load with
+          | None ->
+              I.(Paint.cap_load f.p r.before <|> Canvas.text Theme.dim " (uncapped)")
+          | Some cap ->
+              let free = cap - r.before in
+              let note =
+                if free >= 0 then Printf.sprintf " (%d free)" free
+                else Printf.sprintf " (%d over)" (-free)
+              in
+              I.(
+                Paint.cap_load f.p r.before
+                <|> Canvas.text (if free >= 0 then Theme.dim else Theme.bad) note)
         else if r.after = r.demand then
-          let plus =
-            if delta > 0 then Printf.sprintf " (+%d)" delta else " (+0)"
-          in
+          let plus = if delta > 0 then Printf.sprintf " (+%d)" delta else " (+0)" in
           let over =
-            if r.after > f.p.max_load then
-              Canvas.text ~back:bg Theme.bad
-                (Printf.sprintf " %d over" (r.after - f.p.max_load))
-            else I.empty
+            match f.p.max_load with
+            | Some cap when r.after > cap ->
+                Canvas.text Theme.bad (Printf.sprintf " %d over" (r.after - cap))
+            | _ -> I.empty
           in
-          I.(Paint.load ~back:bg f.p r.after <|> Canvas.text ~back:bg Theme.dim plus <|> over)
+          I.(Paint.cap_load f.p r.after <|> Canvas.text Theme.dim plus <|> over)
         else
-          (* overflowed initially, solver shifted another course *)
           I.(
-            Paint.load ~back:bg f.p r.after
-            <|> Canvas.text ~back:bg Theme.dim (Printf.sprintf " (was %d→%d)" r.demand r.after))
+            Paint.cap_load f.p r.after
+            <|> Canvas.text Theme.dim (Printf.sprintf " (was %d→%d)" r.demand r.after))
       in
       let missing_img (e : Prereq.edge) =
         I.hcat
           [
-            Canvas.text ~back:bg Theme.bad "needs ";
-            Canvas.hjoin ~sep:(Canvas.text ~back:bg Theme.dim " ∨ ")
-              (List.map (Paint.code ~back:bg f) e.before);
+            Canvas.text Theme.bad "needs ";
+            Canvas.hjoin ~sep:(Canvas.text Theme.dim " ∨ ") (List.map (Paint.code f) e.before);
           ]
       in
       let ripple_parts =
-        (if r.uncertain then [ Canvas.text ~back:bg Theme.warn "uncertain offer" ] else [])
+        (if r.uncertain then [ Canvas.text Theme.warn "uncertain offer" ] else [])
         @ List.map missing_img r.missing
         @ (match r.conflict with
           | None -> []
-          | Some c ->
-              [ I.(Canvas.text ~back:bg Theme.bad "conflicts " <|> Paint.code ~back:bg f c) ])
+          | Some c -> [ I.(Canvas.text Theme.bad "conflicts " <|> Paint.code f c) ])
         @
         match r.moves with
         | [] -> []
         | ms ->
             [
               I.(
-                Canvas.text ~back:bg Theme.dim "moves "
-                <|> Canvas.hjoin ~sep:(Canvas.space ~back:bg 2) (List.map (Paint.move ~back:bg f) ms));
+                Canvas.text Theme.dim "moves "
+                <|> Canvas.hjoin ~sep:(Canvas.space 2) (List.map (Paint.move f) ms));
             ]
       in
       ( status_cell,
         Canvas.Table.cell load_img,
-        Canvas.Table.cell (Canvas.hjoin ~sep:(Canvas.space ~back:bg 2) ripple_parts) )
+        Canvas.Table.cell (Canvas.hjoin ~sep:(Canvas.space 2) ripple_parts) )
 
 let pin_table (f : Frame.t) (x : Course.t) =
   match x.choice with
   | Took _ ->
-      [ Canvas.text ~back:bg Theme.dim "  History is fixed — taken courses cannot be rescheduled." ]
+      [ Canvas.text Theme.dim "  History is fixed — taken courses cannot be rescheduled." ]
   | _ ->
       let headers =
         [
-          Canvas.Table.text ~back:bg " ";
-          Canvas.Table.text ~back:bg ~attr:Theme.dim "Semester";
-          Canvas.Table.text ~back:bg ~attr:Theme.dim "Outcome";
-          Canvas.Table.text ~back:bg ~attr:Theme.dim "Resulting load";
-          Canvas.Table.text ~back:bg ~attr:Theme.dim "Solver ripple / notes";
+          Canvas.Table.text " ";
+          Canvas.Table.text ~attr:Theme.dim "Semester";
+          Canvas.Table.text ~attr:Theme.dim "Outcome";
+          Canvas.Table.text ~attr:Theme.dim "Resulting load";
+          Canvas.Table.text ~attr:Theme.dim "Solver ripple / notes";
         ]
       in
       let row_of t =
         let current = slot x = Some t in
         let marker =
-          Canvas.Table.text ~back:bg
+          Canvas.Table.text
             ~attr:(if current then Theme.strong else Theme.dim)
             (if current then "●" else " ")
         in
         let sem_c =
           Canvas.Table.cell
-            (Paint.sem ~back:bg ~form:`Full
-               ~attr:(if current then Theme.strong else Theme.dim)
-               f.p t)
+            (Paint.sem ~form:`Full ~attr:(if current then Theme.strong else Theme.dim) f.p t)
         in
         let st_c, load_c, ripple_c = status_and_load f x t in
         [ marker; sem_c; st_c; load_c; ripple_c ]
       in
       let rows = headers :: List.map row_of (Profile.future f.p) in
       let ws = Canvas.Table.widths rows in
-      List.map (Canvas.Table.row ~back:bg ws) rows
+      List.map (Canvas.Table.row ws) rows
 
-let constraint_table items =
-  let rows = List.map (Paint.constraint_cells ~back:bg) items in
-  let ws = Canvas.Table.widths rows in
-  List.map (fun r -> I.(Canvas.space ~back:bg 2 <|> Canvas.Table.row ~back:bg ws r)) rows
-
-let overlay (f : Frame.t) size screen =
-  let footer =
-    Canvas.hjoin ~sep:(Canvas.space ~back:bg 3)
-      [
-        Paint.key_hint ~back:bg "↑↓" "course";
-        Paint.key_hint ~back:bg "←→" "pin semester";
-        Paint.key_hint ~back:bg "Space" "cycle";
-        Paint.key_hint ~back:bg "a" "unpin";
-        Paint.key_hint ~back:bg "F1" "help";
-        Paint.key_hint ~back:bg "c/Esc" "close";
-      ]
-  in
-  let global_items = Constraint.plan_constraints f.w f.cs f.projection f.problems in
+let inspector (f : Frame.t) w h =
   match f.selected with
-  | None ->
-      let rows =
-        [
-          Canvas.text ~back:bg Theme.dim "No course selected";
-          I.void 0 1;
-          Canvas.text ~back:bg Theme.accent_bold "Global solver constraints";
-        ]
-        @ constraint_table global_items
-      in
-      Popup.overlay ~title:"Solver & Constraints" ~footer ~max_width:108 size rows screen
+  | None -> Canvas.fit w h (Canvas.text Theme.dim "No course selected")
   | Some x ->
-      let subtitle =
-        let cur =
-          match slot x with
-          | Some t when chosen x ->
-              [
-                Canvas.text ~back:bg Theme.dim " · ";
-                Paint.sem ~back:bg ~form:`Full f.p t;
-                Canvas.space ~back:bg 1;
-                Paint.load ~back:bg f.p (Plan.sem_ects f.cs t);
-              ]
-          | _ -> []
-        in
-        I.hcat
-          ([
-             Paint.code ~back:bg f (code x);
-             Canvas.space ~back:bg 1;
-             Canvas.text ~back:bg Theme.dim (Paint.choice_mode x.choice);
-           ]
-          @ cur)
-      in
       let header =
         I.hcat
           [
-            Canvas.text ~back:bg Theme.bold x.info.name;
-            Canvas.text ~back:bg Theme.dim
+            Paint.code f (code x);
+            Canvas.space 2;
+            Canvas.text Theme.bold x.info.name;
+            Canvas.text Theme.dim
               (Printf.sprintf "  ·  %d ECTS  ·  %s" (ects x) (Category.name x.counts.id));
           ]
       in
       let course_items = Constraint.course_constraints f.w f.idx f.cs x in
+      let c_rows = List.map Paint.constraint_cells course_items in
+      let c_ws = Canvas.Table.widths c_rows in
+      let c_lines = List.map (fun r -> I.(Canvas.space 2 <|> Canvas.Table.row c_ws r)) c_rows in
       let rows =
-        [ header; I.void 0 1; Canvas.text ~back:bg Theme.accent_bold ("Constraints for " ^ Paint.code_name (code x)) ]
-        @ constraint_table course_items
-        @ [ I.void 0 1; Canvas.text ~back:bg Theme.accent_bold "If pinned to another semester" ]
+        [ header; I.void 0 1; Canvas.text Theme.accent_bold ("Constraints for " ^ Paint.code_name (code x)) ]
+        @ c_lines
+        @ [ I.void 0 1; Canvas.text Theme.accent_bold "If pinned to another semester" ]
         @ pin_table f x
-        @ [ I.void 0 1; Canvas.text ~back:bg Theme.accent_bold "Global solver invariants" ]
-        @ constraint_table global_items
       in
-      Popup.overlay ~title:"Solver & Constraints" ~subtitle ~footer ~max_width:108 size rows screen
+      Canvas.fit w h (I.vcat rows)

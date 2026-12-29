@@ -135,29 +135,59 @@ let plan_doc ~profile doc =
   List.concat (forms doc decode)
 
 (* ── edits.sexp ── *)
-let edits_doc ~known doc =
+let edits_doc ~profile ~categories ~shared ~known doc =
+  let rules_acc = ref [] in
   let decode s =
     let* head, args = form s in
-    let* edit =
-      match (head, args) with
-      | "set", [ c; ch ] ->
-          let* c = code c in
-          let* ch = choice ch in
-          Ok (Edit.Set (c, ch))
-      | "rate", [ c; Sexp.Atom "none" ] -> map (fun c -> Edit.Rate (c, None)) code c
-      | "rate", [ c; r ] ->
-          let* c = code c in
-          let* r = float r in
-          Ok (Edit.Rate (c, Some r))
-      | _ -> fail s "expected (set COURSE CHOICE) or (rate COURSE N|none)"
-    in
-    let c =
-      match edit with
-      | Edit.Set (c, _) | Edit.Rate (c, _) -> c
-    in
-    if known c then Ok edit
-    else
-      fail s "%s isn't in the catalogue or your plan any more; delete this line"
-        (Code.to_string c)
+    match (head, args) with
+    | "set", [ c; ch ] ->
+        let* c = code c in
+        if not (known c) then
+          fail s "%s isn't in the catalogue or your plan any more; delete this line"
+            (Code.to_string c)
+        else map (fun ch -> Some (Edit.Set (c, ch))) choice ch
+    | "rate", [ c; Sexp.Atom "none" ] ->
+        let* c = code c in
+        if not (known c) then
+          fail s "%s isn't in the catalogue or your plan any more; delete this line"
+            (Code.to_string c)
+        else Ok (Some (Edit.Rate (c, None)))
+    | "rate", [ c; r ] ->
+        let* c = code c in
+        if not (known c) then
+          fail s "%s isn't in the catalogue or your plan any more; delete this line"
+            (Code.to_string c)
+        else map (fun r -> Some (Edit.Rate (c, Some r))) float r
+    | "program", [ ba; ma; min_s ] ->
+        let* bachelor = atom ba in
+        let* master = atom ma in
+        let* min_str = atom min_s in
+        let minor = if min_str = "none" then None else Some min_str in
+        Ok (Some (Edit.Set_program Program.{ bachelor; master; minor; shared }))
+    | "timeline", [ ba1; ma1; now_s; hor_s ] ->
+        let* bachelor_start = sem ba1 in
+        let* master_start = sem ma1 in
+        let* now = sem now_s in
+        let* horizon = sem hor_s in
+        Ok
+          (Some
+             (Edit.Set_timeline
+                Profile.{ bachelor_start; master_start; now; horizon }))
+    | "constraint", [ k; en; expr ] -> (
+        let* hard = enum [ ("hard", true); ("soft", false) ] k in
+        let* enabled = enum [ ("on", true); ("off", false) ] en in
+        let* source = atom expr in
+        match Filter_format.parse_constraint ~profile categories source with
+        | Ok spec ->
+            rules_acc := !rules_acc @ [ Plan_constraint.{ source; spec; hard; enabled } ];
+            Ok None
+        | Error msg -> fail expr "invalid constraint %S: %s" source msg)
+    | _ ->
+        fail s
+          "expected (set COURSE CHOICE), (rate COURSE N|none), (program BA MA MIN), or \
+           (constraint hard|soft on|off \"EXPR\")"
   in
-  forms doc decode
+  let edits = List.filter_map Fun.id (forms doc decode) in
+  match !rules_acc with
+  | [] -> edits
+  | rs -> edits @ [ Edit.Set_constraints rs ]

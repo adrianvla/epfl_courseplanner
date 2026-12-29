@@ -61,6 +61,15 @@ type entry = {
   recommends : Code.t list list;
 }
 
+let plan_ref s =
+  match s with
+  | Sexp.List [ k; sec; blk ] ->
+      let* kind = listed k in
+      let* section = atom sec in
+      let* block = atom blk in
+      Ok Course.{ kind; section; block }
+  | _ -> fail s "expected (bachelor|master|minor SECTION \"BLOCK\")"
+
 let course_info ~known s =
   let* head, args = form s in
   if head <> known then fail s "expected (%s ...)" known
@@ -73,6 +82,7 @@ let course_info ~known s =
             "name";
             "ects";
             "levels";
+            "plans";
             "seasons";
             "biennial";
             "not-given-in";
@@ -86,6 +96,7 @@ let course_info ~known s =
     let* name = field fs "name" atom in
     let* ects = field fs "ects" int in
     let* listed = field_list fs "levels" listed in
+    let* plans = field_list fs "plans" plan_ref in
     let* seasons = field_list fs "seasons" season in
     let* years = years fs s in
     let* requires = field_list fs "requires" groups in
@@ -97,5 +108,7 @@ let course_info ~known s =
       fail s "%s: no season, so it could never be taken" (Code.to_string c)
     else
       let offer = Offer.{ seasons; years; not_before = None } in
-      let info : Course.info = { code = c; name; ects; listed; offer; slots; page } in
+      let info : Course.info =
+        { code = c; name; ects; listed; plans; offer; slots; page }
+      in
       Ok { info; requires; recommends }

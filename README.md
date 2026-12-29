@@ -30,7 +30,7 @@ To use it for another degree, list your plans in `config.sexp`, run `python3 too
 
 Press `F1` (or `?`) at any time inside the TUI for the full command help overlay.
 
-`↑↓` course · `Space` cycle in → maybe → out · `←→` slide a course to another semester (this pins it) · `a` unpin · `1 2 3 + -` rate · `0` unrate · `o` course page · `/` filter · `c` solver & constraints · `w` next layout · `Tab` focus a widget · `[ ]` move it · `< >` resize it · `f` flip its split · `s` save · `u` undo · `q` quit · `F1` / `?` help
+`↑↓` course · `Space` cycle in → maybe → out · `←→` slide a course to another semester (this pins it) · `a` unpin · `I / M / X` bulk in / maybe / out visible · `S` choose BA / MA / Minor section · `g` group by block / season / semester · `b` cycle block filter · `1 2 3 + -` rate · `0` unrate · `o` course page · `/` filter · `c` focus editable constraints list · `w` next layout (`planner` / `weeks` / `constraints`) · `Tab` focus a widget · `[ ]` move it · `< >` resize it · `f` flip its split · `s` save · `u` undo · `q` quit · `F1` / `?` help
 
 ## Filtering the catalogue
 
@@ -58,27 +58,42 @@ Combine predicates with `(all ...)`, `(any ...)` and `(not ...)`, just as in
 |---|---|
 | `(level BA)`, `(level MA)` | Assigned category level, also written `bachelor` or `master` |
 | `(department CS)` | Codes starting with `CS-` |
-| `(is block-a)`, `(group core)`, `compulsory` | Category ID, category group or compulsory flag |
+| `(block a)`, `(core cg)`, `(is option)`, `(group core)`, `compulsory` | Bachelor block, Master core area, other category ID, category group, or compulsory flag |
 | `(listed minor)` | Study plan listing the course, one of `bachelor`, `master`, `minor` |
 | `(search "machine learning")` | Substring of code or name, ignoring ASCII case. Use `(code CS-3)` or `(name data)` for one field |
 | `(ects >= 4)` | Credits compared with `=`, `<`, `<=`, `>` or `>=` |
 | `(season spring)` | Catalogue season, `autumn` or `spring` |
 | `(status out)` | Current choice, one of `in`, `maybe`, `out`, `taken` |
 | `in-master` | Placed in a master semester in the projected plan |
+| `(section SC)`, `in-section` | Listed in section `SC`, or in your active BA/MA/Minor sections |
+| `(day fri)`, `(slot lecture)`, `untimed` | Weekly day (`mon`..`fri`), slot kind (`lecture`/`exercises`/`lab`), or no timetable |
+| `(start >= 9)`, `(end <= 18)` | Slot start/end hour comparisons (`=`, `<`, `<=`, `>`, `>=`) |
+| `(sem < MA2)`, `(before BA6\|COM-300)`, `(after BA4\|CS-202)` | Scheduled semester compared to a semester tag or another course |
+| `(implies A B)` | Logical implication `(any (not A) B)` |
 
 For example, find unchosen courses worth at least four credits in either of two departments with
 `(all (status out) (ects >= 4) (any (department CS) (department MATH)))`.
 
-## Solver & constraints
+## Sections & study-plan blocks
 
-Press **c** to open the **Solver & Constraints** overlay for the selected course
-(press **c** or **Esc** to close it). It lists the formal constraint formulas
-for the selected course (offering, level/category start, prerequisites, credit
-cap), simulates pinning the course into every future semester with plain-English
-outcomes (`fits`, `shifts`, `over cap`, `invalid`, `blocked`), and shows the
-global solver invariants across the whole plan. While it is open, you can still
-move with **↑↓**, pin with **←→**, cycle with **Space**, or unpin with **a** to
-inspect impacts live.
+Study plans in `data/config.sexp` carry explicit section IDs (e.g. `SC`, `IN`,
+`NX`), and `tools/fetch_catalog.py` preserves every course's real EPFL study-plan
+blocks in `data/catalog.sexp`. Press **S** in the TUI to switch your active
+Bachelor, Master, or Minor section; every course's block assignment updates
+automatically from `plan-map` rules in `data/rules.sexp`.
+
+## Editable constraints list & solver
+
+All constraints (`(max-load 42)`, `prereqs-met`, `offered`, `recommended-met`,
+and any expression you add) live directly in the editable **constraints** pane
+(on `planner`, and full-height alongside the course pin `inspector` in the
+dedicated `constraints` layout via **w**). Press **c** (or **Tab**) to focus the
+constraints list and edit any row in place: **n** to add a new constraint (e.g.
+`(start >= 9)`, `(not (day fri))`, `(implies (block c) (before MA2))`,
+`(max-load 36)`), **e** / **Enter** to edit, **Space** to toggle on/off, **t**
+to toggle hard/soft, **d** to delete, or **f** to filter the catalogue to
+violating courses. Constraints and section selections are saved in `edits.sexp`
+on **s**.
 
 For example, `37+8=45/42 → 39/42  NX-422 MA2→MA4` means the proposed pin
 would put 45 credits in a 42-credit semester. The scheduler moves NX-422 to

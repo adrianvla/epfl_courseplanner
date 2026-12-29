@@ -8,14 +8,31 @@ open Decode
 exception Invalid = Document.Invalid
 
 (* ── config.sexp ── *)
-let profile doc =
+let parse_config doc =
+  let profile_ref = ref None in
+  let bachelors = ref [] and masters = ref [] and minors = ref [] and shared = ref [] in
+  let add_sec r (info : Program.section_info) =
+    if not (List.exists (fun (s : Program.section_info) -> s.id = info.id) !r) then
+      r := !r @ [ info ]
+  in
+  let add_shared s = if not (List.mem s !shared) then shared := !shared @ [ s ] in
   let decode s =
     let* head, args = form s in
     match head with
     | "profile" ->
         let* fs =
           fields
-            ~known:[ "bachelor-start"; "master-start"; "now"; "horizon"; "max-load" ]
+            ~known:
+              [
+                "bachelor-start";
+                "master-start";
+                "now";
+                "horizon";
+                "max-load";
+                "bachelor-section";
+                "master-section";
+                "minor-section";
+              ]
             s args
         in
         let* bachelor_start = field fs "bachelor-start" sem in
@@ -23,17 +40,89 @@ let profile doc =
         let* now = field fs "now" sem in
         let* horizon = field fs "horizon" sem in
         let* max_load = field fs "max-load" int in
+        let* ba_sec = field_opt fs "bachelor-section" atom in
+        let* ma_sec = field_opt fs "master-section" atom in
+        let* min_sec = field_opt fs "minor-section" atom in
         if Sem.index horizon <= Sem.index now then
           fail s "the horizon must come after now"
         else if Sem.index master_start <= Sem.index bachelor_start then
           fail s "the master must start after BA1"
-        else Ok (Some Profile.{ bachelor_start; master_start; now; horizon; max_load })
-    | "study-plans" -> Ok None (* read by tools/fetch_catalog.py *)
+        else (
+          profile_ref :=
+            Some
+              ( bachelor_start,
+                master_start,
+                now,
+                horizon,
+                max_load,
+                ba_sec,
+                ma_sec,
+                min_sec );
+          Ok ())
+    | "study-plans" ->
+        let* _ =
+          all
+            (fun item ->
+              let record kind id label is_shared =
+                if is_shared then add_shared id
+                else
+                  let info : Program.section_info = { id; label } in
+                  match kind with
+                  | Course.In_bachelor -> add_sec bachelors info
+                  | Course.In_master -> add_sec masters info
+                  | Course.In_minor -> add_sec minors info
+              in
+              match item with
+              | Sexplib0.Sexp.List [ k; sec; lbl; _url; Sexplib0.Sexp.Atom "shared" ] ->
+                  let* kind = listed k in
+                  let* id = atom sec in
+                  let* label = atom lbl in
+                  record kind id label true;
+                  Ok ()
+              | Sexplib0.Sexp.List [ k; sec; lbl; _url ] ->
+                  let* kind = listed k in
+                  let* id = atom sec in
+                  let* label = atom lbl in
+                  record kind id label false;
+                  Ok ()
+              | Sexplib0.Sexp.List [ k; sec; _url ] ->
+                  let* kind = listed k in
+                  let* id = atom sec in
+                  record kind id id false;
+                  Ok ()
+              | Sexplib0.Sexp.List [ _k; _url ] -> Ok () (* legacy 2-arg form *)
+              | _ ->
+                  fail item
+                    "expected (bachelor|master|minor SECTION \"LABEL\" \"URL\" [shared])")
+            args
+        in
+        Ok ()
     | h -> fail s "unknown section %s" h
   in
-  match List.filter_map Fun.id (forms doc decode) with
-  | [ p ] -> p
-  | _ -> raise (Invalid [ doc.file ^ ": expected exactly one (profile ...)" ])
+  ignore (forms doc decode);
+  match !profile_ref with
+  | None -> raise (Invalid [ doc.file ^ ": expected exactly one (profile ...)" ])
+  | Some (bachelor_start, master_start, now, horizon, max_load, ba_sec, ma_sec, min_sec)
+    ->
+      let avail : Program.available =
+        { bachelors = !bachelors; masters = !masters; minors = !minors; shared = !shared }
+      in
+      let first_id (xs : Program.section_info list) =
+        match xs with
+        | x :: _ -> x.id
+        | [] -> ""
+      in
+      let bachelor = Option.value ~default:(first_id avail.bachelors) ba_sec in
+      let master = Option.value ~default:(first_id avail.masters) ma_sec in
+      let minor =
+        match min_sec with
+        | Some "none" -> None
+        | Some m -> Some m
+        | None -> Option.map (fun (s : Program.section_info) -> s.id) (List.nth_opt avail.minors 0)
+      in
+      let program : Program.t = { bachelor; master; minor; shared = avail.shared } in
+      ( Profile.{ bachelor_start; master_start; now; horizon; max_load = Some max_load; program },
+        avail )
 
 (* ── putting it together ── *)
 let cycle (g : Prereq.t) =
@@ -54,7 +143,7 @@ let cycle (g : Prereq.t) =
   List.find_map (fun (e : Prereq.edge) -> visit [] e.after) required
 
 let world ~config ~catalog ~rules ~plan =
-  let profile = profile config in
+  let profile, available = parse_config config in
   let rd = rules_doc ~profile rules in
   let entries = forms catalog (course_info ~known:"course") in
   let items = plan_doc ~profile plan in
@@ -252,17 +341,42 @@ let world ~config ~catalog ~rules ~plan =
         | _ -> None)
       items
   in
+  let plan_maps =
+    List.filter_map
+      (fun (pm : Rules_format.plan_map_spec) ->
+        Option.map
+          (fun category ->
+            World.{ kind = pm.kind; section = pm.section; block = pm.block; category })
+          (category (Category.name pm.category)))
+      rd.plan_maps
+  in
+  let defaults =
+    List.filter_map
+      (fun (l, id) -> Option.map (fun c -> (l, c)) (category (Category.name id)))
+      rd.defaults
+  in
   if !errs <> [] then raise (Invalid (List.rev !errs));
   World.
     {
       profile;
+      available;
       categories = rd.categories;
+      plan_maps;
+      defaults;
       rules = rd.rules;
       prereqs;
       notes;
       assumed;
       questions;
-      initial = Edit.{ courses; ratings };
+      initial =
+        Edit.
+          {
+            courses;
+            ratings;
+            constraints = Plan_constraint.default_rules profile;
+            program = profile.program;
+            timeline = Profile.timeline_of profile;
+          };
       warnings = List.rev warnings;
     }
 
@@ -281,7 +395,8 @@ let folder ~widgets dir =
   in
   let edits =
     if Sys.file_exists (file "edits.sexp") then
-      edits_doc ~known:(known_in w) (parse (file "edits.sexp"))
+      edits_doc ~profile:w.profile ~categories:w.categories ~shared:w.available.shared
+        ~known:(known_in w) (parse (file "edits.sexp"))
     else []
   in
   let layout = layout_doc ~widgets (parse (file "layout.sexp")) in

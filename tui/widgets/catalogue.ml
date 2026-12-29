@@ -1,48 +1,84 @@
 open Notty
 open Course
 
-(* ══ catalogue: choose courses, grouped by when they're given ══ *)
+(* ══ catalogue: block / season / semester grouped table + visual priority + semester chooser ══ *)
 let strip_w = 4
 
+let is_master_boundary (p : Profile.t) i t =
+  i > 0 && Sem.compare t p.master_start = 0
+
 let strip_labels (f : Frame.t) =
-  I.hcat
-    (List.map
-       (fun t ->
-         Canvas.line_bg Theme.surface strip_w
-           (Canvas.text Theme.dim (" " ^ Profile.short_tag f.p t)))
-       (Profile.future f.p))
+  let selected_sem = Option.bind f.selected slot in
+  let future = Profile.future f.p in
+  let divider = Canvas.text Theme.dim "│" in
+  let one i t =
+    let is_sel_sem = selected_sem = Some t in
+    let attr = if is_sel_sem then Theme.accent_bold else Theme.dim in
+    let cell =
+      Canvas.line_bg Theme.surface strip_w
+        (Canvas.text attr (" " ^ Profile.short_tag f.p t))
+    in
+    if is_master_boundary f.p i t then I.(divider <|> cell) else cell
+  in
+  I.(divider <|> hcat (List.mapi one future))
 
 let strip ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
-  let mark t =
+  let future = Profile.future f.p in
+  let divider = Canvas.text ~back Theme.dim "│" in
+  let mark i t =
     let here = slot x = Some t in
+    let broken = here && (Frame.health_of f (code x)).level = Broken in
+    let rule_hit = here && Frame.is_focused_violator f (code x) in
     let s, attr =
       match x.choice with
       | Took _ -> (" ", Theme.plain)
-      | Want { pin = Some _; _ } when here -> ("◆", Theme.strong)
-      | Want _ when here -> ("●", if counted x then Theme.plain else Theme.dim)
+      | Want { pin = Some _; _ } when here ->
+          ( "◆",
+            if rule_hit then Theme.rule_flash_code f.m.flash_on
+            else if broken then Theme.bad
+            else Theme.accent_bold )
+      | Want { sure = true; _ } when here ->
+          ( "●",
+            if rule_hit then Theme.rule_flash_code f.m.flash_on
+            else if broken then Theme.bad
+            else Theme.good )
+      | Want { sure = false; _ } when here ->
+          ( "○",
+            if rule_hit then Theme.rule_flash_code f.m.flash_on
+            else if broken then Theme.bad
+            else Theme.warn )
       | _ when possible f.p x t ->
-          ((if Offer.eval x.info.offer t = Offer.Unsure then "?" else "·"), Theme.dim)
+          if Offer.eval x.info.offer t = Offer.Unsure then ("?", Theme.warn)
+          else ("·", Theme.dim)
       | _ -> (" ", Theme.plain)
     in
-    let attr =
-      if here && (Frame.health_of f (code x)).level = Broken then Theme.bad else attr
-    in
-    Canvas.line_bg back strip_w (Canvas.text ~back attr (" " ^ s))
+    let cell = Canvas.line_bg back strip_w (Canvas.text ~back attr (" " ^ s)) in
+    if is_master_boundary f.p i t then I.(divider <|> cell) else cell
   in
-  I.hcat (List.map mark (Profile.future f.p))
+  I.(divider <|> hcat (List.mapi mark future))
 
-let group_name : App.group -> string = function
+let season_name : App.season_group -> string = function
   | Autumn_only -> "Autumn"
   | Spring_only -> "Spring"
   | Either -> "Autumn or spring"
   | History -> "Taken"
 
-type line = Header of App.group * Course.t list | Course of Course.t | Blank
+(* find the primary degree rule matching a category (by id or group) for block headers *)
+let rule_for_category (f : Frame.t) (cat : Category.t) =
+  List.find_opt
+    (fun (r : Rules.t) ->
+      match r.measure with
+      | Ects (Filter.Is id) -> id = cat.id
+      | Ects (Filter.Group g) -> cat.group = Some g
+      | _ -> false)
+    f.w.rules
+
+type line = Header of App.section_key * Course.t list | Course of Course.t | Blank
 
 let layout (f : Frame.t) =
   f.grouped
-  |> List.concat_map (fun (gr, xs) ->
-      (Header (gr, xs) :: List.map (fun x -> Course x) xs) @ [ Blank ])
+  |> List.concat_map (fun (k, xs) ->
+      (Header (k, xs) :: List.map (fun x -> Course x) xs) @ [ Blank ])
 
 let cursor_line (m : App.model) lines =
   let rec find i = function
@@ -52,7 +88,6 @@ let cursor_line (m : App.model) lines =
   in
   find 0 lines
 
-(* move [top] only when the cursor gets within 2 lines of an edge *)
 let scroll h (f : Frame.t) =
   let m = f.m in
   let lines = layout f in
@@ -64,13 +99,85 @@ let scroll h (f : Frame.t) =
   in
   { m with top = max 0 (min (List.length lines - h) top) }
 
+let status_badge ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
+  let tag =
+    match x.choice with
+    | Want { sure = true; _ } -> Canvas.text ~back Theme.good "in "
+    | Want { sure = false; _ } -> Canvas.text ~back Theme.warn "may"
+    | Out -> Canvas.space ~back 3
+    | Took (_, Passed) -> Canvas.text ~back Theme.dim "ok "
+    | Took (_, Pending) -> Canvas.text ~back Theme.plain "Jan"
+    | Took (_, Failed) -> Canvas.text ~back Theme.bad "fld"
+  in
+  let mark =
+    if Frame.is_focused_violator f (code x) then
+      Canvas.text (Theme.rule_flash_code f.m.flash_on) "!"
+    else Paint.health_mark ~back f x
+  in
+  I.(tag <|> Canvas.space ~back 1 <|> mark)
+
+let section_header (f : Frame.t) key xs =
+  match key with
+  | App.Block cat ->
+      let title = Category.name cat.id in
+      let level_tag = if cat.level = Category.Master then "MA" else "BA" in
+      let progress =
+        match rule_for_category f cat with
+        | Some r ->
+            let have = Rules.have f.p f.cs r in
+            let need = Rules.need r in
+            let ok = Rules.ok f.p f.cs r in
+            Canvas.text
+              (if ok then Theme.good else Theme.warn)
+              (Printf.sprintf "  %s %d/%d ECTS%s" r.what have need
+                 (if ok then " ✓" else ""))
+        | None ->
+            let active = List.filter (fun x -> x.choice <> Out) xs in
+            Canvas.text Theme.dim
+              (Printf.sprintf "  %d chosen · %d ECTS" (List.length active)
+                 (Plan.ects active))
+      in
+      I.hcat
+        [
+          Canvas.text Theme.bold title;
+          Canvas.text Theme.dim (" (" ^ level_tag ^ ")");
+          progress;
+        ]
+  | App.Season gr ->
+      let chosen_xs = List.filter chosen xs in
+      let summary =
+        if gr = App.History then Printf.sprintf "  %d courses" (List.length xs)
+        else
+          Printf.sprintf "  %d chosen · %d ECTS" (List.length chosen_xs)
+            (Plan.ects chosen_xs)
+      in
+      I.(Canvas.text Theme.bold (season_name gr) <|> Canvas.text Theme.dim summary)
+  | App.Term (Some t) ->
+      let total = Plan.sem_ects f.cs t in
+      I.hcat
+        [
+          Paint.sem ~form:`Full ~attr:Theme.bold f.p t;
+          Canvas.space 2;
+          Paint.sem_load ~show_cap:true ~quiet_ok:true f.p t total;
+          Canvas.text Theme.dim " ECTS";
+        ]
+  | App.Term None ->
+      I.(
+        Canvas.text Theme.bold "Unchosen"
+        <|> Canvas.text Theme.dim (Printf.sprintf "  %d candidates" (List.length xs)))
+
 let catalogue (f : Frame.t) w h =
-  let fixed = 40 + (strip_w * List.length (Profile.future f.p)) in
-  let name_w = max 0 (min 34 (w - fixed)) in
+  let future = Profile.future f.p in
+  let has_ma_div =
+    List.exists (fun t -> Sem.compare t f.p.master_start = 0) (List.tl future)
+  in
+  let strip_total =
+    1 + (strip_w * List.length future) + if has_ma_div then 1 else 0
+  in
+  let name_w = max 8 (min 36 (w - strip_total - 34)) in
   let cells ?(back = Theme.surface) x =
     [
-      Canvas.Table.cell (Paint.choice ~back x);
-      Canvas.Table.cell (Paint.health_mark ~back f x);
+      Canvas.Table.cell (status_badge ~back f x);
       Canvas.Table.cell (Paint.level ~back x);
       Canvas.Table.cell (Paint.code ~back f (code x));
       Canvas.Table.cell (Paint.course_name ~back ~width:name_w f x);
@@ -78,43 +185,55 @@ let catalogue (f : Frame.t) w h =
       Canvas.Table.cell (Paint.rating ~back f x);
     ]
   in
-  let ws = Canvas.Table.widths (List.map cells f.cs) in
-  let row_w = Canvas.Table.total_width ws in
-  let header gr xs =
-    let chosen_xs = List.filter chosen xs in
-    I.hcat
-      [
-        Canvas.text Theme.bold (group_name gr);
-        (if gr = History then I.empty
-         else
-           Canvas.text Theme.dim
-             (Printf.sprintf "   %d chosen, %d ECTS" (List.length chosen_xs)
-                (Plan.ects chosen_xs)));
-      ]
+  let col_headers =
+    [
+      Canvas.Table.text ~attr:Theme.dim "St";
+      Canvas.Table.text ~attr:Theme.dim "Lv";
+      Canvas.Table.text ~attr:Theme.dim "Code";
+      Canvas.Table.text ~attr:Theme.dim
+        (Printf.sprintf "Course [by %s]" (App.grouping_name f.m.grouping));
+      Canvas.Table.text ~attr:Theme.dim ~right:true "Cr";
+      Canvas.Table.text ~attr:Theme.dim "Pri";
+    ]
   in
+  let ws =
+    let base = Canvas.Table.widths (col_headers :: List.map cells f.cs) in
+    List.mapi (fun i cw -> if i = 5 then max 3 cw else cw) base
+  in
+  let row_w = Canvas.Table.total_width ~gap:1 ws + 1 in
   let render_line = function
-    | Header (gr, xs) -> header gr xs
+    | Header (k, xs) -> section_header f k xs
     | Course x ->
         let back = if Frame.is_selected f (code x) then Theme.selected_bg else Theme.surface in
-        let left = Canvas.line_bg back row_w (Canvas.Table.row ~back ws (cells ~back x)) in
+        let left = Canvas.line_bg back row_w (Canvas.Table.row ~back ~gap:1 ws (cells ~back x)) in
         Canvas.line_bg back w I.(left <|> strip ~back f x)
     | Blank -> I.void 0 1
   in
-  let search =
-    let query = App.active f.m in
+  let query = App.active f.m in
+  let filter_line =
     if f.visible = [] then
-      I.(Canvas.text Theme.warn "No matches  / " <|> Paint.filter_expr query.source)
-    else if query.source = "" then I.void row_w 1
+      [ I.(Canvas.text Theme.warn "No matches  / " <|> Paint.filter_expr query.source) ]
+    else if query.source = "" then []
     else
-      I.(
-        Canvas.text Theme.strong (Printf.sprintf "%d  / " (List.length f.visible))
-        <|> Paint.filter_expr query.source)
+      let bulk = Canvas.text Theme.dim "   I:all-in  M:all-maybe  X:clear" in
+      [
+        I.(
+          Canvas.text Theme.strong (Printf.sprintf "%d  / " (List.length f.visible))
+          <|> Paint.filter_expr query.source
+          <|> bulk);
+      ]
   in
-  let labels = I.(Canvas.line_bg Theme.surface row_w search <|> strip_labels f) in
+  let col_header_line =
+    I.(
+      Canvas.line_bg Theme.surface row_w (Canvas.Table.row ~gap:1 ws col_headers)
+      <|> strip_labels f)
+  in
+  let top_lines = filter_line @ [ col_header_line ] in
+  let body_h = max 0 (h - List.length top_lines) in
   let lines = layout f in
   Canvas.fit w h
     (I.vcat
-       (labels
-       :: (lines
-          |> List.filteri (fun i _ -> i >= f.m.top && i < f.m.top + h - 1)
-          |> List.map render_line)))
+       (top_lines
+       @ (lines
+         |> List.filteri (fun i _ -> i >= f.m.top && i < f.m.top + body_h)
+         |> List.map render_line)))

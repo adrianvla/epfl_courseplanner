@@ -1,18 +1,51 @@
 (* Whose plan this is: the timeline and the planner's limits. Comes from config.sexp. *)
 
+type timeline = {
+  bachelor_start : Sem.t;  (** BA1 *)
+  master_start : Sem.t;  (** MA1 — the first master semester *)
+  now : Sem.t;  (** the current semester; earlier ones are history *)
+  horizon : Sem.t;  (** the last semester planned *)
+}
+
 type t = {
   bachelor_start : Sem.t;  (** BA1 *)
   master_start : Sem.t;  (** the first master semester *)
   now : Sem.t;  (** the current semester; earlier ones are history *)
   horizon : Sem.t;  (** the last semester planned *)
-  max_load : int;  (** most ECTS the projection puts in one semester *)
+  max_load : int option;  (** most ECTS per future semester, or None when uncapped *)
+  program : Program.t;  (** active bachelor/master/minor sections *)
 }
+
+let timeline_of p =
+  {
+    bachelor_start = p.bachelor_start;
+    master_start = p.master_start;
+    now = p.now;
+    horizon = p.horizon;
+  }
+
+let with_timeline p (tl : timeline) =
+  {
+    p with
+    bachelor_start = tl.bachelor_start;
+    master_start = tl.master_start;
+    now = tl.now;
+    horizon = tl.horizon;
+  }
+
+let shift_sem t d = Sem.of_index (Sem.index t + d)
+
+let over_cap p n =
+  match p.max_load with
+  | Some cap -> n > cap
+  | None -> false
 
 let span p = Sem.range p.now p.horizon (* shown *)
 let future p = Sem.range (Sem.next p.now) p.horizon (* plannable *)
+let is_future p t = Sem.index t > Sem.index p.now
 let is_master p t = Sem.index t >= Sem.index p.master_start
 
-(* BA3, BA6/MA1, MA2 ... *)
+(* BA3, BA6/MA1 (if conditional overlap), MA1, MA2 ... *)
 let tag p t =
   let ba = Sem.index t - Sem.index p.bachelor_start + 1
   and ma = Sem.index t - Sem.index p.master_start + 1 in
@@ -20,12 +53,13 @@ let tag p t =
   else if ma >= 1 then Printf.sprintf "MA%d" ma
   else Printf.sprintf "BA%d" ba
 
-(* the short tag, for narrow columns: BA6 rather than BA6/MA1 *)
+(* compact <=4-char tag for narrow strips/tiles; preserves both BA & MA when overlapping *)
 let short_tag p t =
-  let s = tag p t in
-  match String.index_opt s '/' with
-  | Some i -> String.sub s 0 i
-  | None -> s
+  let ba = Sem.index t - Sem.index p.bachelor_start + 1
+  and ma = Sem.index t - Sem.index p.master_start + 1 in
+  if ma >= 1 && ba <= 6 then Printf.sprintf "B%dM%d" ba ma
+  else if ma >= 1 then Printf.sprintf "MA%d" ma
+  else Printf.sprintf "BA%d" ba
 
 let label p t = Printf.sprintf "%-7s %s %d" (tag p t) (Sem.season_name t) t.year
 

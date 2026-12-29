@@ -17,10 +17,10 @@ let dir =
 
 let w, edits, _ = load dir
 let () = List.iter (fun s -> prerr_endline ("note: " ^ s)) w.warnings
-let p = w.profile
 let state = Edit.replay w.initial edits
+let p = World.effective_profile w state
 let plan, projection = World.project w state
-let problems = World.problems w plan projection
+let problems = World.problems ~constraints:state.constraints ~profile:p w plan projection
 let health = Health.all w.prereqs problems plan
 let chosen = List.filter (fun x -> x.choice <> Out) plan
 

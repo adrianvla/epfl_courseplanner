@@ -9,21 +9,23 @@ let code_name c = Code.to_string c
 
 (* ── course code highlighting (single source of truth everywhere) ── *)
 let code_attr ?(back = Theme.surface) (f : Frame.t) c =
-  let base =
-    match ((Frame.health_of f c).level, Code.Map.find_opt c f.idx) with
-    | Broken, _ -> Theme.bad
-    | _, None -> Theme.dim
-    | _, Some x when not (counted x) -> (
-        match Prereq.role f.w.prereqs c with
-        | Some k -> Theme.on (Theme.of_prereq_kind k) Theme.italic
-        | None -> Theme.dim_italic)
-    | _ ->
-        Option.fold ~none:Theme.plain ~some:Theme.of_prereq_kind (Prereq.role f.w.prereqs c)
-  in
-  if Frame.is_selected f c then Theme.on base Theme.selected_emphasis
-  else if Frame.is_neighbour f c then
-    Theme.on (Theme.on back base) Theme.neighbour_emphasis
-  else Theme.on back base
+  if Frame.is_focused_violator f c then Theme.rule_flash_code f.m.flash_on
+  else
+    let base =
+      match ((Frame.health_of f c).level, Code.Map.find_opt c f.idx) with
+      | Broken, _ -> Theme.bad
+      | _, None -> Theme.dim
+      | _, Some x when not (counted x) -> (
+          match Prereq.role f.w.prereqs c with
+          | Some k -> Theme.on (Theme.of_prereq_kind k) Theme.italic
+          | None -> Theme.dim_italic)
+      | _ ->
+          Option.fold ~none:Theme.plain ~some:Theme.of_prereq_kind (Prereq.role f.w.prereqs c)
+    in
+    if Frame.is_selected f c then Theme.on base Theme.selected_emphasis
+    else if Frame.is_neighbour f c then
+      Theme.on (Theme.on back base) Theme.neighbour_emphasis
+    else Theme.on back base
 
 let code ?(back = Theme.surface) ?width ?label (f : Frame.t) c =
   let raw = Option.value ~default:(code_name c) label in
@@ -65,9 +67,9 @@ let rating ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
   match (own, World.interest f.w f.st (Course.code x)) with
   | _, None -> I.empty
   | Some o, Some e when e > o ->
-      Canvas.text ~back (Theme.of_rating e) (Rating.show o ^ "↑" ^ Rating.show e)
+      Canvas.text ~back (Theme.of_rating e) ("★" ^ Rating.show o ^ "↑" ^ Rating.show e)
   | None, Some e -> Canvas.text ~back (Theme.of_rating e) ("↑" ^ Rating.show e)
-  | Some o, Some _ -> Canvas.text ~back (Theme.of_rating o) (Rating.show o)
+  | Some o, Some _ -> Canvas.text ~back (Theme.of_rating o) ("★" ^ Rating.show o)
 
 let level ?(back = Theme.surface) (x : Course.t) =
   Canvas.text ~back Theme.dim (if is_master x then "MA" else "BA")
@@ -86,12 +88,23 @@ let sem_opt ?(back = Theme.surface) ?(form = `Short) ?(attr = Theme.dim) p = fun
   | Some t -> sem ~back ~form ~attr p t
   | None -> Canvas.text ~back Theme.bad "unplaced"
 
-let load ?(back = Theme.surface) ?(show_cap = true) ?(quiet_ok = false) (p : Profile.t) n =
+(* explicit future-cap load (only for future cap simulations; never pass history semesters) *)
+let cap_load_text ?(show_cap = true) (p : Profile.t) n =
+  match (show_cap, p.max_load) with
+  | true, Some cap -> Printf.sprintf "%d/%d" n cap
+  | _ -> string_of_int n
+
+let cap_load ?(back = Theme.surface) ?(show_cap = true) ?(quiet_ok = false)
+    (p : Profile.t) n =
   let attr = Theme.of_load ~quiet_ok ~max:p.max_load n in
-  let s =
-    if show_cap then Printf.sprintf "%d/%d" n p.max_load else string_of_int n
-  in
-  Canvas.text ~back attr s
+  Canvas.text ~back attr (cap_load_text ~show_cap p n)
+
+(* single funnel for a semester's ECTS load: history (≤ now) is uncapped and never red;
+   future semesters (> now) are checked against p.max_load *)
+let sem_load ?(back = Theme.surface) ?(show_cap = true) ?(quiet_ok = false)
+    (p : Profile.t) t n =
+  if Profile.is_future p t then cap_load ~back ~show_cap ~quiet_ok p n
+  else Canvas.text ~back Theme.dim (string_of_int n)
 
 (* ── diagnostics, moves & prerequisites ── *)
 let problem ?(back = Theme.surface) (pr : Check.problem) =
@@ -168,26 +181,102 @@ let filter_expr ?(back = Theme.surface) ?caret ?force_kind text =
   else body
 
 (* ── weekly calendar slot styling (single funnel for detailed + compact calendars) ── *)
-let slot_attr ?(back = Theme.surface) (f : Frame.t) (e : Week.entry) =
-  let base =
-    let k = Theme.of_slot_kind e.kind in
-    if e.counted then k else Theme.on k Theme.italic
-  in
-  if Frame.is_selected f e.code then Theme.on base Theme.selected_emphasis
-  else if Frame.is_neighbour f e.code then
-    Theme.on (Theme.on back base) Theme.neighbour_emphasis
-  else Theme.on back base
+let slot_box_attr (f : Frame.t) ~conflict (e : Week.entry) =
+  match conflict with
+  | `Focused | `Hard -> Theme.rule_flash_box f.m.flash_on
+  | `Soft -> Theme.rule_soft_box
+  | `None ->
+      if Frame.is_selected f e.code then Theme.of_slot_selected e.kind
+      else if e.counted then Theme.of_slot_box e.kind
+      else Theme.on Theme.slot_tentative_bg (Theme.on (Theme.of_slot_kind e.kind) Theme.italic)
 
-let slot_legend ?(back = Theme.surface) () =
-  let item attr label =
+(* render a filled calendar box of width [w] for [weeks] (detailed) *)
+let slot_filled_cell (f : Frame.t) ~term ~width ~continues (e : Week.entry) =
+  let conflict = Frame.slot_conflict f term e in
+  let selected = Frame.is_selected f e.code in
+  let neighbour = Frame.is_neighbour f e.code in
+  let attr = slot_box_attr f ~conflict e in
+  let prefix =
+    match (conflict, selected) with
+    | (`Focused | `Hard | `Soft), true -> "≡!"
+    | (`Focused | `Hard | `Soft), false -> "!"
+    | `None, true -> "≡"
+    | `None, false -> ""
+  in
+  let text =
+    if continues then
+      match (conflict, selected) with
+      | (`Focused | `Hard), _ -> String.concat "" (List.init width (fun _ -> "!"))
+      | `None, true -> String.concat "" (List.init width (fun _ -> "≡"))
+      | _ -> ""
+    else Canvas.truncate width (prefix ^ code_name e.code)
+  in
+  let text_attr =
+    if neighbour && not selected && conflict = `None && text <> "" then
+      Theme.on attr Theme.neighbour_emphasis
+    else attr
+  in
+  let label = Canvas.text text_attr text in
+  Canvas.line_bg attr width label
+
+(* render an empty calendar cell in [weeks], shading constraint-forbidden zones in amber/orange *)
+let slot_empty_filled (f : Frame.t) ~term ~width d hr =
+  match Frame.cell_zone f term d [ hr ] with
+  | `Focused ->
+      let fill = String.concat "" (List.init width (fun _ -> "░")) in
+      Canvas.line_bg Theme.rule_zone_focus width (Canvas.text Theme.rule_zone_focus fill)
+  | `Ambient ->
+      let fill = String.concat "" (List.init width (fun _ -> "·")) in
+      Canvas.line_bg Theme.surface width (Canvas.text Theme.rule_zone fill)
+  | `None -> I.void width 1
+
+(* render a 2-column double-box glyph for the compressed calendar overview *)
+let slot_compact_cell (f : Frame.t) ~term (e : Week.entry) =
+  let selected = Frame.is_selected f e.code in
+  match Frame.slot_conflict f term e with
+  | `Focused | `Hard ->
+      Canvas.text (Theme.rule_flash_box f.m.flash_on) (if selected then "≡!" else "!!")
+  | `Soft ->
+      Canvas.text Theme.rule_soft_box (if selected then "≡!" else "!!")
+  | `None ->
+      if selected then Canvas.text (Theme.of_slot_selected e.kind) "≡≡"
+      else if Frame.is_neighbour f e.code then Canvas.text (Theme.of_slot_kind e.kind) "▓▓"
+      else if e.counted then Canvas.text (Theme.of_slot_kind e.kind) "██"
+      else Canvas.text (Theme.of_slot_kind e.kind) "░░"
+
+(* render an empty 2-column cell in [calendar], shading constraint-forbidden zones in amber/orange *)
+let slot_empty_compact (f : Frame.t) ~term d hrs =
+  match Frame.cell_zone f term d hrs with
+  | `Focused -> Canvas.text Theme.rule_zone_focus "░░"
+  | `Ambient -> Canvas.text Theme.rule_zone "··"
+  | `None -> Canvas.text Theme.dim "··"
+
+let code_legend ?(back = Theme.surface) () =
+  let swatch attr label =
     I.(Canvas.text ~back attr "■" <|> Canvas.text ~back Theme.dim (" " ^ label))
   in
   Canvas.hjoin ~sep:(Canvas.space ~back 2)
     [
-      item Theme.slot_lecture "lecture";
-      item Theme.slot_exercises "exercises";
-      item Theme.slot_lab "lab";
-      item Theme.clash "clash";
+      swatch Theme.required "required";
+      swatch Theme.recommended "recommended";
+      swatch Theme.bad "broken";
+      swatch Theme.rule_badge "rule";
+      Canvas.text ~back Theme.dim_italic "maybe";
+      Canvas.text ~back (Theme.on Theme.dim Theme.neighbour_emphasis) "neighbour";
+    ]
+
+let slot_legend ?(back = Theme.surface) () =
+  let item attr glyph label =
+    I.(Canvas.text ~back attr glyph <|> Canvas.text ~back Theme.dim (" " ^ label))
+  in
+  Canvas.hjoin ~sep:(Canvas.space ~back 2)
+    [
+      item Theme.slot_lecture "██" "lecture";
+      item Theme.slot_exercises "██" "exercises";
+      item Theme.slot_lab "██" "lab";
+      item Theme.clash "××" "clash";
+      item (Theme.rule_flash_box true) "!!" "rule";
+      item Theme.slot_lecture_selected "≡≡" "selected";
     ]
 
 (* ── formal constraint row (single funnel for course + global solver constraints) ── *)

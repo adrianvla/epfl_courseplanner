@@ -19,14 +19,29 @@ let open_url url =
   let q = Filename.quote url in
   ignore (Sys.command (Printf.sprintf "(open %s || xdg-open %s) >/dev/null 2>&1" q q))
 
+let flash_interval = 0.55
+
+let rec wait_event term ~pulsing =
+  if Term.pending term || not pulsing then `Event (Term.event term)
+  else
+    let in_fd, _ = Term.fds term in
+    match Unix.select [ in_fd ] [] [] flash_interval with
+    | _ :: _, _, _ -> `Event (Term.event term)
+    | [], _, _ -> `Tick
+    | exception Unix.Unix_error (Unix.EINTR, _, _) ->
+        if Term.pending term then `Event (Term.event term)
+        else wait_event term ~pulsing
+
 let rec loop term (m : App.model) =
   let size = Term.size term in
   let m, image = View.draw m size in
   Term.image term image;
+  let pulsing = Frame.should_pulse (Frame.of_model m) in
   let next m = loop term { m with App.quitting = false } in
-  match Term.event term with
-  | `End -> ()
-  | `Key key -> (
+  match wait_event term ~pulsing with
+  | `Tick -> loop term (App.update m Tick)
+  | `Event `End -> ()
+  | `Event (`Key key) -> (
       match Keys.resolve m key with
       | None -> loop term m
       | Some (Msg msg) -> next (App.update m msg)
@@ -37,7 +52,7 @@ let rec loop term (m : App.model) =
       | Some Quit ->
           (* with unsaved changes the first q only warns; the second one quits *)
           if App.dirty m && not m.quitting then loop term { m with quitting = true })
-  | _ -> loop term m
+  | `Event _ -> loop term m
 
 let () =
   let world, edits, layouts =

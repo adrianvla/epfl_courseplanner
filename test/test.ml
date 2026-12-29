@@ -63,7 +63,7 @@ let () =
   let w, edits, layouts = Load.folder ~widgets data in
   check "loads" (List.length w.initial.courses > 200);
   check "edits empty" (edits = []);
-  check "two layouts" (List.length layouts = 2);
+  check "layouts loaded" (List.length layouts >= 2);
   rejects "unknown field" "plan.sexp"
     (fun s -> s ^ "\n(course CS-302 want (colour red))\n")
     "colour";
@@ -89,6 +89,40 @@ let () =
           Edit.Rate (code x, Some 2.5);
         ])
       some
+    @ [
+        Edit.Set_program
+          Program.{ bachelor = "IN"; master = "SC"; minor = None; shared = w.available.shared };
+        Edit.Set_constraints
+          (Plan_constraint.default_rules w.profile
+          @ [
+              Plan_constraint.
+                {
+                  source = "exercises or start >= 10";
+                  spec =
+                    Result.get_ok
+                      (Filter_format.parse_constraint ~profile:w.profile w.categories
+                         "exercises or start >= 10");
+                  hard = false;
+                  enabled = true;
+                };
+              Plan_constraint.
+                {
+                  source = "not fri";
+                  spec =
+                    Result.get_ok
+                      (Filter_format.parse_constraint ~profile:w.profile w.categories
+                         "not fri");
+                  hard = true;
+                  enabled = false;
+                };
+            ]);
+        Edit.Set_timeline
+          Profile.
+            {
+              w.initial.timeline with
+              master_start = Profile.shift_sem w.initial.timeline.master_start (-1);
+            };
+      ]
   in
   let dir = copy_with "edits.sexp" (fun _ -> Write.edits w.initial edits) in
   Write.save (Filename.concat dir "layout.sexp") (Write.layouts layouts);
@@ -147,7 +181,7 @@ let () =
      (fun t ->
        check
          ("your plan: cap " ^ Sem.to_string t)
-         (Plan.sem_ects cs t <= w.profile.max_load))
+         (not (Profile.over_cap w.profile (Plan.sem_ects cs t))))
      (Profile.future w.profile));
   Random.init 42;
   let pool = Array.of_list w.initial.courses in

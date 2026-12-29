@@ -1,14 +1,12 @@
-;; Degree requirements as data: the categories a course can count as, and the rules
-;; that measure the plan. This file encodes an accelerated SC bachelor followed by the
-;; CS master with the Neuro-X minor; another student writes their own.
+;; Degree requirements as data: the categories a course can count as, how EPFL
+;; study-plan blocks map into categories, and the rules that measure the plan.
 ;;
 ;; (category (id ID) (level bachelor|master) [(group G)] [(compulsory)]
 ;;           [(one-per-semester)] [(not-before BA5)])
-;;   compulsory: claims semester space first when the plan is projected
-;; (defaults (bachelor CAT) (master CAT) (minor CAT)): what an unlisted course counts as,
-;;   by the kind of study plan it comes from
+;; (plan-map (bachelor|master|minor SECTION|* BLOCK|*) CATEGORY)
+;;   Maps EPFL study-plan headings from catalog.sexp into categories for the active section.
+;; (defaults (bachelor CAT) (master CAT) (minor CAT))
 ;; (rule (section S) (what "name") (at-least N)|(at-most N) (ects FILTER)|(distinct FILTER))
-;;   FILTER: (is CAT) (group G) (level L) in-master (all F...) (any F...) (not F)
 
 ;; bachelor
 (category (id block-a) (level bachelor) (compulsory))
@@ -24,11 +22,48 @@
 (category (id core-theory) (level master) (group core) (compulsory))
 (category (id core-plfm) (level master) (group core) (compulsory))
 (category (id core-dc) (level master) (group core) (compulsory))
+(category (id core-aiml) (level master) (group core) (compulsory))
+(category (id core-dmir) (level master) (group core) (compulsory))
+(category (id core-ict) (level master) (group core) (compulsory))
+(category (id core-nlp) (level master) (group core) (compulsory))
+(category (id core-osnet) (level master) (group core) (compulsory))
+(category (id core-sp) (level master) (group core) (compulsory))
 (category (id minor) (level master))
 (category (id ma-option) (level master))
 (category (id research) (level master) (compulsory))
 (category (id shs-ma) (level master) (compulsory) (one-per-semester))
 (category (id thesis) (level master) (compulsory))
+
+;; data-driven mapping from EPFL study-plan blocks to categories
+(plan-map (bachelor * "Bloc A") block-a)
+(plan-map (bachelor * "Bloc B") block-b)
+(plan-map (bachelor * "Bloc C") block-c)
+(plan-map (bachelor * "Projets") project)
+(plan-map (bachelor * "Options") option)
+(plan-map (bachelor * "Physique/Bio") option)
+(plan-map (bachelor SHS *) shs)
+
+(plan-map (master IN "(CAIS)") core-cais)
+(plan-map (master IN "(CG)") core-cg)
+(plan-map (master IN "(ATCS)") core-theory)
+(plan-map (master IN "(PLFM)") core-plfm)
+(plan-map (master IN "(DC)") core-dc)
+(plan-map (master IN "(AIML)") core-aiml)
+(plan-map (master IN "(DMIR)") core-dmir)
+(plan-map (master IN "(ICT)") core-ict)
+(plan-map (master IN "(NLP)") core-nlp)
+(plan-map (master IN "(OSNET)") core-osnet)
+(plan-map (master IN "(SP)") core-sp)
+(plan-map (master SC "Groupe 1") core-theory)
+(plan-map (master NX "Groupe 1") core-theory)
+(plan-map (master * "Projets et SHS") research)
+(plan-map (master * "Projet de Master") thesis)
+(plan-map (master * "Options") ma-option)
+(plan-map (master NX "Bloc 2") research)
+(plan-map (master NX "Groupe 3") research)
+(plan-map (master NX "Groupe 4") ma-option)
+
+(plan-map (minor * *) minor)
 
 (defaults (bachelor option) (master ma-option) (minor minor))
 

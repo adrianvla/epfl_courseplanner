@@ -8,89 +8,147 @@ type t = {
   head : bool;
 }
 
-let forms = List.map (fun h -> "(" ^ h) Filter.heads @ Filter.literals
+let expr_starters =
+  [
+    "not";
+    "start";
+    "end";
+    "lecture";
+    "exercises";
+    "lab";
+    "mon";
+    "tue";
+    "wed";
+    "thu";
+    "fri";
+    "block";
+    "core";
+    "section";
+    "before";
+    "after";
+    "sem";
+    "ects";
+    "in-section";
+    "in-master";
+    "untimed";
+    "BA";
+    "MA";
+    "autumn";
+    "spring";
+    "in";
+    "maybe";
+    "out";
+    "taken";
+    "compulsory";
+    "dept";
+    "is";
+    "group";
+    "code";
+    "name";
+    "search";
+    "every";
+    "any";
+  ]
 
-let values (world : World.t) ~plain context =
+let constraint_starters =
+  [
+    "max-load";
+    "prereqs-met";
+    "recommended-met";
+    "offered";
+    "at-least";
+    "at-most";
+  ]
+  @ expr_starters
+
+let connectives = [ "and"; "or"; "->" ]
+
+let unique xs = List.sort_uniq String.compare xs
+
+let candidates_for (world : World.t) ~constraints prev_tokens =
   let cs = world.initial.courses in
   let codes () = List.map (fun x -> Code.to_string (Course.code x)) cs in
-  let unique = List.sort_uniq String.compare in
-  match context with
-  | [] when plain -> forms @ codes () @ List.map (fun (x : Course.t) -> x.info.name) cs
-  | [] -> forms
-  | [] :: _ -> Filter.heads
-  | ("all" :: _ | "any" :: _ | [ "not" ]) :: _ -> forms
-  | [ "level" ] :: _ -> Filter.level_names
-  | [ "is" ] :: _ ->
-      List.map (fun (c : Category.t) -> Category.name c.id) world.categories
-  | [ "group" ] :: _ ->
+  let starters = if constraints then constraint_starters else expr_starters in
+  let rev_words =
+    prev_tokens
+    |> List.filter (fun tk -> tk.kind <> Space)
+    |> List.rev
+    |> List.map (fun tk -> String.lowercase_ascii tk.word)
+  in
+  let sems () =
+    List.map (Profile.short_tag world.profile) (Profile.span world.profile)
+  in
+  let depts () =
+    codes ()
+    |> List.filter_map (fun c ->
+        match String.split_on_char '-' c with
+        | d :: _ :: _ -> Some d
+        | _ -> None)
+    |> unique
+  in
+  match rev_words with
+  | [] -> starters
+  | "(" :: _ | "and" :: _ | "or" :: _ | "not" :: _ | "->" :: _ | "=>" :: _ | "implies" :: _
+  | "&&" :: _ | "||" :: _ | "!" :: _ | "every" :: _ | "any" :: _ ->
+      expr_starters
+  | "block" :: _ | "=" :: "block" :: _ -> Filter.block_names world.categories
+  | "core" :: _ | "=" :: "core" :: _ -> Filter.core_names world.categories @ connectives
+  | "is" :: _ | "=" :: "is" :: _ -> Filter.other_category_names world.categories
+  | "group" :: _ | "=" :: "group" :: _ ->
       List.filter_map (fun (c : Category.t) -> c.group) world.categories |> unique
-  | [ "department" ] :: _ ->
-      codes ()
-      |> List.filter_map (fun c ->
-          match String.split_on_char '-' c with
-          | d :: _ :: _ -> Some d
-          | _ -> None)
-      |> unique
-  | [ "listed" ] :: _ -> Filter.listed_names
-  | [ "season" ] :: _ -> Filter.season_names
-  | [ "status" ] :: _ -> Filter.status_names
-  | [ "ects" ] :: _ -> Filter.comparison_names
-  | [ "ects"; _ ] :: _ -> List.map (fun x -> string_of_int (Course.ects x)) cs |> unique
-  | ([ "code" ] | [ "search" ]) :: _ -> codes () |> unique
-  | [ "name" ] :: _ ->
+  | "section" :: _ | "=" :: "section" :: _ -> Program.all_ids world.available
+  | ("dept" | "department") :: _ | "=" :: ("dept" | "department") :: _ -> depts ()
+  | "listed" :: _ | "=" :: "listed" :: _ -> Filter.listed_names
+  | "season" :: _ | "=" :: "season" :: _ -> Filter.season_names
+  | "status" :: _ | "=" :: "status" :: _ -> Filter.status_names
+  | "level" :: _ | "=" :: "level" :: _ -> Filter.level_names
+  | "day" :: _ | "=" :: "day" :: _ -> Filter.day_names
+  | "slot" :: _ | "=" :: "slot" :: _ -> Filter.slot_kind_names
+  | "max-load" :: _ -> [ "30"; "36"; "40"; "42" ]
+  | ("at-least" | "at-most") :: _ -> [ "6"; "8"; "10"; "22"; "24"; "30"; "36" ]
+  | _ :: ("at-least" | "at-most") :: _ -> [ "ects"; "distinct" ]
+  | ("ects" | "distinct") :: _ :: ("at-least" | "at-most") :: _ -> expr_starters
+  | ("start" | "end" | "ects" | "sem") :: _ -> Filter.comparison_names
+  | ("=" | "<" | "<=" | ">" | ">=") :: "start" :: _ ->
+      [ "8"; "9"; "10"; "11"; "12"; "13"; "14" ]
+  | ("=" | "<" | "<=" | ">" | ">=") :: "end" :: _ -> [ "15"; "16"; "17"; "18"; "19" ]
+  | ("=" | "<" | "<=" | ">" | ">=") :: "ects" :: _ ->
+      List.map (fun x -> string_of_int (Course.ects x)) cs |> unique
+  | ("before" | "after") :: _ | ("=" | "<" | "<=" | ">" | ">=") :: "sem" :: _ ->
+      sems () @ unique (codes ())
+  | ("code" | "search") :: _ -> unique (codes ())
+  | "name" :: _ ->
       List.map (fun (x : Course.t) -> Sexplib0.Sexp.to_string (Atom x.info.name)) cs
       |> unique
-  | _ -> []
+  | _ -> connectives
 
-let suggest world text caret =
-  let add arg = function
-    | [] -> []
-    | args :: rest -> (args @ [ arg ]) :: rest
+let suggest ?(constraints = false) world text caret =
+  let toks = tokens text in
+  let active =
+    List.find_opt
+      (fun tk ->
+        tk.start <= caret && caret <= tk.stop
+        && List.mem tk.kind [ Head; Atom; Op; String_literal ])
+      toks
   in
-  let rec walk stack = function
-    | t :: _
-      when t.start <= caret && caret <= t.stop
-           && List.mem t.kind [ Head; Atom; String_literal ] ->
-        (stack, t.start, t.stop)
-    | t :: rest when t.stop <= caret ->
-        let stack =
-          match (t.kind, stack) with
-          | Open, _ -> [] :: stack
-          | Close, _ :: outer -> add "()" outer
-          | Close, [] | Space, _ -> stack
-          | _ -> add t.word stack
-        in
-        walk stack rest
-    | _ -> (stack, caret, caret)
+  let first, last, prev_tokens =
+    match active with
+    | Some tk ->
+        ( tk.start,
+          tk.stop,
+          List.filter (fun t -> t.stop <= tk.start) toks )
+    | None -> (caret, caret, List.filter (fun t -> t.stop <= caret) toks)
   in
-  let context, first, last = walk [] (tokens text) in
-  let plain = context = [] && not (String.starts_with ~prefix:"(" (String.trim text)) in
-  let first, last = if plain then (0, String.length text) else (first, last) in
   let prefix = String.lowercase_ascii (String.sub text first (caret - first)) in
-  let candidates =
-    if context = [] && not plain then []
-    else values world ~plain:(plain && prefix <> "") context
-  in
+  let candidates = candidates_for world ~constraints prev_tokens in
   let choices =
     candidates
     |> List.filter (fun s ->
-        let word = String.lowercase_ascii s in
-        String.starts_with ~prefix word
-        || String.starts_with ~prefix:"(" word
-           && String.starts_with ~prefix:("(" ^ prefix) word
-        || String.starts_with ~prefix:"\"" word
-           && String.starts_with ~prefix:("\"" ^ prefix) word)
+        let w = String.lowercase_ascii s in
+        String.starts_with ~prefix w
+        || String.starts_with ~prefix:"\"" w && String.starts_with ~prefix:("\"" ^ prefix) w)
   in
-  {
-    first;
-    last;
-    choices;
-    index = None;
-    head =
-      (match context with
-      | [] :: _ -> true
-      | _ -> false);
-  }
+  { first; last; choices; index = None; head = prev_tokens = [] }
 
 let common a b =
   let rec loop i =
@@ -123,11 +181,10 @@ let advance text caret direction t =
           in
           (List.nth t.choices i, Some i)
       in
-      let space =
+      let needs_space =
         index <> None
-        && (t.head || String.starts_with ~prefix:"(" word)
         && (t.last = String.length text || text.[t.last] <> ' ')
       in
-      let insert = if space then word ^ " " else word in
+      let insert = if needs_space then word ^ " " else word in
       let last = t.first + String.length insert in
       Some (insert, if n = 1 then None else Some { t with index; last })

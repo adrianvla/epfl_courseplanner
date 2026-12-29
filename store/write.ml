@@ -13,15 +13,39 @@ let choice = function
         | Pending -> "pending"
         | Failed -> "failed")
 
-let edit = function
-  | Edit.Set (c, ch) -> Printf.sprintf "(set %s %s)" (Code.to_string c) (choice ch)
-  | Rate (c, None) -> Printf.sprintf "(rate %s none)" (Code.to_string c)
-  | Rate (c, Some r) -> Printf.sprintf "(rate %s %s)" (Code.to_string c) (Rating.show r)
+let plan_constraint (r : Plan_constraint.t) =
+  Printf.sprintf "(constraint %s %s %S)"
+    (if r.hard then "hard" else "soft")
+    (if r.enabled then "on" else "off")
+    r.source
+
+let edit_lines = function
+  | Edit.Set (c, ch) -> [ Printf.sprintf "(set %s %s)" (Code.to_string c) (choice ch) ]
+  | Rate (c, None) -> [ Printf.sprintf "(rate %s none)" (Code.to_string c) ]
+  | Rate (c, Some r) -> [ Printf.sprintf "(rate %s %s)" (Code.to_string c) (Rating.show r) ]
+  | Batch pairs ->
+      List.map (fun (c, ch) -> Printf.sprintf "(set %s %s)" (Code.to_string c) (choice ch)) pairs
+  | Set_constraints rs -> List.map plan_constraint rs
+  | Set_program p ->
+      [
+        Printf.sprintf "(program %s %s %s)" p.bachelor p.master
+          (Option.value ~default:"none" p.minor);
+      ]
+  | Set_timeline tl ->
+      [
+        Printf.sprintf "(timeline %s %s %s %s)"
+          (Sem.to_string tl.bachelor_start)
+          (Sem.to_string tl.master_start)
+          (Sem.to_string tl.now)
+          (Sem.to_string tl.horizon);
+      ]
 
 let edits initial es =
   String.concat ""
     ("; your changes on top of plan.sexp, saved by the tui (s); hand edits are fine\n"
-    :: List.map (fun e -> edit e ^ "\n") (Edit.compact initial es))
+    :: (Edit.compact initial es
+       |> List.concat_map edit_lines
+       |> List.map (fun s -> s ^ "\n")))
 
 let rec layout ?(indent = 0) = function
   | Layout_spec.Widget w -> w

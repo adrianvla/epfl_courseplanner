@@ -8,33 +8,36 @@ type section = { title : string; bindings : binding list }
 let sections =
   [
     {
-      title = "Course";
+      title = "Course & Bulk";
       bindings =
         [
           { keys = "↑↓ / j k"; desc = "select course" };
           { keys = "Space"; desc = "cycle in → maybe → out" };
           { keys = "←→ / h l"; desc = "slide semester (pins)" };
           { keys = "a"; desc = "unpin (return to auto)" };
-          { keys = "1-3 / + -"; desc = "rate interest (1–3)" };
-          { keys = "0"; desc = "clear rating" };
+          { keys = "I / M / X"; desc = "bulk in / maybe / out visible" };
+          { keys = "1-3 / + - / 0"; desc = "rate interest (1–3) / clear" };
           { keys = "o"; desc = "open course page" };
         ];
     };
     {
-      title = "Inspect & Filter";
+      title = "Section, Blocks & Constraints";
       bindings =
         [
-          { keys = "/"; desc = "filter catalogue (Tab, F1)" };
-          { keys = "Esc"; desc = "close popup / clear filter" };
-          { keys = "c"; desc = "solver & constraints" };
-          { keys = "w"; desc = "switch layout" };
-          { keys = "F1 / ?"; desc = "toggle command help" };
+          { keys = "S"; desc = "choose BA / MA / Minor section" };
+          { keys = "g"; desc = "group by block / season / semester" };
+          { keys = "b"; desc = "cycle quick block filter" };
+          { keys = "/"; desc = "filter expression (Tab, F1)" };
+          { keys = "c"; desc = "focus editable constraints list" };
+          { keys = "n / e / d"; desc = "add / edit / delete rule (in list)" };
+          { keys = "Space / t / f"; desc = "on-off / hard-soft / filter bad" };
         ];
     };
     {
       title = "Layout";
       bindings =
         [
+          { keys = "w"; desc = "switch layout (planner / weeks / constraints)" };
           { keys = "Tab"; desc = "focus next pane" };
           { keys = "[ ] / S-↑↓←→"; desc = "move focused pane" };
           { keys = "< >"; desc = "shrink / grow pane" };
@@ -45,37 +48,86 @@ let sections =
       title = "Session";
       bindings =
         [
-          { keys = "s"; desc = "save edits & layouts" };
-          { keys = "u"; desc = "undo last edit" };
+          { keys = "s"; desc = "save edits, sections & rules" };
+          { keys = "u"; desc = "undo last edit or bulk action" };
+          { keys = "F1 / ?"; desc = "toggle command help" };
           { keys = "q / Ctrl-C"; desc = "quit (twice to discard)" };
         ];
     };
   ]
 
+let expr_edit_key : Notty.Unescape.key -> Filter_editor.action option = function
+  | `Backspace, _ -> Some Backspace
+  | `Delete, _ -> Some Delete
+  | `Function 1, _ -> Some Help
+  | `Tab, [ `Shift ] -> Some (Complete (-1))
+  | `Tab, _ -> Some (Complete 1)
+  | `Home, _ -> Some Home
+  | `End, _ -> Some End
+  | `ASCII 'U', [ `Ctrl ] -> Some Clear
+  | `Arrow `Left, _ -> Some Left
+  | `Arrow `Right, _ -> Some Right
+  | ((`ASCII _ | `Uchar _) as c), [] -> Some (Insert (Notty.Unescape.uchar c))
+  | _ -> None
+
 let filter_key : Notty.Unescape.key -> action option = function
   | `ASCII 'C', [ `Ctrl ] -> Some Quit
   | `Enter, _ -> Some (Msg Filter_apply)
   | `Escape, _ -> Some (Msg Filter_cancel)
-  | `Backspace, _ -> Some (Msg (Filter_edit Backspace))
-  | `Delete, _ -> Some (Msg (Filter_edit Delete))
-  | `Function 1, _ -> Some (Msg (Filter_edit Help))
-  | `Tab, [ `Shift ] -> Some (Msg (Filter_edit (Complete (-1))))
-  | `Tab, _ -> Some (Msg (Filter_edit (Complete 1)))
-  | `Home, _ -> Some (Msg (Filter_edit Home))
-  | `End, _ -> Some (Msg (Filter_edit End))
-  | `ASCII 'U', [ `Ctrl ] -> Some (Msg (Filter_edit Clear))
-  | `Arrow `Left, _ -> Some (Msg (Filter_edit Left))
-  | `Arrow `Right, _ -> Some (Msg (Filter_edit Right))
-  | ((`ASCII _ | `Uchar _) as c), [] ->
-      Some (Msg (Filter_edit (Insert (Notty.Unescape.uchar c))))
   | `Arrow `Up, _ -> Some (Msg Up)
   | `Arrow `Down, _ -> Some (Msg Down)
+  | key -> Option.map (fun a -> Msg (App.Filter_edit a)) (expr_edit_key key)
+
+let constraint_edit_key : Notty.Unescape.key -> action option = function
+  | `ASCII 'C', [ `Ctrl ] -> Some Quit
+  | `Enter, _ -> Some (Msg Rule_editor_apply)
+  | `Escape, _ -> Some (Msg Rule_editor_cancel)
+  | `ASCII 'T', [ `Ctrl ] -> Some (Msg Rule_editor_toggle_hard)
+  | key -> Option.map (fun a -> Msg (App.Rule_editor_action a)) (expr_edit_key key)
+
+let program_picker_key : Notty.Unescape.key -> action option = function
+  | `ASCII 'S', _ | `Escape, _ | `Enter, _ -> Some (Msg Close_overlay)
+  | `Arrow `Up, _ | `ASCII 'k', _ -> Some (Msg (Program_step (-1)))
+  | `Arrow `Down, _ | `ASCII 'j', _ -> Some (Msg (Program_step 1))
+  | `Arrow `Left, _ | `ASCII 'h', _ -> Some (Msg (Program_cycle (-1)))
+  | `Arrow `Right, _ | `ASCII 'l', _ | `ASCII ' ', _ -> Some (Msg (Program_cycle 1))
+  | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
   | _ -> None
 
 let help_key : Notty.Unescape.key -> action option = function
   | `Function 1, _ | `ASCII '?', _ | `Escape, _ | `Enter, _ -> Some (Msg Close_overlay)
   | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
   | _ -> None
+
+let layout_action : Notty.Unescape.key -> action option = function
+  | `Tab, _ -> Some (Msg Focus_next)
+  | `ASCII '[', _ | `Arrow `Left, [ `Shift ] | `Arrow `Up, [ `Shift ] ->
+      Some (Msg (Swap Back))
+  | `ASCII ']', _ | `Arrow `Right, [ `Shift ] | `Arrow `Down, [ `Shift ] ->
+      Some (Msg (Swap Forward))
+  | `ASCII '>', _ -> Some (Msg (Resize 1))
+  | `ASCII '<', _ -> Some (Msg (Resize (-1)))
+  | `ASCII 'f', _ -> Some (Msg Flip)
+  | _ -> None
+
+(* keys when the editable `constraints` pane is focused *)
+let constraints_pane_key : Notty.Unescape.key -> action option = function
+  | `Arrow `Up, [] | `ASCII 'k', _ -> Some (Msg Rule_up)
+  | `Arrow `Down, [] | `ASCII 'j', _ -> Some (Msg Rule_down)
+  | `ASCII 'n', _ | `ASCII '+', _ -> Some (Msg Rule_new)
+  | `ASCII 'e', _ | `Enter, _ -> Some (Msg Rule_edit)
+  | `ASCII ' ', _ -> Some (Msg Rule_toggle)
+  | `ASCII 't', _ -> Some (Msg Rule_toggle_hard)
+  | `ASCII 'd', _ | `Backspace, _ | `Delete, _ -> Some (Msg Rule_delete)
+  | `ASCII 'f', _ -> Some (Msg Rule_filter_violators)
+  | `Escape, _ | `ASCII 'c', _ -> Some (Msg Constraints)
+  | `ASCII 'S', _ -> Some (Msg Program_open)
+  | `ASCII 'w', _ -> Some (Msg Next_layout)
+  | `ASCII 'u', _ -> Some (Msg Undo)
+  | `ASCII 's', _ -> Some Save
+  | `Function 1, _ | `ASCII '?', _ -> Some (Msg Toggle_help)
+  | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
+  | key -> layout_action key
 
 let course_action : Notty.Unescape.key -> action option = function
   | `Arrow `Up, [] | `ASCII 'k', _ -> Some (Msg Up)
@@ -84,6 +136,12 @@ let course_action : Notty.Unescape.key -> action option = function
   | `Arrow `Right, [] | `ASCII 'l', _ -> Some (Msg Right)
   | `ASCII ' ', _ -> Some (Msg Cycle)
   | `ASCII 'a', _ -> Some (Msg Auto)
+  | `ASCII 'I', _ -> Some (Msg Bulk_choose)
+  | `ASCII 'M', _ -> Some (Msg Bulk_maybe)
+  | `ASCII 'X', _ -> Some (Msg Bulk_remove)
+  | `ASCII 'g', _ -> Some (Msg Cycle_grouping)
+  | `ASCII 'b', _ -> Some (Msg Next_block_filter)
+  | `ASCII 'S', _ -> Some (Msg Program_open)
   | `ASCII (('1' | '2' | '3') as d), _ ->
       Some (Msg (Rate (Some (float_of_string (String.make 1 d)))))
   | `ASCII '0', _ -> Some (Msg (Rate None))
@@ -99,29 +157,18 @@ let course_action : Notty.Unescape.key -> action option = function
   | `ASCII 'w', _ -> Some (Msg Next_layout)
   | _ -> None
 
-let layout_action : Notty.Unescape.key -> action option = function
-  | `Tab, _ -> Some (Msg Focus_next)
-  | `ASCII '[', _ | `Arrow `Left, [ `Shift ] | `Arrow `Up, [ `Shift ] ->
-      Some (Msg (Swap Back))
-  | `ASCII ']', _ | `Arrow `Right, [ `Shift ] | `Arrow `Down, [ `Shift ] ->
-      Some (Msg (Swap Forward))
-  | `ASCII '>', _ -> Some (Msg (Resize 1))
-  | `ASCII '<', _ -> Some (Msg (Resize (-1)))
-  | `ASCII 'f', _ -> Some (Msg Flip)
-  | _ -> None
-
 let resolve (m : App.model) (key : Notty.Unescape.key) =
   match m.overlay with
   | Some (Filter _) -> filter_key key
+  | Some (Constraint_edit _) -> constraint_edit_key key
+  | Some (Program_picker _) -> program_picker_key key
   | Some Help -> help_key key
-  | Some Constraints -> (
-      match key with
-      | `Escape, _ -> Some (Msg Close_overlay)
-      | _ -> course_action key)
-  | None -> (
-      match key with
-      | `Escape, _ -> Some (Msg Filter_clear)
-      | _ -> (
-          match course_action key with
-          | Some _ as a -> a
-          | None -> layout_action key))
+  | None ->
+      if m.focus = "constraints" then constraints_pane_key key
+      else
+        match key with
+        | `Escape, _ -> Some (Msg Filter_clear)
+        | _ -> (
+            match course_action key with
+            | Some _ as a -> a
+            | None -> layout_action key)

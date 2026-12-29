@@ -101,7 +101,7 @@ let project (p : Profile.t) (g : Prereq.t) ~priority cs =
           && category_conflict cs at x t = None)
         (Profile.future p)
     in
-    let fits t = (not (counts x)) || load at t + Course.ects x <= p.max_load in
+    let fits t = (not (counts x)) || not (Profile.over_cap p (load at t + Course.ects x)) in
     match (List.find_opt fits allowed, allowed) with
     | Some t, _ | None, t :: _ ->
         (Code.Map.add (code x) t at, unplaced) (* over the cap if it must *)

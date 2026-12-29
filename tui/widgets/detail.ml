@@ -39,12 +39,121 @@ let interest_summary (f : Frame.t) (x : Course.t) =
   | Some o, None -> Some (Canvas.text Theme.dim ("interest " ^ Rating.show o))
   | None, None -> None
 
+let slot_text (s : Slot.t) =
+  Printf.sprintf "%s %d–%d" (Slot.day_name s.day) s.start s.stop
+
+let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
+  let kind_str, kind_attr =
+    if ev.rule.hard then ("hard", Theme.accent) else ("soft", Theme.dim)
+  in
+  let stat_glyph, stat_attr =
+    match ev.status with
+    | Satisfied -> ("✓", Theme.good)
+    | Disabled -> ("·", Theme.dim)
+    | Violated | Advisory ->
+        ( (if ev.rule.hard then "✗" else "!"),
+          Theme.rule_flash_code f.m.flash_on )
+  in
+  let header =
+    Canvas.hjoin ~sep:(Canvas.space 2)
+      [
+        I.(
+          Canvas.text stat_attr stat_glyph
+          <|> Canvas.space 1
+          <|> Canvas.text kind_attr kind_str
+          <|> Canvas.space 1
+          <|> Paint.filter_expr ev.rule.source);
+        Canvas.text
+          (match ev.status with
+          | Satisfied -> Theme.good
+          | Disabled -> Theme.dim
+          | Violated -> Theme.bad
+          | Advisory -> Theme.warn)
+          ev.detail;
+        Canvas.text Theme.dim "e edit · f filter in catalogue · Space on/off · t hard/soft";
+      ]
+  in
+  let conflict_items =
+    match (ev.status, ev.rule.spec) with
+    | Disabled, _ ->
+        [ Canvas.text Theme.dim "Constraint is off — press Space to re-enable." ]
+    | Satisfied, _ ->
+        [ Canvas.text Theme.good "All chosen future courses and semesters satisfy this constraint." ]
+    | _, Plan_constraint.Max_load cap ->
+        Profile.future f.p
+        |> List.filter_map (fun t ->
+            let n = Plan.sem_ects f.cs t in
+            if n > cap then
+              Some
+                (I.hcat
+                   [
+                     Canvas.text (Theme.rule_flash_code f.m.flash_on)
+                       (Paint.sem_text ~form:`Short f.p t);
+                     Canvas.text Theme.warn
+                       (Printf.sprintf " %d/%d (+%d ECTS)" n cap (n - cap));
+                   ])
+            else None)
+    | _, (Plan_constraint.Prereqs_met | Plan_constraint.Recommended_met | Plan_constraint.Offered)
+      when ev.problems <> [] ->
+        List.map
+          (fun (pr : Check.problem) ->
+            I.(Paint.code f pr.code <|> Canvas.text Theme.dim (": " ^ pr.text)))
+          ev.problems
+    | _, _ ->
+        List.map
+          (fun c ->
+            match Code.Map.find_opt c f.idx with
+            | None -> Paint.code f c
+            | Some x ->
+                let sem_part =
+                  match slot x with
+                  | Some t -> Paint.sem_text ~form:`Short f.p t
+                  | None -> "unplaced"
+                in
+                let bad_slots = Plan_constraint.offending_slots f.p f.idx x ev in
+                let reason =
+                  if bad_slots <> [] then
+                    sem_part ^ " " ^ String.concat ", " (List.map slot_text bad_slots)
+                  else sem_part ^ " · " ^ Category.name x.counts.id
+                in
+                I.(Paint.code f c <|> Canvas.text Theme.dim (" (" ^ reason ^ ")")))
+          ev.violators
+  in
+  let body =
+    if h <= 1 then [ header ]
+    else
+      let prefix =
+        match ev.status with
+        | Violated | Advisory -> Canvas.text Theme.rule_badge "Conflicts:"
+        | Satisfied | Disabled -> I.empty
+      in
+      let lines =
+        match ev.status with
+        | Violated | Advisory ->
+            Canvas.flow ~gap:2 w (prefix :: conflict_items)
+        | Satisfied | Disabled -> I.vcat conflict_items
+      in
+      [ header; lines ]
+  in
+  Canvas.fit w h (I.vcat body)
+
 let detail (f : Frame.t) w h =
+  match f.focused_constraint with
+  | Some ev -> constraint_detail f ev w h
+  | None -> (
   match f.selected with
   | None -> Canvas.fit w h (Canvas.text Theme.dim "No course selected")
   | Some x ->
       let g = f.w.prereqs in
       let sep = Canvas.text Theme.dim " · " in
+      let plan_tag =
+        match
+          List.find_opt (Course.plan_matches f.p.program) x.info.plans
+        with
+        | Some r ->
+            [ Canvas.text Theme.dim (Printf.sprintf "%s: %s" r.section r.block) ]
+        | None -> []
+      in
       let header =
         Canvas.hjoin ~sep:(Canvas.space 2)
           [
@@ -55,6 +164,7 @@ let detail (f : Frame.t) w h =
                  Canvas.text Theme.dim (Printf.sprintf "%d ECTS" (ects x));
                  Canvas.text Theme.dim (Category.name x.counts.id);
                ]
+              @ plan_tag
               @ Option.to_list (interest_summary f x));
           ]
       in
@@ -115,4 +225,4 @@ let detail (f : Frame.t) w h =
           in
           (header :: diag_lines) @ edge_lines
       in
-      Canvas.fit w h (I.vcat body)
+      Canvas.fit w h (I.vcat body))

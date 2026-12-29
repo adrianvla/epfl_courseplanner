@@ -17,20 +17,32 @@ let left_hints (f : Frame.t) =
         hint "Ctrl-U" "clear";
         hint "↑↓" "course";
       ]
-  | Some App.Constraints ->
+  | Some (App.Constraint_edit _) ->
       [
-        hint "↑↓" "course";
-        hint "←→" "slide";
-        hint "Space" "cycle";
-        hint "a" "unpin";
-        hint "c/Esc" "close";
+        hint "Enter" "save rule";
+        hint "Esc" "cancel";
+        hint "Tab" "complete";
+        hint "Ctrl-T" "hard/soft";
+        hint "F1" "syntax";
       ]
+  | Some (App.Program_picker _) ->
+      [ hint "↑↓" "level"; hint "←→/Space" "switch section"; hint "Enter/Esc" "done" ]
   | Some App.Help -> [ hint "F1/Esc" "close" ]
+  | None when m.focus = "constraints" ->
+      [
+        hint "n" "new rule";
+        hint "e" "edit";
+        hint "Space" "on/off";
+        hint "t" "hard/soft";
+        hint "d" "delete";
+        hint "f" "filter bad";
+        hint "Esc" "back";
+      ]
   | None -> (
       match f.selected with
       | None ->
-          [ hint "/" "filter" ]
-          @ (if m.filter.source = "" then [] else [ hint "Esc" "clear filter" ])
+          [ hint "/" "filter"; hint "b" "blocks"; hint "S" "section" ]
+          @ (if m.filter.source = "" then [] else [ hint "Esc" "clear" ])
           @ [ hint "w" "layout" ]
       | Some x ->
           [ hint "Space" (App.cycle_label x) ]
@@ -40,8 +52,12 @@ let left_hints (f : Frame.t) =
           @ (match x.choice with
             | Course.Want { pin = Some _; _ } -> [ hint "a" "unpin" ]
             | _ -> [])
-          @ [ hint "/" "filter" ]
-          @ (if m.filter.source = "" then [] else [ hint "Esc" "clear" ])
+          @ [
+              hint "g" ("by " ^ App.grouping_name m.grouping);
+              hint "b" "block";
+              hint "/" "filter";
+            ]
+          @ (if m.filter.source = "" then [] else [ hint "I/M/X" "bulk"; hint "Esc" "clear" ])
           @ [ hint "c" "constraints"; hint "w" "layout" ])
 
 let right_status (f : Frame.t) =
@@ -56,17 +72,17 @@ let right_status (f : Frame.t) =
       ]
     else []
   in
+  let section_info =
+    I.(
+      Canvas.text ~back:bg Theme.strong "S "
+      <|> Canvas.text ~back:bg Theme.accent (Program.show f.p.program))
+  in
   let layout_info =
     let lname = App.layout_name m in
-    if m.focus = lname then Canvas.text ~back:bg Theme.accent lname
-    else
-      I.hcat
-        [
-          Canvas.text ~back:bg Theme.accent lname;
-          Canvas.text ~back:bg Theme.dim (" · " ^ m.focus);
-        ]
+    if m.focus = lname then Canvas.text ~back:bg Theme.dim lname
+    else Canvas.text ~back:bg Theme.dim (lname ^ "·" ^ m.focus)
   in
-  dirty @ [ layout_info; hint "F1" "help" ]
+  dirty @ [ section_info; layout_info; hint "F1" "help" ]
 
 let draw (f : Frame.t) w =
   let right = I.(Canvas.hjoin ~sep:gap (right_status f) <|> Canvas.space ~back:bg 1) in

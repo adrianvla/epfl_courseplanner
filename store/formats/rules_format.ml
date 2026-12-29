@@ -4,8 +4,16 @@ open Document
 open Catalog_format
 
 (* ── rules.sexp ── *)
+type plan_map_spec = {
+  kind : Course.listed;
+  section : string;
+  block : string;
+  category : Category.id;
+}
+
 type rules_doc = {
   categories : Category.t list;
+  plan_maps : plan_map_spec list;
   defaults : (Course.listed * Category.id) list;
   rules : Rules.t list;
 }
@@ -42,6 +50,15 @@ let rules_doc ~profile doc =
                  one_per_semester = flag fs "one-per-semester";
                  not_before;
                })
+    | "plan-map" -> (
+        match args with
+        | [ Sexp.List [ k; sec; blk ]; cat ] ->
+            let* kind = listed k in
+            let* section = atom sec in
+            let* block = atom blk in
+            let* cat_name = atom cat in
+            Ok (`Plan_map ({ kind; section; block; category = Category.Id cat_name }, cat))
+        | _ -> fail s "expected (plan-map (bachelor|master|minor SECTION BLOCK) CATEGORY)")
     | "defaults" ->
         let* pairs =
           all
@@ -74,14 +91,14 @@ let rules_doc ~profile doc =
         in
         let* measure =
           match (find fs "ects", find fs "distinct") with
-          | Some (_, [ f ]), None -> map (fun f -> Rules.Ects f) Filter_format.decode f
+          | Some (_, [ f ]), None -> map (fun f -> Rules.Ects f) (Filter_format.decode ~profile) f
           | None, Some (_, [ f ]) ->
-              map (fun f -> Rules.Distinct f) Filter_format.decode f
+              map (fun f -> Rules.Distinct f) (Filter_format.decode ~profile) f
           | _ ->
               fail s "a rule measures exactly one of (ects FILTER) or (distinct FILTER)"
         in
         Ok (`Rule (Rules.{ what; section; bound; measure }, s))
-    | h -> fail s "unknown section %s (expected category, defaults or rule)" h
+    | h -> fail s "unknown section %s (expected category, plan-map, defaults or rule)" h
   in
   let items = forms doc decode in
   let categories =
@@ -115,6 +132,19 @@ let rules_doc ~profile doc =
         | _ -> None)
       items
   in
+  let plan_maps =
+    List.filter_map
+      (function
+        | `Plan_map (pm, s) ->
+            if not (List.mem pm.category ids) then (
+              errs :=
+                (where doc s ^ ": unknown category " ^ Category.name pm.category)
+                :: !errs;
+              None)
+            else Some pm
+        | _ -> None)
+      items
+  in
   let defaults =
     List.concat_map
       (function
@@ -130,4 +160,4 @@ let rules_doc ~profile doc =
       items
   in
   if !errs <> [] then raise (Invalid (List.rev !errs));
-  { categories; defaults; rules }
+  { categories; plan_maps; defaults; rules }

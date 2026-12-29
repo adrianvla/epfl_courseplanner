@@ -11,4 +11,4 @@
  (name tui)
  (modules tui)
  (public_name tui)
- (libraries planner_ui notty-community.unix))
+ (libraries planner_ui notty-community.unix unix))

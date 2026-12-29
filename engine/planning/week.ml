@@ -1,6 +1,6 @@
 (* A semester projected onto Monday–Friday: (courses, their slots) -> who is where, and clashes. *)
 
-type entry = { code : Code.t; kind : Slot.kind; counted : bool }
+type entry = { code : Code.t; kind : Slot.kind; slot : Slot.t; counted : bool }
 
 let of_semester (cs : Course.t list) t = List.filter (fun x -> Course.slot x = Some t) cs
 
@@ -10,7 +10,7 @@ let cell (cs : Course.t list) d h =
       x.info.slots
       |> List.filter (fun (s : Slot.t) -> Slot.covers s d h)
       |> List.map (fun (s : Slot.t) ->
-          { code = Course.code x; kind = s.kind; counted = Course.counted x }))
+          { code = Course.code x; kind = s.kind; slot = s; counted = Course.counted x }))
 
 (* a course meeting in this hour that started earlier: drawn as a continuation *)
 let continues (cs : Course.t list) d h (e : entry) =

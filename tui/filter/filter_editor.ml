@@ -23,7 +23,16 @@ type action =
   | Complete of int
   | Help
 
-let start query =
+let start_text text =
+  {
+    completion = None;
+    help = false;
+    text;
+    caret = String.length text;
+    parsed = Ok empty;
+  }
+
+let start_filter query =
   {
     completion = None;
     help = false;
@@ -32,12 +41,12 @@ let start query =
     parsed = Ok query;
   }
 
-let suggestions world e =
+let suggestions ?(constraints = false) world e =
   match e.completion with
   | Some t -> t
-  | None -> Completion.suggest world e.text e.caret
+  | None -> Completion.suggest ~constraints world e.text e.caret
 
-let update world e action =
+let update ?(constraints = false) world e action =
   let old = e in
   let e = { e with completion = None } in
   let n = String.length e.text in
@@ -51,18 +60,24 @@ let update world e action =
     if e.caret = n then n
     else e.caret + Uchar.utf_decode_length (String.get_utf_8_uchar e.text e.caret)
   in
+  let parse_text text =
+    Result.map
+      (fun predicate -> { source = text; predicate })
+      (Filter_format.parse ~profile:world.World.profile world.World.categories text)
+  in
   let replace i j s =
     let text = String.sub e.text 0 i ^ s ^ String.sub e.text j (n - j) in
-    let parsed =
-      Result.map
-        (fun predicate -> { source = text; predicate })
-        (Filter_format.parse world.World.categories text)
-    in
-    { completion = None; help = e.help; text; caret = i + String.length s; parsed }
+    {
+      completion = None;
+      help = e.help;
+      text;
+      caret = i + String.length s;
+      parsed = parse_text text;
+    }
   in
   match action with
   | Complete direction -> (
-      let t = suggestions world old in
+      let t = suggestions ~constraints world old in
       match Completion.advance e.text e.caret direction t with
       | None -> e
       | Some (insert, completion) ->
@@ -72,7 +87,17 @@ let update world e action =
   | Home -> { e with caret = 0 }
   | End -> { e with caret = n }
   | Help -> { e with help = not e.help }
-  | Clear -> { (start empty) with help = e.help }
+  | Clear ->
+      let cleared =
+        {
+          completion = None;
+          help = e.help;
+          text = "";
+          caret = 0;
+          parsed = parse_text "";
+        }
+      in
+      cleared
   | Delete -> replace e.caret (next ()) ""
   | Backspace -> replace (prev ()) e.caret ""
   | Insert u ->

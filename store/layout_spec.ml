@@ -4,7 +4,17 @@
 type size = Weight of int | Fixed of int
 type t = Widget of string | Row of (size * t) list | Column of (size * t) list
 
-let default_widgets = [ "catalogue"; "projection"; "calendar"; "rules"; "detail"; "weeks" ]
+let default_widgets =
+  [
+    "catalogue";
+    "projection";
+    "calendar";
+    "constraints";
+    "inspector";
+    "rules";
+    "detail";
+    "weeks";
+  ]
 
 let rec widgets = function
   | Widget w -> [ w ]

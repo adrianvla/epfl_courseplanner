@@ -1,9 +1,9 @@
 (* Prerequisite tracks among chosen/taken courses, projected as pure data.
    Each track is a connected component of prerequisite edges within the user's plan,
-   named by its sink courses and ordered by earliest semester. *)
+   named by its sink courses, carrying its strongest edge kind, and ordered by earliest semester. *)
 open Course
 
-type track = { sinks : Code.t list; courses : Code.t list }
+type track = { sinks : Code.t list; courses : Code.t list; kind : Prereq.kind }
 type t = { tracks : track list; in_tracks : Code.t list }
 
 let earliest idx codes =
@@ -24,7 +24,22 @@ let of_plan (g : Prereq.t) (idx : Course.t Code.Map.t) (cs : Course.t list) =
     |> List.filter (fun grp -> List.length grp > 1 && earliest idx grp < max_int)
     |> List.sort (fun a b -> compare (earliest idx a) (earliest idx b))
   in
-  let tracks = List.map (fun courses -> { sinks = Prereq.sinks mine_g courses; courses }) groups in
+  let track_kind grp =
+    let has_req =
+      List.exists
+        (fun (e : Prereq.edge) ->
+          e.kind = Required && Prereq.mem e.after grp
+          && List.exists (fun b -> Prereq.mem b grp) e.before)
+        mine_g
+    in
+    if has_req then Prereq.Required else Prereq.Recommended
+  in
+  let tracks =
+    List.map
+      (fun courses ->
+        { sinks = Prereq.sinks mine_g courses; courses; kind = track_kind courses })
+      groups
+  in
   { tracks; in_tracks = List.concat groups }
 
 let at_semester idx t codes =

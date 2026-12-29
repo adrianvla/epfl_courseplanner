@@ -25,7 +25,32 @@ let recommended = A.(fg cyan)
 let slot_lecture = A.(fg lightblue)
 let slot_exercises = A.(fg green)
 let slot_lab = A.(fg magenta)
+let slot_lecture_box = A.(fg black ++ bg lightblue)
+let slot_exercises_box = A.(fg black ++ bg green)
+let slot_lab_box = A.(fg black ++ bg magenta)
+let slot_lecture_selected = A.(fg black ++ bg lightblue ++ st bold)
+let slot_exercises_selected = A.(fg black ++ bg green ++ st bold)
+let slot_lab_selected = A.(fg black ++ bg magenta ++ st bold)
+let slot_tentative_bg = A.(bg (gray 3))
 let clash = A.(fg white ++ bg red)
+let clash_selected = A.(fg white ++ bg red ++ st bold)
+
+(* ── constraint / conflict amber-orange palette ── *)
+let amber = A.rgb ~r:5 ~g:3 ~b:0
+let amber_bright = A.rgb ~r:5 ~g:4 ~b:1
+let amber_dim = A.rgb ~r:3 ~g:2 ~b:0
+let amber_bg_dark = A.rgb ~r:2 ~g:1 ~b:0
+let rule_badge = A.(fg amber ++ st bold)
+let rule_zone = A.(fg amber_dim)
+let rule_zone_focus = A.(fg amber ++ bg amber_bg_dark)
+let rule_soft_box = A.(fg black ++ bg amber_bright)
+let rule_flash_box on =
+  if on then A.(fg black ++ bg amber ++ st bold)
+  else A.(fg amber_bright ++ bg amber_bg_dark ++ st bold)
+let rule_flash_code on =
+  if on then A.(fg black ++ bg amber ++ st bold)
+  else A.(fg amber_bright ++ st bold ++ st underline)
+
 let focus_title = A.(fg black ++ bg lightblack ++ st bold)
 let idle_title = dim
 let caret_style = A.(st reverse)
@@ -47,6 +72,16 @@ let of_slot_kind : Slot.kind -> A.t = function
   | Exercises -> slot_exercises
   | Lab -> slot_lab
 
+let of_slot_box : Slot.kind -> A.t = function
+  | Lecture -> slot_lecture_box
+  | Exercises -> slot_exercises_box
+  | Lab -> slot_lab_box
+
+let of_slot_selected : Slot.kind -> A.t = function
+  | Lecture -> slot_lecture_selected
+  | Exercises -> slot_exercises_selected
+  | Lab -> slot_lab_selected
+
 let of_constraint_status : Constraint.status -> A.t = function
   | Satisfied -> good
   | Advisory -> warn
@@ -66,10 +101,13 @@ let of_health : Health.level -> A.t = function
   | Broken -> bad
 
 let of_load ?(quiet_ok = false) ~max n =
-  if n > max then bad
-  else if n = max then warn
-  else if quiet_ok then plain
-  else good
+  match max with
+  | None -> if quiet_ok then plain else good
+  | Some cap ->
+      if n > cap then bad
+      else if n = cap then warn
+      else if quiet_ok then plain
+      else good
 
 let of_rating r = if r >= 3. then good else if r >= 2.5 then plain else dim
 
@@ -79,12 +117,16 @@ let of_choice : Course.choice -> A.t = function
   | Took (_, Failed) -> bad
 
 let of_token (kind : Filter_syntax.kind) word =
+  let lw = String.lowercase_ascii word in
   match kind with
   | Open | Close -> warn
   | String_literal -> good
+  | Op -> required
   | Head -> accent_bold
-  | Atom when List.mem word Filter.literals -> accent_bold
-  | Atom when int_of_string_opt word <> None || List.mem word Filter.comparison_names ->
-      required
+  | Atom
+    when List.mem lw Filter.literals
+         || List.mem lw Plan_constraint.constraint_literals ->
+      accent_bold
+  | Atom when int_of_string_opt word <> None -> required
   | Atom -> A.(fg white)
   | Space -> plain
