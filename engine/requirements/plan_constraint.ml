@@ -106,14 +106,15 @@ let of_degree_rule (r : Rules.t) : t =
   in
   let source =
     match r.spec with
-    | Rules.Ects_bound { dir; limit; filter } ->
-        Printf.sprintf "%s %d ects %s" (Rules.dir_word dir) limit (wrap_filter filter)
-    | Rules.Distinct_bound { dir; limit; filter } ->
-        Printf.sprintf "%s %d distinct %s" (Rules.dir_word dir) limit (wrap_filter filter)
-    | Rules.Target_ects filter -> Printf.sprintf "at-least all ects %s" (wrap_filter filter)
-    | Rules.Avg_bound { dir; limit; filter } ->
-        Printf.sprintf "%s %s avg %s" (Rules.dir_word dir) (Grade.show_gpa limit)
-          (wrap_filter filter)
+    | Rules.Ects { filter; op; limit } ->
+        Printf.sprintf "ects %s %s %d" (wrap_filter filter) (Filter.comp_to_string op) limit
+    | Rules.Distinct { filter; op; limit } ->
+        Printf.sprintf "distinct %s %s %d" (wrap_filter filter) (Filter.comp_to_string op)
+          limit
+    | Rules.Target_ects filter -> Printf.sprintf "ects %s >= target" (wrap_filter filter)
+    | Rules.Avg { filter; op; limit } ->
+        Printf.sprintf "avg %s %s %s" (wrap_filter filter) (Filter.comp_to_string op)
+          (Grade.show_gpa limit)
   in
   {
     label = Some (Printf.sprintf "%s · %s" sec_short r.what);
@@ -149,13 +150,6 @@ let effective_max_load ~fallback (rules : t list) =
   match active with
   | [] -> if has_any then None else fallback
   | n :: rest -> Some (List.fold_left min n rest)
-
-let is_checked_course (p : Profile.t) (x : Course.t) =
-  chosen x
-  &&
-  match slot x with
-  | None -> true
-  | Some t -> Profile.is_future p t
 
 let make_problem (r : t) code text =
   if r.hard then Check.blocking code text else Check.advisory code text
@@ -242,10 +236,10 @@ let eval_target_ects ~categories ~grades (cs : Course.t list) (r : t) pat =
       breakdown = checks;
     }
 
-let eval_wildcard_avg ~categories ~grades (cs : Course.t list) (r : t) dir limit pat =
+let eval_wildcard_avg ~categories ~grades (cs : Course.t list) (r : t) op limit pat =
   let sev_status = if r.hard then Violated else Advisory in
   let cats = Category.matching categories pat in
-  let need_s = Rules.dir_prefix dir ^ Grade.show_gpa limit in
+  let need_s = Rules.op_prefix op ^ Grade.show_gpa limit in
   let checks, viols =
     List.fold_left
       (fun (acc_c, acc_v) (cat : Category.t) ->
@@ -253,7 +247,7 @@ let eval_wildcard_avg ~categories ~grades (cs : Course.t list) (r : t) dir limit
         match Grade.weighted_avg grades in_cat with
         | None -> (acc_c, acc_v)
         | Some avg ->
-            let ok = Rules.check_float dir limit avg in
+            let ok = Filter.compare_float op avg limit in
             let detail = Printf.sprintf "%s/%s" (Grade.show_avg avg) need_s in
             let bad =
               if ok then []
@@ -261,7 +255,7 @@ let eval_wildcard_avg ~categories ~grades (cs : Course.t list) (r : t) dir limit
                 in_cat
                 |> List.filter (fun x ->
                     match Code.Map.find_opt (code x) grades with
-                    | Some g -> not (Rules.check_float dir limit (Grade.value g))
+                    | Some g -> not (Filter.compare_float op (Grade.value g) limit)
                     | None -> false)
                 |> List.map code
             in
@@ -307,7 +301,7 @@ let evaluate ?(categories = []) ?(grades = Code.Map.empty) ?(equivs = Code.Map.e
         let idx = Plan.index cs in
         let bad =
           List.filter
-            (fun x -> is_checked_course p x && not (Filter.matches ~idx ~grades p pred x))
+            (fun x -> counted x && not (Filter.matches ~idx ~grades p pred x))
             cs
         in
         let violators = unique_codes (List.map code bad) in
@@ -368,7 +362,7 @@ let evaluate ?(categories = []) ?(grades = Code.Map.empty) ?(equivs = Code.Map.e
         let idx = Plan.index cs in
         let relevant = clash_relevant p idx pred in
         let spans_by_sem =
-          Profile.future p
+          Profile.span p
           |> List.concat_map (fun t ->
               Week.clash_spans ~relevant (Week.of_semester cs t)
               |> List.map (fun sp -> (t, sp)))
@@ -445,14 +439,14 @@ let evaluate ?(categories = []) ?(grades = Code.Map.empty) ?(equivs = Code.Map.e
         | Rules.Target_ects (Filter.Cat pat) ->
             eval_target_ects ~categories ~grades cs r pat
         | Rules.Target_ects _ -> ok_eval ~detail:"ok" r
-        | Rules.Avg_bound { dir; limit; filter = Filter.Cat pat }
+        | Rules.Avg { op; limit; filter = Filter.Cat pat }
           when Category.has_wildcard pat ->
-            eval_wildcard_avg ~categories ~grades cs r dir limit pat
-        | Rules.Avg_bound { dir; limit; filter } -> (
+            eval_wildcard_avg ~categories ~grades cs r op limit pat
+        | Rules.Avg { op; limit; filter } -> (
             match Rules.have_avg ~grades p cs filter with
             | None -> ok_eval ~detail:"ok (no grades)" r
             | Some have ->
-                let ok = Rules.check_float dir limit have in
+                let ok = Filter.compare_float op have limit in
                 let idx = Plan.index cs in
                 let violators =
                   if ok then []
@@ -462,12 +456,12 @@ let evaluate ?(categories = []) ?(grades = Code.Map.empty) ?(equivs = Code.Map.e
                         counted x && Filter.matches ~idx ~grades p filter x
                         &&
                         match Code.Map.find_opt (code x) grades with
-                        | Some gr -> not (Rules.check_float dir limit (Grade.value gr))
+                        | Some gr -> not (Filter.compare_float op (Grade.value gr) limit)
                         | None -> false)
                     |> List.map code |> unique_codes
                 in
                 let detail =
-                  Printf.sprintf "%s/%s%s" (Grade.show_avg have) (Rules.dir_prefix dir)
+                  Printf.sprintf "%s/%s%s" (Grade.show_avg have) (Rules.op_prefix op)
                     (Grade.show_gpa limit)
                 in
                 let breakdown =
@@ -485,14 +479,14 @@ let evaluate ?(categories = []) ?(grades = Code.Map.empty) ?(equivs = Code.Map.e
                   problems = [];
                   breakdown;
                 })
-        | (Rules.Ects_bound { dir; limit; filter } | Rules.Distinct_bound { dir; limit; filter })
+        | (Rules.Ects { op; limit; filter } | Rules.Distinct { op; limit; filter })
           as int_spec ->
             let have = Rules.have_int ~grades p cs int_spec in
-            let ok = Rules.check_int dir limit have in
+            let ok = Filter.compare_val op have limit in
             let idx = Plan.index cs in
             let violators =
-              match (ok, dir) with
-              | false, Rules.At_most ->
+              match (ok, op) with
+              | false, (Filter.Le | Filter.Lt) ->
                   Plan.placed ~grades cs
                   |> List.filter (Filter.matches ~idx ~grades p filter)
                   |> List.map code |> unique_codes
@@ -501,16 +495,19 @@ let evaluate ?(categories = []) ?(grades = Code.Map.empty) ?(equivs = Code.Map.e
             let delta =
               if ok then ""
               else
-                match dir with
-                | Rules.At_least -> Printf.sprintf " (-%d)" (limit - have)
-                | Rules.At_most -> Printf.sprintf " (+%d)" (have - limit)
+                match op with
+                | Filter.Ge | Filter.Gt -> Printf.sprintf " (-%d)" (max 0 (limit - have))
+                | Filter.Le | Filter.Lt -> Printf.sprintf " (+%d)" (max 0 (have - limit))
+                | Filter.Eq ->
+                    if have < limit then Printf.sprintf " (-%d)" (limit - have)
+                    else Printf.sprintf " (+%d)" (have - limit)
             in
             let detail =
-              Printf.sprintf "%d/%s%d%s" have (Rules.dir_prefix dir) limit delta
+              Printf.sprintf "%d/%s%d%s" have (Rules.op_prefix op) limit delta
             in
             let breakdown =
               match int_spec with
-              | Rules.Ects_bound { filter = Filter.Cat pat; _ }
+              | Rules.Ects { filter = Filter.Cat pat; _ }
                 when not (Category.has_wildcard pat) ->
                   Category.matching categories pat
                   |> List.map (fun cat -> { cat; is_avg = false; ok; detail })

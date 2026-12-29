@@ -38,16 +38,16 @@ let syntax_help ~constraints categories inner =
   (if constraints then
      [
        expression "max-load 42   no-clash [lecture or lab]   prefer lecture > lab > exercises";
-       expression "at-least all ects (*)   at-least 4.0 avg (ba/block/*)   at-least 32 ects (ma/core/*)";
+       expression "ects (*) >= target   avg (ba/block/*) >= 4.0   ects (ma/core/*) >= 32";
        expression "prereqs-met   recommended-met   offered   (ba/option) -> grade >= 4.0";
      ]
    else [])
   @ [
       expression "A and B   A or B   not A   A -> B   (parentheses only for grouping)";
       expression "start >= 10   end <= 18   mon..fri   lecture   exercises   lab   untimed";
-      expression "before MA1|COM-300   after BA4|CS-202   sem < MA2   autumn   spring";
-      expression "BA   MA   section SC   in-section   dept CS   ects >= 4   grade >= 4.0   graded";
-      expression "compulsory   compensated   in-master   in|maybe|out|taken   code/name/search";
+      expression "before MA1|COM-300   after BA4|CS-202   sem >= MA1   autumn   spring";
+      expression "BA   MA   hors-plan   section SC   in-section   dept CS   ects >= 4   grade >= 4.0";
+      expression "compulsory   compensated   graded   in|maybe|out|taken   code/name/search";
     ]
   @ names "cat (supports * wildcards):" paths
 

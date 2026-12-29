@@ -39,7 +39,7 @@ let () =
   expect "(any (status in) (status maybe))" chosen;
   expect "(is option)" (fun x -> Category.name x.counts.id = "ba/option");
   expect "(group core)" (fun x -> Category.matches_pattern "ma/core/*" x.counts.id);
-  expect "in-master" (fun x ->
+  expect "sem >= MA1" (fun x ->
       Option.fold ~none:false ~some:(Profile.is_master world.profile) (slot x));
   expect "compulsory" (fun x -> x.counts.compulsory);
   check (parse "Data Science" = parse "(search \"Data Science\")") "plain text";

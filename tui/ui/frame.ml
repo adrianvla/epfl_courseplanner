@@ -163,9 +163,9 @@ let active_clash_preds f =
   | None ->
       Plan_constraint.active_clash_preds (List.map (fun e -> e.Plan_constraint.rule) f.constraints)
 
-let cell_clashes f t here d hrs =
+let cell_clashes f _t here d hrs =
   let preds = active_clash_preds f in
-  if preds = [] || not (Profile.is_future f.p t) then false
+  if preds = [] then false
   else
     List.exists
       (fun (_, pred) ->
@@ -176,7 +176,7 @@ let cell_clashes f t here d hrs =
 
 let sem_clash_spans f t =
   let preds = active_clash_preds f in
-  if preds = [] || not (Profile.is_future f.p t) then []
+  if preds = [] then []
   else
     let here = Week.of_semester f.cs t in
     preds

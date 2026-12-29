@@ -723,17 +723,22 @@ let () =
   check (has_substr (render_str (snd (View.draw initial (170, 52)))) "Rate")
     "catalogue column renamed from Pri to Rate";
 
-  (* Wildcard constraints: `at-least 4.0 avg ba/block/*` and `at-least all ects *` *)
+  (* Wildcard measure-comparison constraints: `avg ba/block/* >= 4.0` and `ects * >= target` *)
   check
     (Result.is_ok
        (Filter_format.parse_constraint ~profile:world.profile world.categories
-          "at-least 4.0 avg (ba/block/*)"))
+          "avg (ba/block/*) >= 4.0"))
     "wildcard average constraint parses cleanly";
   check
     (Result.is_ok
        (Filter_format.parse_constraint ~profile:world.profile world.categories
-          "at-least all ects (*)"))
+          "ects (*) >= target"))
     "self-targeting wildcard ECTS constraint parses cleanly";
+  check
+    (Result.is_ok
+       (Filter_format.parse_constraint ~profile:world.profile world.categories
+          "ects (BA and sem >= MA1) <= 10"))
+    "composed pure measure constraint `ects (BA and sem >= MA1) <= 10` parses cleanly";
 
   (* Grade popup `G` + EPFL block compensation + failed uncompensated retake recording *)
   let type_grade m s =
@@ -815,7 +820,7 @@ let () =
     List.find
       (fun (ev : Plan_constraint.eval) ->
         match ev.rule.spec with
-        | Degree_rule (Rules.Avg_bound { filter = Filter.Cat "ba/proped/*"; _ }) -> true
+        | Degree_rule (Rules.Avg { filter = Filter.Cat "ba/proped/*"; _ }) -> true
         | _ -> false)
       f_eq.constraints
   in
@@ -829,13 +834,23 @@ let () =
   check
     (Result.is_error
        (Filter_format.parse_constraint ~profile:world.profile world.categories
-          "at-least 22.5 ects (ba/block/a)"))
+          "ects (ba/block/a) >= 22.5"))
     "strict typing rejects fractional ECTS bound 22.5";
   check
     (Result.is_error
        (Filter_format.parse_constraint ~profile:world.profile world.categories
-          "at-least all avg (ba/block/*)"))
+          "avg (ba/block/*) >= target"))
     "strict typing rejects target/all bound on avg measure";
+  (* Dynamic Stage_target: `sem >= MA1` follows timeline MA1 shifts live *)
+  let sem_ge_ma1 = Result.get_ok (parse "sem >= MA1") in
+  let tl_early_ma = App.update (App.update initial Timeline_open) (Timeline_shift_master (-1)) in
+  let f_early = Frame.of_model tl_early_ma in
+  let com302_0 = find_course f0.cs "COM-302" in
+  let com302_e = find_course f_early.cs "COM-302" in
+  check
+    ((not (Filter.matches ~idx:f0.idx f0.p sem_ge_ma1 com302_0))
+    && Filter.matches ~idx:f_early.idx f_early.p sem_ge_ma1 com302_e)
+    "dynamic Stage_target `sem >= MA1` tracks live MA1 shifts without needing in-master";
 
   (* Chronological equivalence check: an equivalence in BA5 does NOT satisfy a BA4 prereq *)
   let m_late_eq =
@@ -894,5 +909,30 @@ let () =
   let ee_auto = find_course (App.courses m_auto) "EE-202b" in
   check (Category.name ee_auto.counts.id = "ba/option")
     "selecting auto in Counts_picker restores default study-plan category";
+
+  (* ── Pure `no-clash`: detects clashes on EVERY semester (including BA3 = now),
+        with filtering left to explicit predicates like `no-clash (not taken)` ── *)
+  let ba3 = Result.get_ok (Sem.of_string "A26") in
+  let ba3_spans = Frame.sem_clash_spans f0 ba3 in
+  let has_span day start stop c1 c2 =
+    List.exists
+      (fun (sp : Week.clash_span) ->
+        sp.day = day && sp.start = start && sp.stop = stop
+        && List.exists (fun c -> Code.to_string c = c1) sp.codes
+        && List.exists (fun c -> Code.to_string c = c2) sp.codes)
+      ba3_spans
+  in
+  check
+    (has_span Slot.Wed 14 15 "COM-309" "CS-200"
+    && has_span Slot.Wed 15 16 "COM-309" "CS-214"
+    && has_span Slot.Thu 15 16 "COM-309" "MATH-203d")
+    "pure no-clash detects all 3 BA3 clashes (COM-309 vs CS-200, CS-214, MATH-203d)";
+  let m_no_taken_clash =
+    let m1 = App.update (App.update initial Constraints) Rule_down in
+    let m2 = App.update (App.update m1 Rule_edit) (Rule_editor_action Clear) in
+    App.update (type_rule m2 "no-clash (not taken)") Rule_editor_apply
+  in
+  check (Frame.sem_clash_spans (Frame.of_model m_no_taken_clash) ba3 = [])
+    "scoping with `no-clash (not taken)` composes cleanly to ignore taken semesters";
 
   print_endline "ui tests passed"

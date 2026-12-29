@@ -6,7 +6,7 @@ open Plan_constraint
 
 let cell_forbidden (p : Profile.t) (idx : Course.t Code.Map.t) (t : Sem.t) (d : Slot.day)
     (hr : int) (r : t) =
-  if (not r.enabled) || not (Profile.is_future p t) then false
+  if not r.enabled then false
   else
     match r.spec with
     | Forall pred ->
@@ -15,7 +15,7 @@ let cell_forbidden (p : Profile.t) (idx : Course.t Code.Map.t) (t : Sem.t) (d : 
 
 let slot_time_violates (p : Profile.t) (idx : Course.t Code.Map.t) (t : Sem.t) (s : Slot.t)
     (r : t) =
-  if (not r.enabled) || not (Profile.is_future p t) then false
+  if not r.enabled then false
   else
     match r.spec with
     | Forall pred ->
@@ -31,7 +31,7 @@ let offending_slots (p : Profile.t) (idx : Course.t Code.Map.t) (x : Course.t) (
 
 let slot_conflicts (p : Profile.t) (idx : Course.t Code.Map.t) (cs : Course.t list)
     (t : Sem.t) (x : Course.t) (s : Slot.t) (ev : eval) =
-  if (not ev.rule.enabled) || not (Profile.is_future p t) then false
+  if not ev.rule.enabled then false
   else if not (List.mem (code x) ev.violators) then false
   else
     match ev.rule.spec with
@@ -72,7 +72,7 @@ let violating_semesters ?(grades = Code.Map.empty) (p : Profile.t)
               Filter.eval_time ~idx ~sem:t p d ~start:12 ~stop:13 pred = Some false)
             Slot.days
         in
-        Profile.future p |> List.filter sem_forbidden
+        Profile.span p |> List.filter sem_forbidden
     | _ -> []
 
 (* Find live ECTS / Avg checks for [cat] across ALL evaluated constraints — works
@@ -97,7 +97,7 @@ let find_for_category (evals : eval list) (cat : Category.t) =
           if not ev.rule.enabled then None
           else
             match ev.rule.spec with
-            | Degree_rule (Rules.Ects_bound { filter = Filter.Cat pat; _ })
+            | Degree_rule (Rules.Ects { filter = Filter.Cat pat; _ })
               when Category.matches_pattern pat cat.id ->
                 Some (ev.status = Satisfied, display_name ev.rule ^ " " ^ ev.detail)
             | _ -> None)

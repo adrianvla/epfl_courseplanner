@@ -45,22 +45,24 @@ Shared infix language across `/` filtering, `rules.sexp`, and the `c` constraint
 |---|---|
 | Category / level | `ba/block/*`, `ma/core/*`, `cat ba/option`, `hors-plan`, `BA`, `MA`, `compulsory`, `compensated` |
 | Course metadata | `dept CS`, `section SC`, `in-section`, `listed minor`, `ects >= 6`, `autumn`, `spring`, `search "machine"` |
-| Status & grades | `in`, `maybe`, `out`, `taken`, `graded`, `grade >= 4.0`, `in-master` |
-| Timetable & order | `mon`..`fri`, `lecture`, `exercises`, `lab`, `untimed`, `start >= 10`, `end <= 18`, `before MA1`, `after COM-202` |
+| Status & grades | `in`, `maybe`, `out`, `taken`, `graded`, `grade >= 4.0` |
+| Timetable & order | `mon`..`fri`, `lecture`, `exercises`, `lab`, `untimed`, `start >= 10`, `end <= 18`, `sem >= MA1`, `before MA1`, `after COM-202` |
 
-**Constraint forms (`n` / `e` in constraints pane):**
+**Constraint forms (`n` / `e` in constraints pane & `data/rules.sexp`):**
 
 ```text
 max-load 42
 no-clash
 no-clash (lecture or lab)
+no-clash (not taken)
 prefer lecture > lab > exercises
 exercises or start >= 10
 not fri
 ba/block/c -> before MA1
-at-least all ects (*)
-at-least 4.0 avg (ba/block/*)
-at-least 4 distinct (ma/core/*)
+ects (*) >= target
+ects (BA and sem >= MA1) <= 10
+avg (ba/block/*) >= 4.0
+distinct (ma/core/*) >= 4
 ```
 
 ## Architecture

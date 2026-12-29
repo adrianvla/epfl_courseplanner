@@ -1,54 +1,42 @@
-(* Degree requirements as strictly typed data:
-   - Ects_bound / Distinct_bound carry exact [int] limits (never float).
-   - Target_ects looks up each matching category's self-declared [target_ects].
-   - Avg_bound carries a continuous [float] GPA threshold (1.00..6.00). *)
+(* Degree requirements as pure measure comparisons over the shared Filter.comparison
+   algebra (`=`, `<`, `<=`, `>`, `>=`) — zero bespoke direction types:
+   - [Ects] / [Distinct]: exact [int] comparisons (e.g. `ects ma/core/* >= 32`).
+   - [Target_ects]: self-declared category ECTS targets (`ects * >= target`).
+   - [Avg]: continuous [float] GPA comparisons (e.g. `avg ba/block/* >= 4.0`). *)
 open Course
 
-type dir = At_least | At_most
-
 type spec =
-  | Ects_bound of { dir : dir; limit : int; filter : Filter.t }
-  | Distinct_bound of { dir : dir; limit : int; filter : Filter.t }
+  | Ects of { filter : Filter.t; op : Filter.comparison; limit : int }
+  | Distinct of { filter : Filter.t; op : Filter.comparison; limit : int }
   | Target_ects of Filter.t
-  | Avg_bound of { dir : dir; limit : float; filter : Filter.t }
+  | Avg of { filter : Filter.t; op : Filter.comparison; limit : float }
 
 type t = { what : string; section : string; spec : spec }
 
 let filter_of_spec = function
-  | Ects_bound { filter; _ }
-  | Distinct_bound { filter; _ }
+  | Ects { filter; _ }
+  | Distinct { filter; _ }
   | Target_ects filter
-  | Avg_bound { filter; _ } -> filter
+  | Avg { filter; _ } -> filter
 
-let check_int dir limit v =
-  match dir with
-  | At_least -> v >= limit
-  | At_most -> v <= limit
-
-let check_float dir limit v =
-  match dir with
-  | At_least -> v >= limit -. 1e-9
-  | At_most -> v <= limit +. 1e-9
-
-let dir_word = function
-  | At_least -> "at-least"
-  | At_most -> "at-most"
-
-let dir_prefix = function
-  | At_least -> ""
-  | At_most -> "≤"
+let op_prefix = function
+  | Filter.Ge -> ""
+  | Filter.Le -> "≤"
+  | Filter.Lt -> "<"
+  | Filter.Gt -> ">"
+  | Filter.Eq -> "="
 
 let count_matching ?(grades = Code.Map.empty) p cs filter =
   let idx = Plan.index cs in
   List.filter (Filter.matches ~idx ~grades p filter) (Plan.placed ~grades cs)
 
 let have_int ?(grades = Code.Map.empty) p cs = function
-  | Ects_bound { filter; _ } -> Plan.ects (count_matching ~grades p cs filter)
-  | Distinct_bound { filter; _ } ->
+  | Ects { filter; _ } -> Plan.ects (count_matching ~grades p cs filter)
+  | Distinct { filter; _ } ->
       count_matching ~grades p cs filter
       |> List.map (fun x -> x.counts.id)
       |> List.sort_uniq compare |> List.length
-  | Target_ects _ | Avg_bound _ -> 0
+  | Target_ects _ | Avg _ -> 0
 
 let have_avg ?(grades = Code.Map.empty) p cs filter =
   let idx = Plan.index cs in
@@ -58,13 +46,13 @@ let have_avg ?(grades = Code.Map.empty) p cs filter =
 
 let ok ?(grades = Code.Map.empty) p cs r =
   match r.spec with
-  | Ects_bound { dir; limit; _ } | Distinct_bound { dir; limit; _ } ->
-      check_int dir limit (have_int ~grades p cs r.spec)
+  | Ects { op; limit; _ } | Distinct { op; limit; _ } ->
+      Filter.compare_val op (have_int ~grades p cs r.spec) limit
   | Target_ects _ -> true
-  | Avg_bound { dir; limit; filter } -> (
+  | Avg { op; limit; filter } -> (
       match have_avg ~grades p cs filter with
       | None -> true
-      | Some avg -> check_float dir limit avg)
+      | Some avg -> Filter.compare_float op avg limit)
 
 let failing ?(grades = Code.Map.empty) p rules cs =
   List.filter (fun r -> not (ok ~grades p cs r)) rules

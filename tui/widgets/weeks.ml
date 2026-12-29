@@ -8,7 +8,7 @@ open Course
 
 (* ── shared semester header helper ── *)
 let sem_header ?(compact = false) (f : Frame.t) t =
-  let total = Plan.sem_ects f.cs t in
+  let total = Plan.sem_ects ~grades:f.grades f.cs t in
   let n_clashes = List.length (Frame.sem_clash_spans f t) in
   let sem_hit = Frame.is_focused_semester f t in
   let alert_kind = Option.value ~default:Frame.Rule (Frame.focused_alert_kind f) in

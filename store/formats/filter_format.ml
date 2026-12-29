@@ -120,7 +120,6 @@ let bare_literals =
   @ List.map (fun (k, s) -> (k, Season s)) seasons
   @ List.map (fun (k, l) -> (k, Level l)) levels
   @ [
-      ("in-master", In_master);
       ("in-section", In_section);
       ("compulsory", Compulsory);
       ("compensated", Compensated);
@@ -264,6 +263,55 @@ let parse_infix_expr ?profile categories tokens =
   | Word w :: _ -> Error (Printf.sprintf "unexpected %S (missing 'and' or 'or'?)" w)
   | _ -> Error "unexpected trailing tokens"
 
+(* Split a token stream at the first depth-0 comparison operator (`=`, `<`, `<=`, `>`, `>=`). *)
+let split_top_cmp tokens =
+  let rec go depth acc = function
+    | [] -> None
+    | Cmp op :: rest when depth = 0 -> Some (List.rev acc, op, rest)
+    | LParen :: rest -> go (depth + 1) (LParen :: acc) rest
+    | RParen :: rest -> go (max 0 (depth - 1)) (RParen :: acc) rest
+    | tk :: rest -> go depth (tk :: acc) rest
+  in
+  go 0 [] tokens
+
+let parse_measure_rule ?profile categories kind rest =
+  let parsed_valid toks =
+    let* f = parse_infix_expr ?profile categories toks in
+    Filter_sexp.validate categories f
+  in
+  match split_top_cmp rest with
+  | None -> Error (Printf.sprintf "expected: %s (EXPR) OP LIMIT" kind)
+  | Some ([], _, _) -> Error (Printf.sprintf "expected a filter after %s" kind)
+  | Some (expr_toks, op, rhs) -> (
+      let* filter = parsed_valid expr_toks in
+      match (kind, op, rhs) with
+      | "ects", Filter.Ge, [ Word ("target" | "all") ] -> Ok (Rules.Target_ects filter)
+      | _, _, [ Word ("target" | "all") ] ->
+          Error "target/all is only valid with: ects (EXPR) >= target"
+      | "ects", _, _ ->
+          let* limit, trailing = parse_int_word rhs in
+          if trailing <> [] then Error "unexpected tokens after ECTS limit"
+          else Ok (Rules.Ects { filter; op; limit })
+      | "distinct", _, _ ->
+          let* limit, trailing = parse_int_word rhs in
+          if trailing <> [] then Error "unexpected tokens after distinct limit"
+          else Ok (Rules.Distinct { filter; op; limit })
+      | "avg", _, _ ->
+          let* limit, trailing = parse_grade_word rhs in
+          if trailing <> [] then Error "unexpected tokens after average limit"
+          else Ok (Rules.Avg { filter; op; limit })
+      | _ -> Error ("unknown measure " ^ kind))
+
+let parse_rule_spec ?profile categories text =
+  let text = String.trim text in
+  if text = "" then Error "rule expression cannot be empty"
+  else
+    let* tokens = lex text in
+    match tokens with
+    | Word (("ects" | "distinct" | "avg") as kind) :: rest ->
+        parse_measure_rule ?profile categories kind rest
+    | _ -> Error "expected: ects|distinct|avg (EXPR) OP LIMIT"
+
 let parse_infix_constraint ?profile categories tokens =
   let parsed_valid toks =
     let* f = parse_infix_expr ?profile categories toks in
@@ -302,31 +350,10 @@ let parse_infix_constraint ?profile categories tokens =
       | Ok (_, []) -> Error "max-load must be positive"
       | Ok _ -> Error "expected: max-load N"
       | Error e -> Error e)
-  | Word (("at-least" | "at-most") as b) :: rest -> (
-      let dir = if b = "at-least" then Rules.At_least else Rules.At_most in
-      match (b, rest) with
-      | "at-least", Word ("all" | "target") :: Word "ects" :: expr_toks ->
-          let* f = parsed_valid expr_toks in
-          Ok (Plan_constraint.Degree_rule (Rules.Target_ects f))
-      | "at-least", Word ("all" | "target") :: _ ->
-          Error "expected: at-least all ects EXPR (e.g. at-least all ects (*))"
-      | _, num_tok :: Word (("ects" | "distinct") as kind) :: expr_toks ->
-          let* limit, _ = parse_int_word [ num_tok ] in
-          let* f = parsed_valid expr_toks in
-          let spec =
-            if kind = "ects" then Rules.Ects_bound { dir; limit; filter = f }
-            else Rules.Distinct_bound { dir; limit; filter = f }
-          in
-          Ok (Plan_constraint.Degree_rule spec)
-      | _, num_tok :: Word "avg" :: expr_toks ->
-          let* limit, _ = parse_grade_word [ num_tok ] in
-          let* f = parsed_valid expr_toks in
-          Ok (Plan_constraint.Degree_rule (Rules.Avg_bound { dir; limit; filter = f }))
-      | _ ->
-          Error
-            (Printf.sprintf
-               "expected: %s N ects|distinct EXPR, %s G avg EXPR, or at-least all ects EXPR"
-               b b))
+  | Word (("ects" | "distinct" | "avg") as kind) :: (tk :: _ as rest)
+    when (match tk with Cmp _ -> false | _ -> true) ->
+      let* spec = parse_measure_rule ?profile categories kind rest in
+      Ok (Plan_constraint.Degree_rule spec)
   | _ ->
       let* f = parsed_valid tokens in
       Ok (Plan_constraint.Forall (Filter.lift_slot_constraint f))

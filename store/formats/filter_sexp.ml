@@ -3,14 +3,15 @@ open Sexplib0
 open Decode
 open Filter
 
-let resolve_target ~profile a =
-  match Sem.of_string (String.uppercase_ascii a) with
-  | Ok t -> Ok (Sem_target t)
-  | Error _ -> (
-      match Option.bind profile (fun p -> Profile.of_tag p (String.uppercase_ascii a)) with
-      | Some t -> Ok (Sem_target t)
-      | None -> (
-          match Code.of_string (String.uppercase_ascii a) with
+let resolve_target ~profile:_ a =
+  let u = String.uppercase_ascii a in
+  match Profile.stage_of_string u with
+  | Some stg -> Ok (Stage_target stg)
+  | None -> (
+      match Sem.of_string u with
+      | Ok t -> Ok (Sem_target t)
+      | Error _ -> (
+          match Code.of_string u with
           | Ok c -> Ok (Course_target c)
           | Error _ -> (
               match Code.of_string a with
@@ -74,7 +75,6 @@ let target ~profile s =
   | Error msg -> fail s "%s" msg
 
 let rec decode ?profile : Filter.t Decode.t = function
-  | Sexp.Atom "in-master" -> Ok In_master
   | Sexp.Atom "in-section" -> Ok In_section
   | Sexp.Atom "compulsory" -> Ok Compulsory
   | Sexp.Atom "compensated" -> Ok Compensated
@@ -194,33 +194,6 @@ let parse_constraint ?profile categories text =
       | Ok k when k > 0 -> Ok (Plan_constraint.Max_load k)
       | Ok _ -> Error "max-load must be positive"
       | Error e -> Error e.msg)
-  | Sexp.List [ Sexp.Atom (("at-least" | "at-most") as b); n; m ] ->
-      let decode_rule () =
-        let dir = if b = "at-least" then Rules.At_least else Rules.At_most in
-        let* head, args = form m in
-        match (b, n, head, args) with
-        | "at-least", Sexp.Atom ("all" | "target"), "ects", [ f ] ->
-            let* f = decode ?profile f in
-            Ok (Plan_constraint.Degree_rule (Rules.Target_ects f), f)
-        | _, _, "ects", [ f ] ->
-            let* limit = int n in
-            let* f = decode ?profile f in
-            Ok (Plan_constraint.Degree_rule (Rules.Ects_bound { dir; limit; filter = f }), f)
-        | _, _, "distinct", [ f ] ->
-            let* limit = int n in
-            let* f = decode ?profile f in
-            Ok
-              ( Plan_constraint.Degree_rule (Rules.Distinct_bound { dir; limit; filter = f }),
-                f )
-        | _, _, "avg", [ f ] ->
-            let* limit = float n in
-            let* f = decode ?profile f in
-            Ok (Plan_constraint.Degree_rule (Rules.Avg_bound { dir; limit; filter = f }), f)
-        | _ -> fail m "expected (ects FILTER), (distinct FILTER), or (avg FILTER)"
-      in
-      let* spec, f = Result.map_error (fun e -> e.msg) (decode_rule ()) in
-      let* _ = validate categories f in
-      Ok spec
   | _ ->
       let* f = Result.map_error (fun e -> e.msg) (decode ?profile s) in
       let* f = validate categories f in

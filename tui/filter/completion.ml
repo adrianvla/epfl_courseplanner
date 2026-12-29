@@ -34,10 +34,10 @@ let expr_starters =
     "sem";
     "ects";
     "in-section";
-    "in-master";
     "untimed";
     "BA";
     "MA";
+    "hors-plan";
     "autumn";
     "spring";
     "in";
@@ -63,8 +63,9 @@ let constraint_starters =
     "prereqs-met";
     "recommended-met";
     "offered";
-    "at-least";
-    "at-most";
+    "ects";
+    "avg";
+    "distinct";
   ]
   @ expr_starters
 
@@ -112,10 +113,7 @@ let candidates_for ?profile (world : World.t) ~constraints prev_tokens =
   | "max-load" :: _ -> [ "30"; "36"; "40"; "42" ]
   | "no-clash" :: _ -> [ "lecture"; "lab"; "exercises"; "not" ] @ expr_starters
   | "prefer" :: _ -> [ "lecture"; "lab"; "exercises"; "block"; "core" ] @ expr_starters
-  | ("at-least" | "at-most") :: _ -> [ "all"; "4.0"; "5.0"; "6"; "8"; "10"; "22"; "24"; "30"; "36" ]
-  | _ :: ("at-least" | "at-most") :: _ -> [ "ects"; "avg"; "distinct" ]
-  | ("ects" | "distinct" | "avg") :: _ :: ("at-least" | "at-most") :: _ ->
-      Filter.cat_paths world.categories @ expr_starters
+  | ("avg" | "distinct") :: _ -> Filter.cat_paths world.categories @ expr_starters
   | ("start" | "end" | "ects" | "grade" | "sem") :: _ -> Filter.comparison_names
   | ("=" | "<" | "<=" | ">" | ">=") :: "grade" :: _ -> [ "4.0"; "4.5"; "5.0"; "5.5"; "6.0" ]
   | ("=" | "<" | "<=" | ">" | ">=") :: "start" :: _ ->
@@ -123,6 +121,8 @@ let candidates_for ?profile (world : World.t) ~constraints prev_tokens =
   | ("=" | "<" | "<=" | ">" | ">=") :: "end" :: _ -> [ "15"; "16"; "17"; "18"; "19" ]
   | ("=" | "<" | "<=" | ">" | ">=") :: "ects" :: _ ->
       List.map (fun x -> string_of_int (Course.ects x)) cs |> unique
+  | ("=" | "<" | "<=" | ">" | ">=") :: ")" :: _ ->
+      [ "target"; "4.0"; "4"; "10"; "32"; "40"; "120" ]
   | ("before" | "after") :: _ | ("=" | "<" | "<=" | ">" | ">=") :: "sem" :: _ ->
       sems () @ unique (codes ())
   | ("code" | "search") :: _ -> unique (codes ())

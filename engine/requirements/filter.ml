@@ -11,6 +11,7 @@ type comparison = Eq | Lt | Le | Gt | Ge
 
 type target =
   | Sem_target of Sem.t
+  | Stage_target of Profile.stage
   | Course_target of Code.t
 
 (* ── single canonical vocabulary (shared by lexer, parser, highlighter, completion) ── *)
@@ -74,7 +75,6 @@ let literals =
     "compulsory";
     "compensated";
     "graded";
-    "in-master";
     "in-section";
     "untimed";
   ]
@@ -139,7 +139,6 @@ type t =
   | Level of Category.level
   | Section of string
   | In_section
-  | In_master
   | On_day of Slot.day
   | Start of comparison * int
   | End of comparison * int
@@ -279,6 +278,14 @@ let compare_val (type a) (op : comparison) (a : a) (b : a) =
   | Gt -> a > b
   | Ge -> a >= b
 
+let compare_float (op : comparison) (a : float) (b : float) =
+  match op with
+  | Eq -> Float.abs (a -. b) < 1e-9
+  | Lt -> a < b -. 1e-9
+  | Le -> a <= b +. 1e-9
+  | Gt -> a > b +. 1e-9
+  | Ge -> a >= b -. 1e-9
+
 let match_start op h (slots : Slot.t list) =
   match op with
   | Ge | Gt -> List.for_all (fun (s : Slot.t) -> compare_val op s.start h) slots
@@ -289,8 +296,9 @@ let match_end op h (slots : Slot.t list) =
   | Le | Lt -> List.for_all (fun (s : Slot.t) -> compare_val op s.stop h) slots
   | Gt | Ge | Eq -> List.exists (fun (s : Slot.t) -> compare_val op s.stop h) slots
 
-let target_sem idx = function
+let target_sem p idx = function
   | Sem_target t -> Some t
+  | Stage_target stg -> Profile.of_tag p (Profile.stage_to_string stg)
   | Course_target c -> Option.bind (Code.Map.find_opt c idx) slot
 
 (* ── 2-valued course evaluation (catalogue filter, degree rules, constraints) ── *)
@@ -318,7 +326,7 @@ let rec matches ?(idx = Code.Map.empty) ?(grades = Code.Map.empty) (p : Profile.
     | Credits (op, n) -> compare_val op (ects x) n
     | Grade (op, g) -> (
         match Code.Map.find_opt (code x) grades with
-        | Some actual -> compare_val op (Grade.value actual) g
+        | Some actual -> compare_float op (Grade.value actual) g
         | None -> false)
     | Graded -> Code.Map.mem (code x) grades
     | Compulsory -> x.counts.compulsory
@@ -329,14 +337,13 @@ let rec matches ?(idx = Code.Map.empty) ?(grades = Code.Map.empty) (p : Profile.
         let s = String.uppercase_ascii s in
         List.exists (fun (r : plan_ref) -> String.uppercase_ascii r.section = s) x.info.plans
     | In_section -> in_program p.program x
-    | In_master -> Option.fold ~none:false ~some:(Profile.is_master p) (slot x)
     | On_day d -> List.exists (fun (s : Slot.t) -> s.day = d) x.info.slots
     | Start (op, h) -> match_start op h x.info.slots
     | End (op, h) -> match_end op h x.info.slots
     | Slot_kind k -> List.exists (fun (s : Slot.t) -> s.kind = k) x.info.slots
     | Untimed -> x.info.slots = []
     | Sem_cmp (op, tgt) -> (
-        match (slot x, target_sem idx tgt) with
+        match (slot x, target_sem p idx tgt) with
         | Some a, Some b -> compare_val op (Sem.index a) (Sem.index b)
         | _ -> false)
     | All _ | Any _ | Not _ | Every_slot _ | Any_slot _ -> false
@@ -346,10 +353,9 @@ let rec matches ?(idx = Code.Map.empty) ?(grades = Code.Map.empty) (p : Profile.
 (* ── 3-valued Kleene calendar-slot evaluation ── *)
 let shared_sem_atom ~idx ?sem p = function
   | Sem_cmp (op, tgt) -> (
-      match (sem, target_sem idx tgt) with
+      match (sem, target_sem p idx tgt) with
       | Some a, Some b -> Some (compare_val op (Sem.index a) (Sem.index b))
       | _ -> None)
-  | In_master -> Option.map (Profile.is_master p) sem
   | Season s -> Option.map (fun (t : Sem.t) -> t.season = s) sem
   | _ -> None
 
@@ -396,6 +402,11 @@ let comp_to_string = function
   | Gt -> ">"
   | Ge -> ">="
 
+let target_to_string = function
+  | Sem_target t -> Sem.to_string t
+  | Stage_target stg -> Profile.stage_to_string stg
+  | Course_target c -> Code.to_string c
+
 let rec to_infix = function
   | Search (Either, q) -> Printf.sprintf "search %S" q
   | Search (Code, q) -> "code " ^ q
@@ -421,7 +432,6 @@ let rec to_infix = function
   | Level Category.Extra -> "hors-plan"
   | Section s -> "section " ^ s
   | In_section -> "in-section"
-  | In_master -> "in-master"
   | On_day d -> String.lowercase_ascii (Slot.day_name d)
   | Start (op, h) -> Printf.sprintf "start %s %d" (comp_to_string op) h
   | End (op, h) -> Printf.sprintf "end %s %d" (comp_to_string op) h
@@ -431,14 +441,10 @@ let rec to_infix = function
   | Untimed -> "untimed"
   | Every_slot f -> Printf.sprintf "every (%s)" (to_infix f)
   | Any_slot f -> Printf.sprintf "any (%s)" (to_infix f)
-  | Sem_cmp (Lt, Sem_target t) -> "before " ^ Sem.to_string t
-  | Sem_cmp (Gt, Sem_target t) -> "after " ^ Sem.to_string t
-  | Sem_cmp (op, Sem_target t) ->
-      Printf.sprintf "sem %s %s" (comp_to_string op) (Sem.to_string t)
-  | Sem_cmp (Lt, Course_target c) -> "before " ^ Code.to_string c
-  | Sem_cmp (Gt, Course_target c) -> "after " ^ Code.to_string c
-  | Sem_cmp (op, Course_target c) ->
-      Printf.sprintf "sem %s %s" (comp_to_string op) (Code.to_string c)
+  | Sem_cmp (Lt, tgt) -> "before " ^ target_to_string tgt
+  | Sem_cmp (Gt, tgt) -> "after " ^ target_to_string tgt
+  | Sem_cmp (op, tgt) ->
+      Printf.sprintf "sem %s %s" (comp_to_string op) (target_to_string tgt)
   | Not f -> "not (" ^ to_infix f ^ ")"
   | All fs -> String.concat " and " (List.map to_infix fs)
   | Any fs -> String.concat " or " (List.map to_infix fs)

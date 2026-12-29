@@ -73,13 +73,13 @@
 
 (defaults (bachelor ba/option) (master ma/option) (minor ma/minor))
 
-;; wildcard & aggregate degree rules (zero per-block copy-paste!)
-(rule (section Degree)   (what "Block targets")    (at-least all) (ects (cat *)))
-(rule (section Bachelor) (what "Block avg")        (at-least 4.0) (avg (cat ba/block/*)))
-(rule (section Bachelor) (what "Proped avg")       (at-least 4.0) (avg (cat ba/proped/*)))
-(rule (section Bachelor) (what "Missing at entry") (at-most 10)   (ects (all (level bachelor) in-master)))
+;; pure measure-comparison degree rules (same DSL as the TUI constraints pane)
+(rule (section Degree)   (what "Block targets")    (check "ects (*) >= target"))
+(rule (section Bachelor) (what "Block avg")        (check "avg (ba/block/*) >= 4.0"))
+(rule (section Bachelor) (what "Proped avg")       (check "avg (ba/proped/*) >= 4.0"))
+(rule (section Bachelor) (what "Missing at entry") (check "ects (BA and sem >= MA1) <= 10"))
 
-(rule (section Master)   (what "Core")             (at-least 32)  (ects (cat ma/core/*)))
-(rule (section Master)   (what "Core areas")       (at-least 4)   (distinct (cat ma/core/*)))
-(rule (section Master)   (what "Minor + options")  (at-least 40)  (ects (any (cat ma/minor) (cat ma/option))))
-(rule (section Master)   (what "Total")            (at-least 120) (ects (level master)))
+(rule (section Master)   (what "Core")             (check "ects (ma/core/*) >= 32"))
+(rule (section Master)   (what "Core areas")       (check "distinct (ma/core/*) >= 4"))
+(rule (section Master)   (what "Minor + options")  (check "ects (ma/minor or ma/option) >= 40"))
+(rule (section Master)   (what "Total")            (check "ects (MA) >= 120"))

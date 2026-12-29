@@ -86,43 +86,11 @@ let rules_doc ~profile doc =
         in
         Ok (`Defaults pairs)
     | "rule" ->
-        let* fs =
-          fields
-            ~known:[ "section"; "what"; "at-least"; "at-most"; "ects"; "distinct"; "avg" ]
-            s args
-        in
+        let* fs = fields ~known:[ "section"; "what"; "check" ] s args in
         let* section = field fs "section" atom in
         let* what = field fs "what" atom in
-        let* dir, bound_node =
-          match (find fs "at-least", find fs "at-most") with
-          | Some (_, [ n ]), None -> Ok (Rules.At_least, n)
-          | None, Some (_, [ n ]) -> Ok (Rules.At_most, n)
-          | _ -> fail s "a rule needs exactly one of (at-least N|all) or (at-most N)"
-        in
-        let* spec =
-          match (find fs "ects", find fs "distinct", find fs "avg") with
-          | Some (_, [ f ]), None, None -> (
-              let* filter = Filter_format.decode ~profile f in
-              match (dir, bound_node) with
-              | Rules.At_least, Sexp.Atom ("all" | "target") ->
-                  Ok (Rules.Target_ects filter)
-              | _ ->
-                  let* limit = int bound_node in
-                  Ok (Rules.Ects_bound { dir; limit; filter }))
-          | None, Some (_, [ f ]), None ->
-              let* limit = int bound_node in
-              let* filter = Filter_format.decode ~profile f in
-              Ok (Rules.Distinct_bound { dir; limit; filter })
-          | None, None, Some (_, [ f ]) ->
-              let* limit = float bound_node in
-              let* filter = Filter_format.decode ~profile f in
-              Ok (Rules.Avg_bound { dir; limit; filter })
-          | _ ->
-              fail s
-                "a rule measures exactly one of (ects FILTER), (distinct FILTER), or (avg \
-                 FILTER)"
-        in
-        Ok (`Rule (Rules.{ what; section; spec }, s))
+        let* check_expr = field fs "check" atom in
+        Ok (`Rule (section, what, check_expr, s))
     | h -> fail s "unknown section %s (expected category, plan-map, defaults or rule)" h
   in
   let items = forms doc decode in
@@ -138,16 +106,15 @@ let rules_doc ~profile doc =
            Printf.sprintf "%s: category %s is defined twice" doc.file (Category.name id))
          (List.sort_uniq compare dup))
   in
-  let check_filter s f =
-    Filter.errors categories f
-    |> List.iter (fun msg -> errs := (where doc s ^ ": " ^ msg) :: !errs)
-  in
   let rules =
     List.filter_map
       (function
-        | `Rule ((r : Rules.t), s) ->
-            check_filter s (Rules.filter_of_spec r.spec);
-            Some r
+        | `Rule (section, what, check_expr, s) -> (
+            match Filter_format.parse_rule_spec ~profile categories check_expr with
+            | Ok spec -> Some Rules.{ what; section; spec }
+            | Error msg ->
+                errs := (where doc s ^ ": " ^ msg) :: !errs;
+                None)
         | _ -> None)
       items
   in
