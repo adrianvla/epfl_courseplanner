@@ -1,5 +1,5 @@
 (* Universal course/cycle equivalence & GPA/credit transfer:
-   handles section transfers (e.g. First-year equivalence -> SC/IN), exchange semesters,
+   handles section transfers (e.g. first-year equivalence), exchange semesters,
    and prior-credit equivalences through the exact same Course, Grade, and Filter funnels. *)
 open Course
 
@@ -22,7 +22,7 @@ let to_course (categories : Category.t list) (e : t) =
   in
   let listed =
     match cat.level with
-    | Category.Bachelor -> [ In_bachelor ]
+    | Category.Bachelor | Category.Extra -> [ In_bachelor ]
     | Category.Master -> [ In_master ]
   in
   let info : Course.info =

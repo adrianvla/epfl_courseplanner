@@ -5,7 +5,8 @@ open Table
 let widgets = Layout_spec.default_widgets
 
 let load dir =
-  try Load.folder ~widgets dir
+  let personal_dir = Load.default_personal_dir dir in
+  try Load.folder ?personal_dir ~widgets dir
   with Load.Invalid errs ->
     List.iter prerr_endline errs;
     exit 1

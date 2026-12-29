@@ -1,6 +1,6 @@
 (* Pure parser & state operations for the `E` Equivalences & Transfers overlay.
    Format: CODE SEM ECTS GRADE|- SATISFIES [NAME...]
-   Example: EQ-PROPED BA2 60 5.25 ba/proped/* First-year equivalence *)
+   Example: EQ-PROPED BA2 60 4.83 ba/proped/* First-year equivalence *)
 open Course
 
 type draft = {
@@ -97,7 +97,7 @@ let parse_line ~profile categories cs text =
                               })))))
   | _ ->
       Error
-        "Format: CODE SEM ECTS GRADE|- SATISFIES [NAME]   e.g. EQ-PROPED BA2 60 5.25 ba/proped/* First-year equivalence"
+        "Format: CODE SEM ECTS GRADE|- SATISFIES [NAME]   e.g. EQ-PROPED BA2 60 4.83 ba/proped/* First-year equivalence"
 
 let add_or_replace (eqs : Equiv.t list) (e : Equiv.t) =
   let others = List.filter (fun (x : Equiv.t) -> not (Code.equal x.code e.code)) eqs in

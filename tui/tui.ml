@@ -8,7 +8,9 @@ let dir =
   | Some d -> d
   | None -> "data"
 
-let path f = Filename.concat dir f
+let personal_dir = Load.default_personal_dir dir
+let save_dir = Option.value ~default:dir personal_dir
+let path f = Filename.concat save_dir f
 
 let save (m : App.model) =
   Write.save (path "edits.sexp") (Write.edits m.world.initial m.edits);
@@ -58,7 +60,7 @@ let rec loop term (m : App.model) =
 
 let () =
   let world, edits, layouts =
-    try Load.folder ~widgets:Widgets.names dir
+    try Load.folder ?personal_dir ~widgets:Widgets.names dir
     with Load.Invalid errs ->
       List.iter prerr_endline errs;
       exit 1

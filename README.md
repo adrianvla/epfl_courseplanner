@@ -18,7 +18,8 @@ Everything the program knows lives in `data/` (or `$COURSE_PLANNING_DATA`):
 | `config.sexp` | your profile (first semester, master start, load cap) and the study plans to fetch | you |
 | `catalog.sexp` | every course of those plans: name, ECTS, seasons, biennial years, prerequisites, weekly slots | `tools/fetch_catalog.py` |
 | `rules.sexp` | categories and the degree rules, as a small language (`ects`, `distinct`, `at-least`, `all`/`any`/`not`) | you |
-| `plan.sexp` | your choices, ratings, local courses, extra prerequisites, notes | you |
+| `plan.sexp` | sample choices, local courses, extra prerequisites | you |
+| `data/local/` | gitignored personal overlay (`plan.sexp`, `config.sexp`, `edits.sexp`, `layout.sexp`) | you / the tui (`s`) |
 | `edits.sexp` | changes made in the tui, replayed on top of `plan.sexp` | the tui (`s`) |
 | `layout.sexp` | screen layouts: trees of rows and columns of widgets | the tui (`s`) or you |
 
@@ -30,7 +31,7 @@ To use it for another degree, list your plans in `config.sexp`, run `python3 too
 
 Press `F1` (or `?`) at any time inside the TUI for the full command help overlay.
 
-`↑↓` course · `Space` cycle in → maybe → out · `←→` slide a course to another semester (this pins it) · `a` unpin · `I / M / X` bulk in / maybe / out visible · `S` choose BA / MA / Minor section · `g` group by block / season / semester · `b` cycle block filter · `1 2 3 + -` rate · `0` unrate · `o` course page · `/` filter · `c` focus editable constraints list · `w` next layout (`planner` / `weeks` / `constraints`) · `Tab` focus a widget · `[ ]` move it · `< >` resize it · `f` flip its split · `s` save · `u` undo · `q` quit · `F1` / `?` help
+`↑↓` course · `Space` cycle in → maybe → out · `←→` slide a course to another semester (this pins it) · `a` unpin · `I / M / X` bulk in / maybe / out visible · `G` enter/clear grade · `C` switch where course counts (incl. `hors-plan`) · `E` equivalences & transfers · `S` choose BA / MA / Minor section · `T` timeline & semester merges · `N` toggle marquee course names / codes · `g` group by block / season / semester · `b` cycle block filter · `1 2 3 + -` rate · `0` unrate · `o` course page · `/` filter · `c` focus editable constraints list · `w` next layout (`planner` / `weeks` / `constraints`) · `Tab` focus a widget · `[ ]` move it · `< >` resize it · `f` flip its split · `s` save · `u` undo · `q` quit · `F1` / `?` help
 
 ## Filtering the catalogue
 

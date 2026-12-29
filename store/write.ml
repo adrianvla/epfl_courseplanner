@@ -38,6 +38,9 @@ let edit_lines = function
       [ Printf.sprintf "(grade %s %s)" (Code.to_string c) (Grade.show_exam g) ]
   | Grade (c, Some (Grade.Gpa g)) ->
       [ Printf.sprintf "(gpa %s %s)" (Code.to_string c) (Grade.show_gpa g) ]
+  | Set_category (c, None) -> [ Printf.sprintf "(counts %s auto)" (Code.to_string c) ]
+  | Set_category (c, Some id) ->
+      [ Printf.sprintf "(counts %s %s)" (Code.to_string c) (Category.name id) ]
   | Record_attempt (c, a) ->
       [
         Printf.sprintf "(attempt %s %s %s)" (Code.to_string c) (Sem.to_string a.sem)

@@ -251,6 +251,16 @@ let edits_doc ~profile ~categories ~shared ~known doc =
         let* g = float g in
         if g < 1. || g > 6. then fail s "GPAs go from 1.00 to 6.00"
         else Ok (Some (Edit.Grade (c, Some (Grade.gpa g))))
+    | "counts", [ c; Sexp.Atom "auto" ] ->
+        let* c = code c in
+        Ok (Some (Edit.Set_category (c, None)))
+    | "counts", [ c; cat ] ->
+        let* c = code c in
+        let* cat_s = atom cat in
+        let id = Category.Id (Filter_sexp.cat_pat cat_s) in
+        if not (List.exists (fun (k : Category.t) -> k.id = id) categories) then
+          fail cat "unknown category %s" cat_s
+        else Ok (Some (Edit.Set_category (c, Some id)))
     | "attempt", [ c; t; g ] ->
         let* c = code c in
         let* t = sem t in

@@ -105,6 +105,9 @@ let levels =
     ("bachelor", Category.Bachelor);
     ("ma", Category.Master);
     ("master", Category.Master);
+    ("hors-plan", Category.Extra);
+    ("hp", Category.Extra);
+    ("extra", Category.Extra);
   ]
 
 let listed_values =

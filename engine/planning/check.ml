@@ -34,17 +34,24 @@ let placement p cs =
               ]
           | Offer.Yes, _ -> []))
 
-(* uncompensated failing grades *)
+(* uncompensated failing grades (hors-plan never triggers degree-plan problems;
+   a past failed uncompensated course earns 0 ECTS and is shown as advisory) *)
 let failing_grades (grades : Grade.t Code.Map.t) cs =
   cs
   |> List.filter_map (fun x ->
-      if not (counted x) then None
+      if (not (counted x)) || x.counts.level = Category.Extra then None
       else
         match (Code.Map.find_opt (code x) grades, Grade.outcome grades cs x) with
-        | Some g, Grade.Failed ->
-            Some
-              (blocking (code x)
-                 (Printf.sprintf "grade %s < 4.0 (not compensated)" (Grade.show g)))
+        | Some g, Grade.Failed -> (
+            match (x.choice, x.counts.compensated) with
+            | Took _, false ->
+                Some
+                  (advisory (code x)
+                     (Printf.sprintf "failed: grade %s (0 ECTS)" (Grade.show g)))
+            | _ ->
+                Some
+                  (blocking (code x)
+                     (Printf.sprintf "grade %s < 4.0 (not compensated)" (Grade.show g))))
         | _ -> None)
 
 (* An alternative satisfies an edge when:

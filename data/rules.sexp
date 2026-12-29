@@ -34,6 +34,9 @@
 (category (id ma/shs)         (target-ects 6)  (compulsory) (one-per-semester))
 (category (id ma/thesis)      (target-ects 30) (compulsory))
 
+;; outside study plan (recorded on transcript/history without counting toward BA/MA ECTS)
+(category (id hors-plan))
+
 ;; data-driven mapping from EPFL study-plan headings to tree categories
 (plan-map (bachelor * "Proped Bloc 1") ba/proped/1)
 (plan-map (bachelor * "Proped Bloc 2") ba/proped/2)

@@ -28,24 +28,26 @@ let match_map (m : plan_map) (r : Course.plan_ref) =
   && (m.block = "*" || Filter.contains_ci m.block r.block)
 
 let resolve_course w (prog : Program.t) (x : Course.t) =
-  let active_refs = List.filter (Course.plan_matches prog) x.info.plans in
-  let ordered_refs =
-    let primary, minor =
-      List.partition (fun (r : Course.plan_ref) -> r.kind <> Course.In_minor) active_refs
+  if x.counts.level = Category.Extra then x
+  else
+    let active_refs = List.filter (Course.plan_matches prog) x.info.plans in
+    let ordered_refs =
+      let primary, minor =
+        List.partition (fun (r : Course.plan_ref) -> r.kind <> Course.In_minor) active_refs
+      in
+      primary @ minor
     in
-    primary @ minor
-  in
-  let matched =
-    List.find_map
-      (fun r ->
-        List.find_map
-          (fun m -> if match_map m r then Some m.category else None)
-          w.plan_maps)
-      ordered_refs
-  in
-  match matched with
-  | Some counts -> { x with counts }
-  | None -> x
+    let matched =
+      List.find_map
+        (fun r ->
+          List.find_map
+            (fun m -> if match_map m r then Some m.category else None)
+            w.plan_maps)
+        ordered_refs
+    in
+    match matched with
+    | Some counts -> { x with counts }
+    | None -> x
 
 let effective_profile w (st : Edit.state) =
   let max_load =
@@ -61,10 +63,26 @@ let effective_equiv_map w (st : Edit.state) cs =
 
 let priority w (st : Edit.state) = Schedule.priority w.prereqs st.ratings
 
+let apply_category_override w (overrides : Category.id Code.Map.t) (x : Course.t) =
+  match Code.Map.find_opt (Course.code x) overrides with
+  | None -> x
+  | Some id -> (
+      match List.find_opt (fun (c : Category.t) -> c.id = id) w.categories with
+      | Some counts -> { x with counts }
+      | None -> x)
+
 let project w (st : Edit.state) =
   let p = effective_profile w st in
-  let resolved = List.map (resolve_course w st.program) st.courses in
-  let equiv_courses = List.map (Equiv.to_course w.categories) st.equivs in
+  let resolved =
+    st.courses
+    |> List.map (resolve_course w st.program)
+    |> List.map (apply_category_override w st.categories)
+  in
+  let equiv_courses =
+    st.equivs
+    |> List.map (Equiv.to_course w.categories)
+    |> List.map (apply_category_override w st.categories)
+  in
   let all_courses = resolved @ equiv_courses in
   let r = Schedule.project p w.prereqs ~priority:(priority w st) all_courses in
   (Schedule.realize r all_courses, r)

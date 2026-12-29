@@ -70,6 +70,7 @@ let literals =
     "spring";
     "BA";
     "MA";
+    "hors-plan";
     "compulsory";
     "compensated";
     "graded";
@@ -86,7 +87,7 @@ let comparison_names = List.map fst comparisons
 let status_names = List.map fst statuses
 let day_names = List.map fst days
 let slot_kind_names = List.map fst slot_kinds
-let level_names = [ "BA"; "MA"; "bachelor"; "master" ]
+let level_names = [ "BA"; "MA"; "hors-plan"; "bachelor"; "master" ]
 let listed_names = [ "bachelor"; "master"; "minor" ]
 let season_names = [ "autumn"; "spring" ]
 
@@ -417,6 +418,7 @@ let rec to_infix = function
   | Cat pat -> pat
   | Level Category.Bachelor -> "BA"
   | Level Category.Master -> "MA"
+  | Level Category.Extra -> "hors-plan"
   | Section s -> "section " ^ s
   | In_section -> "in-section"
   | In_master -> "in-master"

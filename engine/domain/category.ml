@@ -5,7 +5,7 @@
      ma/core/cais, ma/core/cg, ..., ma/minor, ma/option, ma/research, ma/shs, ma/thesis
    Supports wildcard matching (`*` = single segment, `**` = any depth; bare `*` = all). *)
 
-type level = Bachelor | Master
+type level = Bachelor | Master | Extra
 type id = Id of string [@@unboxed]
 
 type t = {
@@ -24,7 +24,9 @@ let segments (Id s) = String.split_on_char '/' s
 
 let level_of_path s =
   let l = String.lowercase_ascii s in
-  if String.starts_with ~prefix:"ma/" l || l = "ma" then Master else Bachelor
+  if String.starts_with ~prefix:"ma/" l || l = "ma" then Master
+  else if String.starts_with ~prefix:"ba/" l || l = "ba" then Bachelor
+  else Extra
 
 let parent (Id s) =
   match String.rindex_opt s '/' with

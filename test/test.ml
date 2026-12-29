@@ -39,15 +39,23 @@ let copy_with file f =
       (Printf.sprintf "cp-test-%d" (Random.bits ()))
   in
   Sys.mkdir dir 0o755;
+  let wrote_target = ref false in
   Array.iter
     (fun name ->
-      let src =
-        In_channel.with_open_bin (Filename.concat data name) In_channel.input_all
-      in
-      let text = if name = file then f src else src in
-      Out_channel.with_open_bin (Filename.concat dir name) (fun oc ->
-          output_string oc text))
+      let full = Filename.concat data name in
+      if not (Sys.is_directory full) then (
+        let src = In_channel.with_open_bin full In_channel.input_all in
+        let text =
+          if name = file then (
+            wrote_target := true;
+            f src)
+          else src
+        in
+        Out_channel.with_open_bin (Filename.concat dir name) (fun oc ->
+            output_string oc text)))
     (Sys.readdir data);
+  if not !wrote_target then
+    Out_channel.with_open_bin (Filename.concat dir file) (fun oc -> output_string oc (f ""));
   dir
 
 let rejects name file f expect =

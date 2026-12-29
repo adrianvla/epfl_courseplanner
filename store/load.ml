@@ -393,6 +393,7 @@ let world ~config ~catalog ~rules ~plan =
         Edit.
           {
             courses;
+            categories = Code.Map.empty;
             ratings;
             grades;
             attempts = Code.Map.empty;
@@ -407,21 +408,36 @@ let world ~config ~catalog ~rules ~plan =
 let known_in (w : World.t) c =
   List.exists (fun x -> Code.equal (Course.code x) c) w.initial.courses
 
-(* load a data folder: the world, the saved edits, and the layout *)
-let folder ~widgets dir =
-  let file name = Filename.concat dir name in
+let default_personal_dir dir =
+  let d = Filename.concat dir "local" in
+  if Sys.file_exists d && Sys.is_directory d then Some d else None
+
+(* load a data folder with an optional gitignored personal overlay directory:
+   catalog.sexp and rules.sexp come from [dir] (unless overridden); config.sexp,
+   plan.sexp, edits.sexp, and layout.sexp overlay from [personal_dir] when present. *)
+let folder ?personal_dir ~widgets dir =
+  let pick name =
+    match personal_dir with
+    | Some pd ->
+        let p = Filename.concat pd name in
+        if Sys.file_exists p then p else Filename.concat dir name
+    | None -> Filename.concat dir name
+  in
   let w =
     world
-      ~config:(parse (file "config.sexp"))
-      ~catalog:(parse (file "catalog.sexp"))
-      ~rules:(parse (file "rules.sexp"))
-      ~plan:(parse (file "plan.sexp"))
+      ~config:(parse (pick "config.sexp"))
+      ~catalog:(parse (pick "catalog.sexp"))
+      ~rules:(parse (pick "rules.sexp"))
+      ~plan:(parse (pick "plan.sexp"))
+  in
+  let edits_file =
+    Filename.concat (Option.value ~default:dir personal_dir) "edits.sexp"
   in
   let edits =
-    if Sys.file_exists (file "edits.sexp") then
+    if Sys.file_exists edits_file then
       edits_doc ~profile:w.profile ~categories:w.categories ~shared:w.available.shared
-        ~known:(known_in w) (parse (file "edits.sexp"))
+        ~known:(known_in w) (parse edits_file)
     else []
   in
-  let layout = layout_doc ~widgets (parse (file "layout.sexp")) in
+  let layout = layout_doc ~widgets (parse (pick "layout.sexp")) in
   (w, edits, layout)

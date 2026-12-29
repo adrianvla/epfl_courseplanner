@@ -15,6 +15,7 @@ type overlay =
   | Constraint_edit of constraint_draft
   | Grade_edit of Text_input.t
   | Equiv_edit of Equiv_ops.draft
+  | Counts_picker of int
   | Program_picker of int
   | Timeline_editor of int
   | Help
@@ -110,6 +111,9 @@ type msg =
   | Equiv_edit_action of Text_input.action
   | Equiv_apply
   | Equiv_cancel_add
+  | Counts_open
+  | Counts_step of int
+  | Counts_apply
   | Toggle_names
   | Toggle_help
   | Close_overlay
@@ -487,6 +491,37 @@ let update m msg =
               { m with overlay = Some (Equiv_edit { eq with adding = None }) }
           | Some (Equiv_edit _) -> { m with overlay = None }
           | _ -> m)
+      (* where-it-counts category switcher (`C`) *)
+      | Counts_open -> (
+          match (m.overlay, selected m) with
+          | Some (Counts_picker _), _ -> { m with overlay = None }
+          | _, None -> m
+          | _, Some x ->
+              let idx =
+                m.world.categories
+                |> List.mapi (fun i (c : Category.t) -> (i + 1, c))
+                |> List.find_map (fun (i, c) ->
+                    if Category.equal x.counts c then Some i else None)
+                |> Option.value ~default:0
+              in
+              { m with overlay = Some (Counts_picker idx) })
+      | Counts_step d -> (
+          match m.overlay with
+          | Some (Counts_picker idx) ->
+              let len = 1 + List.length m.world.categories in
+              { m with overlay = Some (Counts_picker (Cursor.step ~len d idx)) }
+          | _ -> m)
+      | Counts_apply -> (
+          match (m.overlay, selected m) with
+          | Some (Counts_picker idx), Some x ->
+              let target =
+                if idx <= 0 then None
+                else
+                  Option.map (fun (c : Category.t) -> c.id)
+                    (List.nth_opt m.world.categories (idx - 1))
+              in
+              { (push m (Edit.Set_category (code x, target))) with overlay = None }
+          | _ -> { m with overlay = None })
       (* help & display toggles *)
       | Toggle_names -> { m with show_names = not m.show_names; tick = 0 }
       | Toggle_help -> toggle_overlay (function Some Help -> true | _ -> false) Help

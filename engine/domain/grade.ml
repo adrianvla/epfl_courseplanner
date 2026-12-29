@@ -67,6 +67,6 @@ let outcome (grades : t Code.Map.t) (cs : Course.t list) (x : Course.t) =
   | Some _ -> Failed
 
 (* Whether [x] earns its ECTS under [grades]: ungraded/passed/compensated count;
-   an uncompensated failing grade (< 4.0) earns 0 ECTS. *)
+   an uncompensated failing grade (< 4.0) or an Extra (`hors-plan`) course earns 0 degree ECTS. *)
 let earns_ects (grades : t Code.Map.t) (cs : Course.t list) (x : Course.t) =
-  counted x && outcome grades cs x <> Failed
+  counted x && x.counts.level <> Category.Extra && outcome grades cs x <> Failed

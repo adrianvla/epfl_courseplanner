@@ -779,7 +779,7 @@ let () =
     = Sem.index f0.p.bachelor_start - 2)
     "`[` in T editor shifts BA1 start earlier by 1 year";
 
-  (* ── Equivalences & Transfers (`E` overlay): First-year equivalence -> SC/IN transfer ── *)
+  (* ── Equivalences & Transfers (`E` overlay): section-change / first-year equivalence ── *)
   let drop_proped =
     let pairs =
       f0.cs
@@ -801,16 +801,16 @@ let () =
     type_equiv drop_proped "EQ-PROPED BA2 60 4.83 ba/proped/* First-year equivalence"
   in
   let f_eq = Frame.of_model m_eq in
-  let proped_ma = find_course f_eq.cs "EQ-PROPED" in
+  let eq_proped = find_course f_eq.cs "EQ-PROPED" in
   check
-    (ects proped_ma = 60
-    && Code.Map.find_opt (code proped_ma) f_eq.grades = Some (Grade.Gpa 4.83))
-    "EQ-PROPED equivalence injects 60 ECTS and exact unrounded 4.83 GPA (never snapped to 4.5)";
+    (ects eq_proped = 60
+    && Code.Map.find_opt (code eq_proped) f_eq.grades = Some (Grade.Gpa 4.83))
+    "EQ-PROPED equivalence injects 60 ECTS and exact unrounded 4.83 GPA (never snapped to 4.75)";
   let prereqs_ev =
     List.find (fun (ev : Plan_constraint.eval) -> ev.rule.spec = Prereqs_met) f_eq.constraints
   in
   check (prereqs_ev.status = Satisfied)
-    "EQ-PROPED (satisfies ba/proped/*) satisfies all BA1/BA2 prerequisites without SC propédeutique courses";
+    "EQ-PROPED (satisfies ba/proped/*) satisfies all BA1/BA2 prerequisites without propédeutique courses";
   let proped_avg_ev =
     List.find
       (fun (ev : Plan_constraint.eval) ->
@@ -820,7 +820,7 @@ let () =
       f_eq.constraints
   in
   check (proped_avg_ev.status = Satisfied && has_substr proped_avg_ev.detail "4.83")
-    "BA · Proped avg preserves exact forwarded First-year equivalence GPA (4.83/4.00)";
+    "BA · Proped avg preserves exact forwarded equivalence GPA (4.83/4.00)";
   let saved_text = Write.edits world.initial m_eq.edits in
   check (has_substr saved_text "(equiv (code EQ-PROPED)" && has_substr saved_text "(gpa 4.83)")
     "equivalence persists exact unrounded (gpa 4.83) cleanly to edits.sexp";
@@ -848,5 +848,51 @@ let () =
   in
   check (prereqs_late.status = Violated)
     "BA5 equivalence does NOT falsely satisfy BA3/BA4 prerequisites (chronological check)";
+
+  (* ── Universal "where it counts" funnel switcher (`C`) & `hors-plan` ── *)
+  let hp_idx =
+    world.categories
+    |> List.mapi (fun i (c : Category.t) -> (i + 1, c))
+    |> List.find (fun (_, (c : Category.t)) -> Category.name c.id = "hors-plan")
+    |> fst
+  in
+  let ee_code = code (find_course f0.cs "EE-202b") in
+  let m_c_open = App.update { initial with cursor = Some ee_code } Counts_open in
+  let s_c_overlay = render_str (snd (View.draw m_c_open (170, 52))) in
+  check
+    (has_substr s_c_overlay "Where Course Counts" && has_substr s_c_overlay "hors-plan")
+    "C opens Counts_picker overlay listing hors-plan";
+  let cur_idx =
+    match m_c_open.overlay with
+    | Some (Counts_picker i) -> i
+    | _ -> failwith "expected Counts_picker"
+  in
+  let m_to_hp = App.update (App.update m_c_open (Counts_step (hp_idx - cur_idx))) Counts_apply in
+  let f_hp = Frame.of_model m_to_hp in
+  let ee_hp = find_course f_hp.cs "EE-202b" in
+  check (Category.name ee_hp.counts.id = "hors-plan" && ee_hp.counts.level = Category.Extra)
+    "C switches EE-202b to hors-plan (Category.Extra)";
+  check (not (Grade.earns_ects f_hp.grades f_hp.cs ee_hp))
+    "hors-plan course earns 0 degree ECTS";
+  let f_hp_filter = Result.get_ok (parse "hors-plan") in
+  let f_ba_filter = Result.get_ok (parse "BA") in
+  check (Filter.matches ~idx:f_hp.idx f_hp.p f_hp_filter ee_hp)
+    "filter `hors-plan` matches hors-plan course";
+  check (not (Filter.matches ~idx:f_hp.idx f_hp.p f_ba_filter ee_hp))
+    "filter `BA` excludes hors-plan course";
+  let m_hp_low_grade = type_grade m_to_hp "EE-202b 2.0" in
+  let f_hp_low = Frame.of_model m_hp_low_grade in
+  check (Check.of_course f_hp_low.problems ee_code = [])
+    "low grade on hors-plan course does not raise a degree problem";
+  let saved_counts = Write.edits world.initial m_to_hp.edits in
+  check (has_substr saved_counts "(counts EE-202b hors-plan)")
+    "category override persists as (counts EE-202b hors-plan) in edits.sexp";
+  let m_c_back = App.update { m_to_hp with cursor = Some ee_code } Counts_open in
+  let m_auto =
+    App.update (App.update m_c_back (Counts_step (-hp_idx))) Counts_apply
+  in
+  let ee_auto = find_course (App.courses m_auto) "EE-202b" in
+  check (Category.name ee_auto.counts.id = "ba/option")
+    "selecting auto in Counts_picker restores default study-plan category";
 
   print_endline "ui tests passed"

@@ -125,7 +125,13 @@ let rating ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
   | Some o, Some _ -> Canvas.text ~back (Theme.of_rating o) ("★" ^ Rating.show o)
 
 let level ?(back = Theme.surface) (x : Course.t) =
-  Canvas.text ~back Theme.dim (if is_master x then "MA" else "BA")
+  let tag =
+    match x.counts.level with
+    | Category.Bachelor -> "BA"
+    | Category.Master -> "MA"
+    | Category.Extra -> "HP"
+  in
+  Canvas.text ~back Theme.dim tag
 
 (* ── semesters & loads ── *)
 let sem_text ?(form = `Short) p t =

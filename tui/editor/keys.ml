@@ -18,6 +18,7 @@ let sections =
           { keys = "I / M / X"; desc = "bulk in / maybe / out visible" };
           { keys = "1-3 / + - / 0"; desc = "rate interest (1–3) / clear" };
           { keys = "G"; desc = "enter or clear a course grade (1.0–6.0)" };
+          { keys = "C"; desc = "switch where course counts (incl. hors-plan)" };
           { keys = "o"; desc = "open course page" };
         ];
     };
@@ -126,6 +127,15 @@ let equiv_edit_key (d : Equiv_ops.draft) : Notty.Unescape.key -> action option =
       | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
       | _ -> None)
 
+let counts_picker_key : Notty.Unescape.key -> action option = function
+  | `ASCII 'C', [] | `Escape, _ -> Some (Msg Close_overlay)
+  | `Arrow `Up, _ | `ASCII 'k', _ -> Some (Msg (Counts_step (-1)))
+  | `Arrow `Down, _ | `ASCII 'j', _ -> Some (Msg (Counts_step 1))
+  | `Enter, _ | `ASCII ' ', _ -> Some (Msg Counts_apply)
+  | `ASCII 'u', _ -> Some (Msg Undo)
+  | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
+  | _ -> None
+
 let program_picker_key : Notty.Unescape.key -> action option = function
   | `ASCII 'S', _ | `Escape, _ | `Enter, _ -> Some (Msg Close_overlay)
   | `ASCII 'T', _ -> Some (Msg Timeline_open)
@@ -188,6 +198,7 @@ let constraints_pane_key : Notty.Unescape.key -> action option = function
   | `ASCII 'T', _ -> Some (Msg Timeline_open)
   | `ASCII 'E', _ -> Some (Msg Equiv_open)
   | `ASCII 'G', _ -> Some (Msg Grade_open)
+  | `ASCII 'C', [] -> Some (Msg Counts_open)
   | `ASCII 'N', _ -> Some (Msg Toggle_names)
   | `ASCII 'w', _ -> Some (Msg Next_layout)
   | `ASCII 'u', _ -> Some (Msg Undo)
@@ -212,6 +223,7 @@ let course_action : Notty.Unescape.key -> action option = function
   | `ASCII 'T', _ -> Some (Msg Timeline_open)
   | `ASCII 'E', _ -> Some (Msg Equiv_open)
   | `ASCII 'G', _ -> Some (Msg Grade_open)
+  | `ASCII 'C', [] -> Some (Msg Counts_open)
   | `ASCII 'N', _ -> Some (Msg Toggle_names)
   | `ASCII (('1' | '2' | '3') as d), _ ->
       Some (Msg (Rate (Some (float_of_string (String.make 1 d)))))
@@ -234,6 +246,7 @@ let resolve (m : App.model) (key : Notty.Unescape.key) =
   | Some (Constraint_edit _) -> constraint_edit_key key
   | Some (Grade_edit _) -> grade_edit_key key
   | Some (Equiv_edit d) -> equiv_edit_key d key
+  | Some (Counts_picker _) -> counts_picker_key key
   | Some (Program_picker _) -> program_picker_key key
   | Some (Timeline_editor _) -> timeline_editor_key key
   | Some Help -> help_key key

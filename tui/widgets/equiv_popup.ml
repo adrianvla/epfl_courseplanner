@@ -1,7 +1,7 @@
 open Notty
 
-(* ══ Equivalences & Transfers Overlay (`E`): section-change equivalences (e.g. Math
-   propédeutique -> SC/IN), forwarded GPA, and exchange/transfer credits. ══ *)
+(* ══ Equivalences & Transfers Overlay (`E`): section-change equivalences,
+   forwarded GPA, and exchange/transfer credits. ══ *)
 let bg = Theme.popup_bg
 
 let draw (f : Frame.t) (d : Equiv_ops.draft) size screen =
@@ -12,7 +12,7 @@ let draw (f : Frame.t) (d : Equiv_ops.draft) size screen =
     if eqs = [] then
       [
         Canvas.text ~back:bg Theme.dim
-          "No equivalences or transfers yet (e.g. section change / First-year equivalence / exchange).";
+          "No equivalences or transfers yet (e.g. section change / first-year equivalence / exchange).";
       ]
     else
       let rows =

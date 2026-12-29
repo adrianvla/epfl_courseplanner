@@ -39,6 +39,13 @@ let left_hints (f : Frame.t) =
         hint "Enter" "save";
         hint "Esc" "done";
       ]
+  | Some (App.Counts_picker _) ->
+      [
+        hint "↑↓" "category";
+        hint "Enter/Space" "apply";
+        hint "u" "undo";
+        hint "Esc" "cancel";
+      ]
   | Some (App.Program_picker _) ->
       [ hint "↑↓" "level"; hint "←→/Space" "change"; hint "T" "timeline"; hint "Esc" "done" ]
   | Some (App.Timeline_editor _) ->
@@ -71,7 +78,7 @@ let left_hints (f : Frame.t) =
           @ [ hint "w" "layout" ]
       | Some x ->
           let failed = Grade.outcome f.st.grades f.cs x = Grade.Failed in
-          [ hint "Space" (App.cycle_label ~failed x); hint "G" "grade" ]
+          [ hint "Space" (App.cycle_label ~failed x); hint "G" "grade"; hint "C" "counts" ]
           @ (match x.choice with
             | Course.Want _ when Course.slot x <> None -> [ hint "←→" "slide" ]
             | _ -> [])
