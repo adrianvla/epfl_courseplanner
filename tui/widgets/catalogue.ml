@@ -26,9 +26,13 @@ let strip ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
   let terms = Profile.span f.p in
   let divider = Canvas.text ~back Theme.dim "│" in
   let alert_kind = Option.value ~default:Frame.Rule (Frame.focused_alert_kind f) in
+  let is_sel = Frame.is_selected f (code x) in
   let mark i t =
     let here = slot x = Some t in
-    let broken = here && (Frame.health_of f (code x)).level = Broken in
+    let fit = if is_sel then Frame.selected_fit_at f t else None in
+    let broken =
+      here && ((Frame.health_of f (code x)).level = Broken || fit = Some Placement.Fit_bad)
+    in
     let rule_hit = here && Frame.is_focused_violator f (code x) in
     let s, attr =
       match x.choice with
@@ -40,11 +44,13 @@ let strip ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
           ( "◆",
             if rule_hit then Theme.alert_flash_code ~kind:alert_kind f.m.flash_on
             else if broken then Theme.bad
+            else if fit = Some Placement.Fit_warn then Theme.warn
             else Theme.accent_bold )
       | Want { sure = true; _ } when here ->
           ( "●",
             if rule_hit then Theme.alert_flash_code ~kind:alert_kind f.m.flash_on
             else if broken then Theme.bad
+            else if fit = Some Placement.Fit_warn then Theme.warn
             else Theme.good )
       | Want { sure = false; _ } when here ->
           ( "○",
@@ -52,8 +58,14 @@ let strip ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
             else if broken then Theme.bad
             else Theme.warn )
       | _ when Profile.is_future f.p t && possible f.p x t ->
-          if Offer.eval x.info.offer t = Offer.Unsure then ("?", Theme.warn)
-          else ("·", Theme.dim)
+          let glyph = if Offer.eval x.info.offer t = Offer.Unsure then "?" else "·" in
+          let attr =
+            match fit with
+            | Some sf -> Theme.of_slot_fit sf
+            | None ->
+                if Offer.eval x.info.offer t = Offer.Unsure then Theme.warn else Theme.dim
+          in
+          (glyph, attr)
       | _ -> (" ", Theme.plain)
     in
     let cell = Canvas.line_bg back strip_w (Canvas.text ~back attr (" " ^ s)) in
@@ -66,16 +78,6 @@ let season_name : App.season_group -> string = function
   | Spring_only -> "Spring"
   | Either -> "Autumn or spring"
   | History -> "Taken"
-
-(* find the primary degree rule matching a category (by id or group) for block headers *)
-let rule_for_category (f : Frame.t) (cat : Category.t) =
-  List.find_opt
-    (fun (r : Rules.t) ->
-      match r.measure with
-      | Ects (Filter.Is id) -> id = cat.id
-      | Ects (Filter.Group g) -> cat.group = Some g
-      | _ -> false)
-    f.w.rules
 
 type line = Header of App.section_key * Course.t list | Course of Course.t | Blank
 
@@ -95,13 +97,11 @@ let cursor_line (m : App.model) lines =
 let scroll h (f : Frame.t) =
   let m = f.m in
   let lines = layout f in
-  let cur = cursor_line m lines in
   let top =
-    if cur < m.top + 2 then cur - 2
-    else if cur > m.top + h - 3 then cur - h + 3
-    else m.top
+    Cursor.scroll_to ~margin:2 ~height:h ~len:(List.length lines)
+      ~cur:(cursor_line m lines) m.top
   in
-  { m with top = max 0 (min (List.length lines - h) top) }
+  { m with top }
 
 let status_badge ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
   let tag =
@@ -128,14 +128,14 @@ let section_header (f : Frame.t) key xs =
       let title = Category.name cat.id in
       let level_tag = if cat.level = Category.Master then "MA" else "BA" in
       let progress =
-        match rule_for_category f cat with
-        | Some r ->
-            let have = Rules.have f.p f.cs r in
-            let need = Rules.need r in
-            let ok = Rules.ok f.p f.cs r in
+        match Constraint_query.find_for_category f.constraints cat with
+        | Some ev ->
+            let ok = ev.status = Satisfied in
             Canvas.text
               (if ok then Theme.good else Theme.warn)
-              (Printf.sprintf "  %s %d/%d ECTS%s" r.what have need
+              (Printf.sprintf "  %s %s%s"
+                 (Plan_constraint.display_name ev.rule)
+                 ev.detail
                  (if ok then " ✓" else ""))
         | None ->
             let active = List.filter (fun x -> x.choice <> Out) xs in
@@ -212,10 +212,14 @@ let catalogue (f : Frame.t) w h =
     List.mapi (fun i cw -> if i = 5 then max 3 cw else cw) base
   in
   let row_w = Canvas.Table.total_width ~gap:1 ws + 1 in
+  let cat_focused = f.m.focus = "catalogue" in
   let render_line = function
     | Header (k, xs) -> section_header f k xs
     | Course x ->
-        let back = if Frame.is_selected f (code x) then Theme.selected_bg else Theme.surface in
+        let back =
+          Paint.row_bg ~back:Theme.surface ~focused:cat_focused
+            ~selected:(Frame.is_selected f (code x))
+        in
         let left = Canvas.line_bg back row_w (Canvas.Table.row ~back ~gap:1 ws (cells ~back x)) in
         Canvas.line_bg back w I.(left <|> strip ~back f x)
     | Blank -> I.void 0 1

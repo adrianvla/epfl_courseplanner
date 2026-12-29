@@ -54,7 +54,7 @@ let compact initial edits =
     | Set_constraints _ -> `Constraints
     | Set_program _ -> `Program
     | Set_timeline _ -> `Timeline
-    | Batch _ -> `Constraints
+    | Batch _ -> assert false (* expanded above *)
   in
   let is_noop = function
     | Set (c, choice) ->

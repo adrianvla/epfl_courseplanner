@@ -10,15 +10,15 @@ let input (e : Filter_editor.t) cols =
   let skip = max 0 (Canvas.text_width before - cols + 1) in
   I.hcrop skip 0 (Paint.filter_expr ~back:bg ~caret:e.caret e.text)
 
-let suggestions ~constraints world e =
-  let t = Filter_editor.suggestions ~constraints world e in
+let suggestions ~profile ~constraints world e =
+  let t = Filter_editor.suggestions ~profile ~constraints world e in
   let n = List.length t.choices in
   let offset = Option.value ~default:0 t.index in
   let item k =
     let i = (offset + k) mod n in
     let word = List.nth t.choices i in
     let back = if t.index = Some i then Theme.on bg Theme.caret_style else bg in
-    let force_kind = if t.head then Some Filter_syntax.Head else None in
+    let force_kind = if t.head then Some Expr_lexer.Head else None in
     I.(Paint.filter_expr ~back ?force_kind word <|> Canvas.space ~back:bg 2)
   in
   if n = 0 then []
@@ -43,8 +43,8 @@ let syntax_help ~constraints categories inner =
   in
   (if constraints then
      [
-       expression "max-load 42   no-clash [lecture or lab]   prereqs-met   recommended-met   offered";
-       expression "at-least 22 ects (block a)   at-most 10 ects (BA and in-master)";
+       expression "max-load 42   no-clash [lecture or lab]   prefer lecture > lab > exercises";
+       expression "prereqs-met   recommended-met   offered   at-least 22 ects (block a)";
      ]
    else [])
   @ [
@@ -59,11 +59,12 @@ let syntax_help ~constraints categories inner =
   @ names "is:" others
   @ names "group:" groups
 
-let draw_expr ~constraints ~title ?subtitle ~prompt_prefix ~status ~examples ~footer
-    world (e : Filter_editor.t) size screen =
+let draw_expr ~profile ~constraints ~title ?subtitle ~prompt_prefix ~status ~examples
+    ~footer world (e : Filter_editor.t) size screen =
   let inner = Popup.inner_width ~max_width:86 size in
   let help =
-    if not e.help then suggestions ~constraints world e @ List.map expression examples
+    if not e.help then
+      suggestions ~profile ~constraints world e @ List.map expression examples
     else syntax_help ~constraints world.World.categories inner
   in
   let prompt =
@@ -74,7 +75,7 @@ let draw_expr ~constraints ~title ?subtitle ~prompt_prefix ~status ~examples ~fo
   let rows = [ prompt; status ] @ help in
   Popup.overlay ~title ?subtitle ~footer ~max_width:86 size rows screen
 
-let draw world (e : Filter_editor.t) count size screen =
+let draw (f : Frame.t) (e : Filter_editor.t) count size screen =
   let status =
     match e.parsed with
     | Ok _ ->
@@ -93,13 +94,14 @@ let draw world (e : Filter_editor.t) count size screen =
         Paint.key_hint ~back:bg "Ctrl-U" "clear";
       ]
   in
-  draw_expr ~constraints:false ~title:"Course filter" ~prompt_prefix:"/ " ~status
+  draw_expr ~profile:f.p ~constraints:false ~title:"Course filter" ~prompt_prefix:"/ "
+    ~status
     ~examples:
       [
         "block c and in-section   ·   core cg and start >= 10";
         "exercises or start >= 10   ·   out and not fri and before MA1";
       ]
-    ~footer world e size screen
+    ~footer f.w e size screen
 
 let draw_constraint (f : Frame.t) ~editing ~hard (e : Filter_editor.t) size screen =
   let title = if editing then "Edit constraint" else "New constraint" in
@@ -109,15 +111,12 @@ let draw_constraint (f : Frame.t) ~editing ~hard (e : Filter_editor.t) size scre
       (if hard then "hard (blocking)" else "soft (advisory)")
   in
   let status =
-    match Filter_format.parse_constraint ~profile:f.p f.w.categories e.text with
-    | Error msg -> label Theme.bad (String.escaped msg)
-    | Ok spec -> (
-        let probe : Plan_constraint.t =
-          { source = String.trim e.text; spec; hard; enabled = true }
-        in
-        let ev =
-          Plan_constraint.evaluate f.p f.w.prereqs f.w.assumed f.cs f.projection probe
-        in
+    match
+      ( Filter_format.parse_constraint ~profile:f.p f.w.categories e.text,
+        f.focused_constraint )
+    with
+    | Error msg, _ -> label Theme.bad (String.escaped msg)
+    | Ok _, Some ev -> (
         match ev.status with
         | Satisfied -> label Theme.good ("✓ " ^ ev.detail)
         | Disabled -> label Theme.dim "disabled"
@@ -136,6 +135,7 @@ let draw_constraint (f : Frame.t) ~editing ~hard (e : Filter_editor.t) size scre
             I.hcat
               ([ label stat_attr (ev.detail ^ if preview = [] then "" else ": ") ]
               @ [ Canvas.hjoin ~sep:(Canvas.space ~back:bg 1) (preview @ more) ]))
+    | Ok _, None -> label Theme.dim "ok"
   in
   let footer =
     Canvas.hjoin ~sep:(Canvas.space ~back:bg 2)
@@ -147,10 +147,11 @@ let draw_constraint (f : Frame.t) ~editing ~hard (e : Filter_editor.t) size scre
         Paint.key_hint ~back:bg "Esc" "cancel";
       ]
   in
-  draw_expr ~constraints:true ~title ~subtitle ~prompt_prefix:"constraint: " ~status
+  draw_expr ~profile:f.p ~constraints:true ~title ~subtitle ~prompt_prefix:"constraint: "
+    ~status
     ~examples:
       [
-        "exercises or start >= 10   ·   no-clash (lecture or lab)   ·   not fri";
-        "fri -> end <= 12   ·   max-load 36   ·   block c -> before MA1";
+        "exercises or start >= 10   ·   no-clash (lecture or lab)   ·   prefer lecture > lab > exercises";
+        "not fri   ·   fri -> end <= 12   ·   max-load 36   ·   block c -> before MA1";
       ]
     ~footer f.w e size screen

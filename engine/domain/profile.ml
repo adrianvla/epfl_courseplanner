@@ -46,21 +46,6 @@ let stage_of_string s =
 let merge_to_string m =
   stage_to_string m.into_stage ^ "+" ^ stage_to_string m.from_stage
 
-(* Canonical merge presets shared by the Timeline picker UI and App actions. *)
-let merge_presets : (string * merge list) list =
-  let m into_stage from_stage = { into_stage; from_stage } in
-  [
-    ("none (standard)", []);
-    ("BA6+MA1 (conditional Master)", [ m (BA 6) (MA 1) ]);
-    ("BA3+BA5 & BA4+BA6 (accelerated BA)", [ m (BA 3) (BA 5); m (BA 4) (BA 6) ]);
-    ( "BA3+BA5, BA4+BA6, BA6+MA1",
-      [ m (BA 3) (BA 5); m (BA 4) (BA 6); m (BA 6) (MA 1) ] );
-    ("BA5+MA1 (Autumn overlap)", [ m (BA 5) (MA 1) ]);
-    ("BA3+BA5 (Autumn overlap)", [ m (BA 3) (BA 5) ]);
-    ("BA4+BA6 (Spring overlap)", [ m (BA 4) (BA 6) ]);
-    ("BA5+BA3 (retake BA3 in BA5)", [ m (BA 5) (BA 3) ]);
-  ]
-
 let timeline_of p =
   {
     bachelor_start = p.bachelor_start;
@@ -229,6 +214,42 @@ let short_tag p t =
   | a :: b :: _ -> stage_short a ^ stage_short b
 
 let label p t = Printf.sprintf "%-7s %s %d" (tag p t) (Sem.season_name t) t.year
+
+(* Pure interactive timeline operations used by the `T` Timeline & Merge editor.
+   Every operation preserves each physical Sem.t's immutable Autumn/Spring season. *)
+let merge_with_offset (p : t) (target_sem : Sem.t) ~same_season =
+  let sl = slots p in
+  let rec find_idx i = function
+    | [] -> None
+    | (t, _) :: rest -> if t = target_sem then Some i else find_idx (i + 1) rest
+  in
+  match find_idx 0 sl with
+  | None -> None
+  | Some i -> (
+      let _, into_stgs = List.nth sl i in
+      match into_stgs with
+      | [] -> None
+      | into_stage :: _ ->
+          let candidate =
+            sl
+            |> List.mapi (fun j (t, stgs) -> (j, t, stgs))
+            |> List.find_opt (fun (j, t, stgs) ->
+                j > i
+                && stgs <> []
+                && ((not same_season) || t.Sem.season = target_sem.season))
+          in
+          match candidate with
+          | Some (_, _, from_stage :: _) ->
+              let m = { into_stage; from_stage } in
+              if List.mem m p.merges then None else Some (p.merges @ [ m ])
+          | _ -> None)
+
+let unmerge_sem (p : t) (target_sem : Sem.t) =
+  let stgs = stages_of p target_sem in
+  List.filter
+    (fun (m : merge) ->
+      not (List.mem m.into_stage stgs || List.mem m.from_stage stgs))
+    p.merges
 
 (* "BA5" / "MA1" -> the physical semester carrying that stage in this timeline *)
 let of_tag p s =

@@ -26,7 +26,18 @@ let left_hints (f : Frame.t) =
         hint "F1" "syntax";
       ]
   | Some (App.Program_picker _) ->
-      [ hint "↑↓" "level"; hint "←→/Space" "switch section"; hint "Enter/Esc" "done" ]
+      [ hint "↑↓" "level"; hint "←→/Space" "change"; hint "T" "timeline"; hint "Esc" "done" ]
+  | Some (App.Timeline_editor _) ->
+      [
+        hint "←→" "sem";
+        hint "m" "merge next";
+        hint "M" "merge season";
+        hint "x" "split";
+        hint "p" "plan from";
+        hint "< >" "MA1";
+        hint "+ -" "horizon";
+        hint "Esc" "done";
+      ]
   | Some App.Help -> [ hint "F1/Esc" "close" ]
   | None when m.focus = "constraints" ->
       [
@@ -75,7 +86,9 @@ let right_status (f : Frame.t) =
   let section_info =
     I.(
       Canvas.text ~back:bg Theme.strong "S "
-      <|> Canvas.text ~back:bg Theme.accent (Program.show f.p.program))
+      <|> Canvas.text ~back:bg Theme.accent (Program.show f.p.program)
+      <|> Canvas.space ~back:bg 2
+      <|> hint "T" "timeline")
   in
   let layout_info =
     let lname = App.layout_name m in

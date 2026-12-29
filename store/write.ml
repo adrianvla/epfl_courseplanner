@@ -14,10 +14,15 @@ let choice = function
         | Failed -> "failed")
 
 let plan_constraint (r : Plan_constraint.t) =
-  Printf.sprintf "(constraint %s %s %S)"
+  let lbl =
+    match r.label with
+    | None -> ""
+    | Some s -> Printf.sprintf " %S" s
+  in
+  Printf.sprintf "(constraint %s %s %S%s)"
     (if r.hard then "hard" else "soft")
     (if r.enabled then "on" else "off")
-    r.source
+    r.source lbl
 
 let edit_lines = function
   | Edit.Set (c, ch) -> [ Printf.sprintf "(set %s %s)" (Code.to_string c) (choice ch) ]

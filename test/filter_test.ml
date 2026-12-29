@@ -118,7 +118,7 @@ let () =
   let sample = "(lab or lecture) -> start >= 10 and name \"a (b)\"" in
   check
     (String.concat ""
-       (List.map (fun (t : Filter_syntax.token) -> t.word) (Filter_syntax.tokens sample))
+       (List.map (fun (t : Expr_lexer.token) -> t.word) (Expr_lexer.tokens sample))
     = sample)
     "lossless highlighting";
   print_endline "completion tests passed"

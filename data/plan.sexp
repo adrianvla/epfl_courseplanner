@@ -3,7 +3,6 @@
 ;; choices: want, maybe, out, (want-at A28), (maybe-at A28), (took A26 passed|pending|failed)
 
 ;; courses that aren't in the catalogue
-(local (code EQ-OPT) (name "Transferred option credits") (ects 15) (levels bachelor) (seasons autumn spring))
 (local (code SHS-3) (name "SHS BA3") (ects 2) (levels bachelor) (seasons autumn))
 (local (code SHS-5) (name "SHS, to choose") (ects 2) (levels bachelor) (seasons autumn))
 (local (code SHS-6) (name "SHS, to choose") (ects 2) (levels bachelor) (seasons spring))
@@ -20,7 +19,6 @@
 (course CS-214      (counts option) (took A26 pending))
 (course EE-202b     (counts option) (took A26 pending))
 (course COM-309     (counts option) (took A26 pending))
-(course EQ-OPT  (counts option) (took A26 passed))
 (course SHS-3       (counts shs) (took A26 passed))
 (course COM-202     (counts block-a) want)
 (course CS-202      (counts block-b) want)

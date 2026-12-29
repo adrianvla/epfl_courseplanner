@@ -78,18 +78,46 @@ let overview () =
           cell ~right:true (string_of_int (Plan.sem_ects plan t));
           cell ~tone:Dim (split_note t);
         ]));
-  let failing = Rules.failing p w.rules plan in
+  let evals = World.evaluate_constraints w state plan projection in
+  let c_viol =
+    List.filter (fun (ev : Plan_constraint.eval) -> ev.status = Violated) evals
+  in
+  let c_adv =
+    List.filter (fun (ev : Plan_constraint.eval) -> ev.status = Advisory) evals
+  in
   title "Status";
   print
     [
       [
-        cell "rules";
-        (if failing = [] then
-           cell ~tone:Good (Printf.sprintf "all %d ok" (List.length w.rules))
-         else
-           cell ~tone:Bad
-             (Printf.sprintf "%d failing: %s" (List.length failing)
-                (String.concat ", " (List.map (fun (r : Rules.t) -> r.what) failing))));
+        cell "program";
+        cell
+          (Program.show p.program
+          ^
+          if p.merges = [] then ""
+          else "  (" ^ String.concat ", " (List.map Profile.merge_to_string p.merges) ^ ")");
+      ];
+      [
+        cell "constraints";
+        (match (c_viol, c_adv) with
+        | [], [] -> cell ~tone:Good (Printf.sprintf "all %d ok" (List.length evals))
+        | [], xs ->
+            cell ~tone:Warn
+              (Printf.sprintf "%d ok, %d advisory (%s)"
+                 (List.length evals - List.length xs)
+                 (List.length xs)
+                 (String.concat ", "
+                    (List.map
+                       (fun (ev : Plan_constraint.eval) ->
+                         Plan_constraint.display_name ev.rule ^ ": " ^ ev.detail)
+                       xs)))
+        | xs, _ ->
+            cell ~tone:Bad
+              (Printf.sprintf "%d violated (%s)" (List.length xs)
+                 (String.concat ", "
+                    (List.map
+                       (fun (ev : Plan_constraint.eval) ->
+                         Plan_constraint.display_name ev.rule ^ ": " ^ ev.detail)
+                       xs))));
       ];
       [
         cell "courses";
@@ -110,23 +138,25 @@ let semester t =
        (if note = "" then "" else "  (" ^ note ^ ")"));
   print (List.map (fun x -> course_row ~note:(note_cell x) x) (Plan.in_sem plan t))
 
-let rules () =
-  Rules.sections w.rules
-  |> List.iter (fun section ->
-      title section;
-      print
-        (List.filter (fun (r : Rules.t) -> r.section = section) w.rules
-        |> List.map (fun (r : Rules.t) ->
-            [
-              cell r.what;
-              cell ~right:true
-                ((match r.bound with
-                   | At_most _ -> "<= "
-                   | At_least _ -> "")
-                ^ string_of_int (Rules.need r));
-              cell ~right:true (string_of_int (Rules.have p plan r));
-              (if Rules.ok p plan r then cell ~tone:Good "ok" else cell ~tone:Bad "FAIL");
-            ])))
+let constraints_table () =
+  title "Constraints";
+  let evals = World.evaluate_constraints w state plan projection in
+  print
+    (List.map
+       (fun (ev : Plan_constraint.eval) ->
+         let tone =
+           match ev.status with
+           | Satisfied -> Good
+           | Advisory -> Warn
+           | Violated -> Bad
+           | Disabled -> Dim
+         in
+         [
+           cell ~tone:Dim (if ev.rule.hard then "hard" else "soft");
+           cell (Plan_constraint.display_name ev.rule);
+           cell ~tone ev.detail;
+         ])
+       evals)
 
 let check () =
   title "To check";
@@ -177,13 +207,13 @@ let () =
       overview ();
       usage ()
   | [ "sem" ] -> List.iter semester (Profile.span p)
-  | [ "rules" ] -> rules ()
+  | [ "rules" ] | [ "constraints" ] -> constraints_table ()
   | [ "check" ] -> check ()
   | [ "prereqs" ] -> prereqs ()
   | [ "candidates" ] -> candidates ()
   | [ "all" ] ->
       List.iter semester (Profile.span p);
-      rules ();
+      constraints_table ();
       check ();
       prereqs ()
   | [ arg ] -> (

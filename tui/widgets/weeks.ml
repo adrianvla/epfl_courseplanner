@@ -2,25 +2,26 @@ open Notty
 open Course
 
 (* ══ unified weekly calendars: detailed full-screen (weeks) + compressed overview (calendar)
-   Both projections route every slot through Paint.slot_filled_cell / Paint.slot_compact_cell
-   and Paint.slot_legend so lecture (blue), exercises (green), lab (magenta), clash (red),
-   and striped selected blocks (≡) behave identically everywhere. ══ *)
+   Both projections route every cell through Frame.classify_cell -> Paint.Make_calendar_cell
+   (Detailed_cell / Compact_cell) so lecture (blue), exercises (green), lab (magenta),
+   clashes, rule alerts, previews, and striped selected blocks behave identically everywhere. ══ *)
 
 (* ── shared semester header helper ── *)
 let sem_header ?(compact = false) (f : Frame.t) t =
   let total = Plan.sem_ects f.cs t in
   let n_clashes = List.length (Frame.sem_clash_spans f t) in
   let sem_hit = Frame.is_focused_semester f t in
+  let alert_kind = Option.value ~default:Frame.Rule (Frame.focused_alert_kind f) in
+  let sem_flash = Theme.alert_flash_code ~kind:alert_kind f.m.flash_on in
   let tag_attr =
-    if sem_hit then Theme.rule_flash_code f.m.flash_on
+    if sem_hit then sem_flash
     else if Profile.is_future f.p t then Theme.bold
     else Theme.dim
   in
   if compact then
     let tag = Paint.sem ~form:`Short ~attr:tag_attr f.p t in
     let ects =
-      if sem_hit then
-        Canvas.text (Theme.rule_flash_code f.m.flash_on) (string_of_int total)
+      if sem_hit then Canvas.text sem_flash (string_of_int total)
       else Paint.sem_load ~show_cap:false ~quiet_ok:true f.p t total
     in
     let clash_badge =
@@ -41,22 +42,8 @@ let sem_header ?(compact = false) (f : Frame.t) t =
 (* ── 1. Detailed semester view (used by `weeks` layout): filled colored boxes ── *)
 let detailed_cell (f : Frame.t) t here col_w d hr =
   let box_w = max 2 (col_w - 1) in
-  let es = Week.cell here d hr in
-  if Frame.cell_clashes f t here d [ hr ] then
-    let primary = Paint.primary_clash_entry f es in
-    let continues = Week.continues here d hr primary in
-    I.(
-      Paint.slot_clash_filled f ~term:t ~width:box_w ~continues es
-      <|> void (col_w - box_w) 1)
-  else
-    match es with
-    | [] ->
-        I.(Paint.slot_empty_filled f ~term:t ~width:box_w d hr <|> void (col_w - box_w) 1)
-    | e :: _ ->
-        let continues = Week.continues here d hr e in
-        I.(
-          Paint.slot_filled_cell f ~term:t ~width:box_w ~continues e
-          <|> void (col_w - box_w) 1)
+  let ctx : Paint.detailed_ctx = { width = box_w; continues = Week.continues here d hr } in
+  I.(Paint.Detailed_cell.draw f ~term:t ~here ~ctx d [ hr ] <|> void (col_w - box_w) 1)
 
 let day_end = 19
 
@@ -81,19 +68,11 @@ let mini_week (f : Frame.t) t w h =
           :: List.map (fun d -> detailed_cell f t here col_w d hr) Slot.days))
       hours
   in
-  let clash_line (sp : Week.clash_span) =
-    I.hcat
-      [
-        Canvas.text Theme.bad
-          (Printf.sprintf "%s %d–%d  " (Slot.day_name sp.day) sp.start sp.stop);
-        Canvas.hjoin ~sep:(Canvas.text Theme.bad " × ") (List.map (Paint.code f) sp.codes);
-      ]
-  in
   let spans = Frame.sem_clash_spans f t in
   let untimed = Week.untimed here in
   let foot =
     (if spans = [] then [ Canvas.text Theme.good "no clashes" ]
-     else List.map clash_line spans)
+     else List.map (Paint.clash_span f) spans)
     @
     match untimed with
     | [] -> []
@@ -143,52 +122,8 @@ let day_two = function
   | Slot.Thu -> "Th"
   | Slot.Fri -> "Fr"
 
-(* optional preview slot for an unchosen selected course in an eligible semester *)
-let candidate_preview (f : Frame.t) t d hrs =
-  match f.selected with
-  | Some x when x.choice = Out && possible f.p x t ->
-      List.find_opt
-        (fun (s : Slot.t) -> List.exists (fun hr -> Slot.covers s d hr) hrs)
-        x.info.slots
-  | _ -> None
-
 let compact_cell (f : Frame.t) t here d hrs =
-  let es = List.concat_map (fun hr -> Week.cell here d hr) hrs in
-  let has_clash = Frame.cell_clashes f t here d hrs in
-  let preview = candidate_preview f t d hrs in
-  if has_clash then Paint.slot_clash_compact f ~term:t es
-  else
-    match (es, preview) with
-    | _ :: _, Some _ when List.exists (fun (x : Week.entry) -> x.counted) es ->
-        (* candidate course would clash with an existing counted slot here *)
-        Canvas.text Theme.clash "≡×"
-    | [], Some s ->
-        let would_violate =
-          List.exists
-            (fun (ev : Plan_constraint.eval) ->
-              Plan_constraint.slot_time_violates f.p f.idx t s ev.rule)
-            f.constraints
-        in
-        if would_violate then Canvas.text Theme.rule_soft_box "≡!"
-        else Canvas.text (Theme.of_slot_selected s.kind) "≡≡"
-    | [], None -> Paint.slot_empty_compact f ~term:t d hrs
-    | _ ->
-        let pick pred = List.find_opt pred es in
-        let chosen_e =
-          match pick (fun e -> Frame.slot_conflict f t e = `Focused) with
-          | Some e -> e
-          | None -> (
-              match pick (fun e -> Frame.is_selected f e.code) with
-              | Some e -> e
-              | None -> (
-                  match pick (fun e -> Frame.slot_conflict f t e <> `None) with
-                  | Some e -> e
-                  | None -> (
-                      match pick (fun e -> e.counted) with
-                      | Some e -> e
-                      | None -> List.hd es)))
-        in
-        Paint.slot_compact_cell f ~term:t chosen_e
+  Paint.Compact_cell.draw f ~term:t ~here ~ctx:() d hrs
 
 (* 5 days × 2 cols = 10 cols + 1 col gap between semesters (fits 8 semesters BA3..MA4 in 1 row) *)
 let tile_w = 11

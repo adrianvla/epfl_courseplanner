@@ -24,7 +24,8 @@ let sections =
       title = "Section, Blocks & Constraints";
       bindings =
         [
-          { keys = "S"; desc = "choose BA / MA / Minor section" };
+          { keys = "S"; desc = "choose BA / MA / Minor sections" };
+          { keys = "T"; desc = "edit BA/MA timeline & merge semesters" };
           { keys = "g"; desc = "group by block / season / semester" };
           { keys = "b"; desc = "cycle quick block filter" };
           { keys = "/"; desc = "filter expression (Tab, F1)" };
@@ -87,10 +88,30 @@ let constraint_edit_key : Notty.Unescape.key -> action option = function
 
 let program_picker_key : Notty.Unescape.key -> action option = function
   | `ASCII 'S', _ | `Escape, _ | `Enter, _ -> Some (Msg Close_overlay)
+  | `ASCII 'T', _ -> Some (Msg Timeline_open)
   | `Arrow `Up, _ | `ASCII 'k', _ -> Some (Msg (Program_step (-1)))
   | `Arrow `Down, _ | `ASCII 'j', _ -> Some (Msg (Program_step 1))
   | `Arrow `Left, _ | `ASCII 'h', _ -> Some (Msg (Program_cycle (-1)))
   | `Arrow `Right, _ | `ASCII 'l', _ | `ASCII ' ', _ -> Some (Msg (Program_cycle 1))
+  | `ASCII 'u', _ -> Some (Msg Undo)
+  | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
+  | _ -> None
+
+let timeline_editor_key : Notty.Unescape.key -> action option = function
+  | `ASCII 'T', _ | `Escape, _ -> Some (Msg Close_overlay)
+  | `ASCII 'S', _ -> Some (Msg Program_open)
+  | `Arrow `Left, _ | `ASCII 'h', _ -> Some (Msg (Timeline_step (-1)))
+  | `Arrow `Right, _ | `ASCII 'l', _ -> Some (Msg (Timeline_step 1))
+  | `ASCII 'm', _ | `Enter, _ -> Some (Msg (Timeline_merge false))
+  | `ASCII 'M', _ -> Some (Msg (Timeline_merge true))
+  | `ASCII 'x', _ | `Backspace, _ | `Delete, _ -> Some (Msg Timeline_unmerge)
+  | `ASCII 'p', _ -> Some (Msg Timeline_set_start)
+  | `ASCII '<', _ | `ASCII ',', _ -> Some (Msg (Timeline_shift_master (-1)))
+  | `ASCII '>', _ | `ASCII '.', _ -> Some (Msg (Timeline_shift_master 1))
+  | `ASCII '+', _ | `ASCII '=', _ -> Some (Msg (Timeline_shift_horizon 1))
+  | `ASCII '-', _ -> Some (Msg (Timeline_shift_horizon (-1)))
+  | `ASCII 'r', _ -> Some (Msg Timeline_reset)
+  | `ASCII 'u', _ -> Some (Msg Undo)
   | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
   | _ -> None
 
@@ -122,6 +143,7 @@ let constraints_pane_key : Notty.Unescape.key -> action option = function
   | `ASCII 'f', _ -> Some (Msg Rule_filter_violators)
   | `Escape, _ | `ASCII 'c', _ -> Some (Msg Constraints)
   | `ASCII 'S', _ -> Some (Msg Program_open)
+  | `ASCII 'T', _ -> Some (Msg Timeline_open)
   | `ASCII 'w', _ -> Some (Msg Next_layout)
   | `ASCII 'u', _ -> Some (Msg Undo)
   | `ASCII 's', _ -> Some Save
@@ -142,6 +164,7 @@ let course_action : Notty.Unescape.key -> action option = function
   | `ASCII 'g', _ -> Some (Msg Cycle_grouping)
   | `ASCII 'b', _ -> Some (Msg Next_block_filter)
   | `ASCII 'S', _ -> Some (Msg Program_open)
+  | `ASCII 'T', _ -> Some (Msg Timeline_open)
   | `ASCII (('1' | '2' | '3') as d), _ ->
       Some (Msg (Rate (Some (float_of_string (String.make 1 d)))))
   | `ASCII '0', _ -> Some (Msg (Rate None))
@@ -162,6 +185,7 @@ let resolve (m : App.model) (key : Notty.Unescape.key) =
   | Some (Filter _) -> filter_key key
   | Some (Constraint_edit _) -> constraint_edit_key key
   | Some (Program_picker _) -> program_picker_key key
+  | Some (Timeline_editor _) -> timeline_editor_key key
   | Some Help -> help_key key
   | None ->
       if m.focus = "constraints" then constraints_pane_key key

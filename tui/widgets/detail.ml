@@ -49,17 +49,16 @@ let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
   let alert_kind =
     if Plan_constraint.is_clash_rule ev.rule then Frame.Clash else Frame.Rule
   in
-  let stat_glyph, stat_attr =
-    match ev.status with
-    | Satisfied -> ("✓", Theme.good)
-    | Disabled -> ("·", Theme.dim)
-    | Violated | Advisory ->
-        let g =
-          if alert_kind = Frame.Clash then "×"
-          else if ev.rule.hard then "✗"
-          else "!"
-        in
-        (g, Theme.alert_flash_code ~kind:alert_kind f.m.flash_on)
+  let stat_glyph, stat_attr = Paint.eval_status_badge f ~flash:true ev in
+  let title_img =
+    match ev.rule.label with
+    | Some lbl ->
+        I.(
+          Canvas.text Theme.bold lbl
+          <|> Canvas.text Theme.dim "  ("
+          <|> Paint.filter_expr ev.rule.source
+          <|> Canvas.text Theme.dim ")")
+    | None -> Paint.filter_expr ev.rule.source
   in
   let header =
     Canvas.hjoin ~sep:(Canvas.space 2)
@@ -69,7 +68,7 @@ let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
           <|> Canvas.space 1
           <|> Canvas.text kind_attr kind_str
           <|> Canvas.space 1
-          <|> Paint.filter_expr ev.rule.source);
+          <|> title_img);
         Canvas.text
           (match ev.status with
           | Satisfied -> Theme.good
@@ -84,6 +83,12 @@ let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
     match (ev.status, ev.rule.spec) with
     | Disabled, _ ->
         [ Canvas.text Theme.dim "Constraint is off — press Space to re-enable." ]
+    | Satisfied, Plan_constraint.Prefer ps ->
+        [
+          Canvas.text Theme.good
+            ("Calendar override funnel (first match wins overlapping cells): "
+            ^ String.concat " > " (List.map Filter.to_infix ps));
+        ]
     | Satisfied, _ ->
         [ Canvas.text Theme.good "All chosen future courses and semesters satisfy this constraint." ]
     | _, Plan_constraint.Max_load cap ->
@@ -105,16 +110,7 @@ let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
         Profile.future f.p
         |> List.concat_map (fun t ->
             Week.clash_spans ~relevant (Week.of_semester f.cs t)
-            |> List.map (fun (sp : Week.clash_span) ->
-                I.hcat
-                  [
-                    Canvas.text Theme.dim
-                      (Printf.sprintf "%s %s %d–%d: "
-                         (Paint.sem_text ~form:`Short f.p t)
-                         (Slot.day_name sp.day) sp.start sp.stop);
-                    Canvas.hjoin ~sep:(Canvas.text Theme.bad " × ")
-                      (List.map (Paint.code f) sp.codes);
-                  ]))
+            |> List.map (Paint.clash_span ~sem:t f))
     | _, (Plan_constraint.Prereqs_met | Plan_constraint.Recommended_met | Plan_constraint.Offered)
       when ev.problems <> [] ->
         List.map
@@ -132,7 +128,7 @@ let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
                   | Some t -> Paint.sem_text ~form:`Short f.p t
                   | None -> "unplaced"
                 in
-                let bad_slots = Plan_constraint.offending_slots f.p f.idx x ev in
+                let bad_slots = Constraint_query.offending_slots f.p f.idx x ev in
                 let reason =
                   if bad_slots <> [] then
                     sem_part ^ " " ^ String.concat ", " (List.map slot_text bad_slots)

@@ -35,11 +35,12 @@ let () =
   check ((App.state (App.update switched Undo)).program.bachelor = "SC")
     "Undo reverts section switch";
 
-  (* ── unified editable constraints list: EVERY row is editable, toggleable, deletable, filterable ── *)
+  (* ── unified editable constraints list: 6 plan constraints + 15 degree rules = 21 unified rows ── *)
   let m = App.update initial Constraints in
+  let n_init = List.length (App.state m).constraints in
   check (m.focus = "constraints" && m.overlay = None) "c focuses constraints list";
-  check (List.length (App.state m).constraints = 5)
-    "5 default unified constraints loaded (max-load, no-clash, prereqs-met, offered, recommended-met)";
+  check (n_init = 6 + List.length world.rules)
+    "unified constraints include plan constraints (incl. no-clash & prefer) + all degree rules";
   check (m.rule_cursor = 0) "cursor starts on row 0: max-load 42";
 
   (* 1. Edit built-in (max-load 42) -> (max-load 36) and verify solver updates live! *)
@@ -74,24 +75,32 @@ let () =
   check (not (List.hd (App.state soft_cap).constraints).hard)
     "t switches (max-load 42) to soft";
 
-  (* 4. Move cursor down to row 4 (recommended-met) and filter violators with f *)
+  (* 4. Move cursor down to row 5 (recommended-met) and filter violators with f *)
   let at_rec =
     m
     |> (fun x -> App.update x Rule_down)
     |> (fun x -> App.update x Rule_down)
     |> (fun x -> App.update x Rule_down)
+    |> (fun x -> App.update x Rule_down)
     |> fun x -> App.update x Rule_down
   in
-  check (at_rec.rule_cursor = 4) "Down moves across unified constraint rows";
+  check (at_rec.rule_cursor = 5) "Down moves across unified constraint rows";
   let filt_rec = App.update at_rec Rule_filter_violators in
   check (filt_rec.focus = "catalogue" && filt_rec.filter.source <> "")
     "f on recommended-met filters catalogue to violating courses";
 
   (* 5. Delete a built-in constraint with d, then Undo restores it *)
   let deleted = App.update at_rec Rule_delete in
-  check (List.length (App.state deleted).constraints = 4) "d deletes selected constraint";
-  check (List.length (App.state (App.update deleted Undo)).constraints = 5)
+  check (List.length (App.state deleted).constraints = n_init - 1)
+    "d deletes selected constraint";
+  check (List.length (App.state (App.update deleted Undo)).constraints = n_init)
     "u restores deleted constraint";
+
+  (* 5b. Degree rule inside unified constraints (row 5 = BA · Block A) is filterable with f! *)
+  let at_block_a = App.update at_rec Rule_down in
+  let filt_ba = App.update at_block_a Rule_filter_violators in
+  check (filt_ba.focus = "catalogue" && filt_ba.filter.source = "block a")
+    "f on unified degree rule BA · Block A filters catalogue to block a";
 
   (* ── orthogonal expression language: block/core, start/end De Morgan duality, before/after ── *)
   let parse = Filter_format.parse ~profile:world.profile world.categories in
@@ -127,7 +136,8 @@ let () =
     let m3 = App.update m2 Rule_editor_toggle_hard in
     App.update m3 Rule_editor_apply
   in
-  check (List.length (App.state with_rule).constraints = 6) "n adds new constraint to unified list";
+  check (List.length (App.state with_rule).constraints = n_init + 1)
+    "n adds new constraint to unified list";
   let f_rule = Frame.of_model with_rule in
   check
     (List.exists
@@ -156,6 +166,7 @@ let () =
       ("weeks", weeks_m);
       ("constraints-full", { with_rule with current = constr_layout.current; focus = "constraints" });
       ("program-picker", picker);
+      ("timeline-editor", App.update initial Timeline_open);
       ("constraint-edit", editing_cap);
       ("help", App.update initial Toggle_help);
       ("filter", App.update initial Filter_start);
@@ -183,21 +194,21 @@ let () =
     Layout.size_of ~measure:(View.measure f_init) ~fit:(View.fit f_init) "calendar"
       (App.layout initial) bw bh
   in
-  let proj_size =
-    Layout.size_of ~measure:(View.measure f_init) ~fit:(View.fit f_init) "projection"
+  let dag_size =
+    Layout.size_of ~measure:(View.measure f_init) ~fit:(View.fit f_init) "dag"
       (App.layout initial) bw bh
   in
-  (match (cal_size, proj_size) with
-  | Some (cw, ch), Some (pw, ph) ->
+  (match (cal_size, dag_size) with
+  | Some (cw, ch), Some (dw, dh) ->
       check
         (ch >= Weeks.overview_desired_height f_init cw + 1)
         (Printf.sprintf "calendar gets full 1-hour height at 170x52 (got %d, want >= %d)" ch
            (Weeks.overview_desired_height f_init cw + 1));
       check
-        (ph <= Projection.natural_height f_init pw + 2)
-        (Printf.sprintf "projection stays tight without dead black void (got %d, natural %d)" ph
-           (Projection.natural_height f_init pw))
-  | _ -> check false "calendar and projection present in planner layout");
+        (dh <= Dag_view.natural_height f_init dw + 2)
+        (Printf.sprintf "dag stays tight without dead black void (got %d, natural %d)" dh
+           (Dag_view.natural_height f_init dw))
+  | _ -> check false "calendar and dag present in planner layout");
 
   (* Even when compressed on a tight screen, calendar never drops the end of the day (18) *)
   let _, img_tight = View.draw initial (132, 34) in
@@ -245,9 +256,8 @@ let () =
           (Printf.sprintf "%s stays tight at 180x64 (got %d, natural %d)" name h nat)
     | None -> check false (name ^ " present in planner")
   in
-  check_tight "projection" 1;
+  check_tight "dag" 1;
   check_tight "calendar" 1;
-  check_tight "constraints" 1;
 
   (* ── constraint conflict spotlight, amber calendar zones, and flash pulsing ── *)
   let m_c = App.update initial Constraints in
@@ -427,38 +437,36 @@ let () =
     = Ok (Plan_constraint.Max_load 36))
     "infix `max-load 36` parses cleanly";
 
-  (* ── standard timeline includes MA1 and is editable in Section & Timeline picker (S) ── *)
+  (* ── standard timeline includes MA1 and interactive `T` editor merges/splits BA & MA live ── *)
   let future_tags = List.map (Profile.tag f0.p) (Profile.future f0.p) in
   check (List.mem "MA1" future_tags && List.mem "BA6" future_tags)
     "default timeline has both BA6 and MA1 (not user-specific overlap)";
-  let tl_picker =
-    picker
-    |> fun m -> App.update m (Program_step 1) (* row 1 *)
-    |> fun m -> App.update m (Program_step 1) (* row 2 *)
-    |> fun m -> App.update m (Program_step 1) (* row 3: now *)
-    |> fun m -> App.update m (Program_step 1) (* row 4: master_start *)
+  let tl_open = App.update initial Timeline_open in
+  (* cursor 0 = BA3, 1 = BA4, 2 = BA5, 3 = BA6 -> press `m` to merge MA1 into BA6! *)
+  let at_ba6 =
+    tl_open
+    |> (fun m -> App.update m (Timeline_step 1))
+    |> (fun m -> App.update m (Timeline_step 1))
+    |> fun m -> App.update m (Timeline_step 1)
   in
-  let shifted_ma1 = App.update tl_picker (Program_cycle (-1)) in
-  let f_overlap = Frame.of_model shifted_ma1 in
+  let merged_ba6_ma1 = App.update at_ba6 (Timeline_merge false) in
+  let f_overlap = Frame.of_model merged_ba6_ma1 in
   let overlap_tags = List.map (Profile.tag f_overlap.p) (Profile.future f_overlap.p) in
   check (List.mem "BA6/MA1" overlap_tags)
-    "shifting master_start in S picker creates conditional BA6/MA1 overlap live";
-  check ((Frame.of_model (App.update shifted_ma1 Undo)).p.master_start = f0.p.master_start)
-    "Undo reverts timeline change";
+    "pressing m on BA6 in T editor merges MA1 into BA6 -> BA6/MA1 live";
+  let split_back = App.update merged_ba6_ma1 Timeline_unmerge in
+  check ((Frame.of_model split_back).p.merges = [])
+    "pressing x in T editor unmerges BA6/MA1 cleanly";
+  check ((Frame.of_model (App.update merged_ba6_ma1 Undo)).p.merges = [])
+    "Undo reverts timeline merge";
 
-  (* ── BA3 support (without propédeutique BA2) & season-preserving semester merges ── *)
+  (* ── BA3 support (without propédeutique BA2) via `p` in T editor ── *)
   let span_tags = List.map (Profile.tag f0.p) (Profile.span f0.p) in
   check (List.hd span_tags = "BA3") "BA3 is always shown as first displayed semester";
-  let plan_from_ba3 =
-    picker
-    |> (fun m -> App.update m (Program_step 1))
-    |> (fun m -> App.update m (Program_step 1))
-    |> (fun m -> App.update m (Program_step 1)) (* row 3: Plan from *)
-    |> fun m -> App.update m (Program_cycle (-1)) (* BA4 -> BA3 *)
-  in
+  let plan_from_ba3 = App.update tl_open Timeline_set_start in
   let f_ba3 = Frame.of_model plan_from_ba3 in
   check (List.hd (List.map (Profile.tag f_ba3.p) (Profile.future f_ba3.p)) = "BA3")
-    "setting Plan from = BA3 makes BA3 plannable";
+    "pressing p on BA3 in T editor makes BA3 plannable";
   check (not (List.mem "BA2" (List.map (Profile.tag f_ba3.p) (Profile.span f_ba3.p))))
     "propédeutique BA2 is never shown when planning from BA3";
 
@@ -557,5 +565,115 @@ let () =
   check (count_substr s_on "××" > 1 && count_substr s_off "××" = 1)
     "clashes flash ×× on phase ON and reveal underlying lecture/exercises/lab on phase OFF (only legend keeps ××)";
   check (has_substr s_on "Clashes:") "detail bar shows live Clashes breakdown on no-clash";
+
+  (* Multi-week flashing preview: selecting a course flashes ▒▒ / ×? on OTHER eligible
+     semesters when flash_on = true, and reveals the clean underlying schedule on flash_on = false *)
+  let com202 = Result.get_ok (Code.of_string "COM-202") in
+  let m_com202 = { initial with cursor = Some com202 } in
+  let s_prev_on = render_str (snd (View.draw m_com202 (170, 52))) in
+  let s_prev_off = render_str (snd (View.draw (App.update m_com202 Tick) (170, 52))) in
+  check (count_substr s_prev_on "▒▒" > 1 && count_substr s_prev_off "▒▒" = 1)
+    "selecting COM-202 flashes ▒▒ preview on other Spring weeks on phase ON and clears on phase OFF";
+  check (has_substr s_prev_on "─┼──→" && has_substr s_prev_on "─┬──→")
+    "dag widget draws real Unicode merge (─┼──→) and fork (─┬──→) prerequisite graph";
+  let m_out = App.update (App.update m_com202 Cycle) Cycle in
+  check ((Option.get (App.selected m_out)).choice = Out) "COM-202 deactivated to Out";
+  let s_out_off = render_str (snd (View.draw (App.update m_out Tick) (170, 52))) in
+  check (count_substr s_out_off "≡≡" = 1 && count_substr s_out_off "▒▒" = 1)
+    "deactivated course never leaves permanent solid ≡≡ or ▒▒ on calendar on phase OFF";
+
+  (* ── semester-strip constraint dots (Fit_ok / Fit_warn / Fit_bad) & bidirectional flashing ── *)
+  let m_hard_before_ma1 =
+    let m1 = App.update (App.update initial Constraints) Rule_new in
+    let m2 = type_rule m1 "block c -> before MA1" in
+    let m3 = App.update m2 Rule_editor_toggle_hard in
+    let m4 = App.update m3 Rule_editor_apply in
+    App.update m4 Constraints (* return focus to catalogue *)
+  in
+  let com300_code = Result.get_ok (Code.of_string "COM-300") in
+  let m_sel_com300 = { m_hard_before_ma1 with cursor = Some com300_code } in
+  let f_sel = Frame.of_model m_sel_com300 in
+  let a27 = Result.get_ok (Sem.of_string "A27") in
+  let a28 = Result.get_ok (Sem.of_string "A28") in
+  check (Frame.selected_fit_at f_sel a27 <> Some Placement.Fit_bad)
+    "COM-300 (block c) in BA5 (A27) satisfies hard `block c -> before MA1`";
+  check (Frame.selected_fit_at f_sel a28 = Some Placement.Fit_bad)
+    "COM-300 (block c) sliding to MA1 (A28) is flagged Fit_bad (red dot!)";
+  (* Bidirectional flashing: COM-300 violates recommended-met -> constraints pane flashes & remembers across focus switch *)
+  check (Frame.selected_constraint_hits f_sel <> [])
+    "selecting COM-300 in catalogue identifies colliding constraints";
+  check (Frame.should_pulse f_sel)
+    "selecting a course with colliding constraints activates pulse";
+  let s_cat = render_str (snd (View.draw m_sel_com300 (170, 52))) in
+  check (has_substr s_cat "collides with")
+    "constraints toolbar summarizes colliding constraints for selected catalogue course";
+  let m_moved_to_c = App.update m_sel_com300 Constraints in
+  let f_moved = Frame.of_model m_moved_to_c in
+  check (m_moved_to_c.focus = "constraints" && m_moved_to_c.cursor = Some com300_code)
+    "moving focus to constraints remembers catalogue cursor (COM-300)";
+  check (Frame.selected_constraint_hits f_moved <> [])
+    "colliding constraints stay highlighted & flashing after moving focus into constraints";
+
+  (* ── DAG arrows (→CODE, CODE→, →CODE→), prefer override funnel, and multi-course clash boxes ── *)
+  let com202_c = Result.get_ok (Code.of_string "COM-202") in
+  let cs302_c = Result.get_ok (Code.of_string "CS-302") in
+  let nx422_c = Result.get_ok (Code.of_string "NX-422") in
+  let ee202b_c = Result.get_ok (Code.of_string "EE-202b") in
+  check (snd (Frame.dag_kinds f0 com202_c) = Some Prereq.Required)
+    "COM-202 has outgoing required DAG arrow (COM-202→)";
+  check (fst (Frame.dag_kinds f0 com300_code) = Some Prereq.Required)
+    "COM-300 has incoming required DAG arrow (→COM-300)";
+  check (fst (Frame.dag_kinds f0 cs302_c) = Some Prereq.Required)
+    "CS-302 has incoming required DAG arrow (→CS-302)";
+  check
+    (snd (Frame.dag_kinds f0 ee202b_c) = Some Prereq.Recommended
+    && fst (Frame.dag_kinds f0 nx422_c) = Some Prereq.Recommended)
+    "EE-202b ⇢ NX-422 has recommended DAG arrows";
+  let s_dag = render_str (snd (View.draw m_com202 (170, 52))) in
+  check (has_substr s_dag "COM-202→" && has_substr s_dag "→COM-300")
+    "universal Paint.code renders →CODE / CODE→ arrows everywhere including catalogue";
+  check (has_substr s_dag "──→" && has_substr s_dag "┄┄⇢" && has_substr s_dag "max-load 42")
+    "planner screen shows visual DAG edges AND visible constraints list";
+
+  (* Prefer override funnel: lecture beats exercises by default, customizable via `prefer ...` *)
+  let ex_entry : Week.entry =
+    {
+      code = com202_c;
+      kind = Slot.Exercises;
+      slot = { day = Slot.Mon; start = 10; stop = 12; kind = Slot.Exercises };
+      counted = true;
+    }
+  in
+  let lec_entry : Week.entry =
+    {
+      code = cs302_c;
+      kind = Slot.Lecture;
+      slot = { day = Slot.Mon; start = 10; stop = 12; kind = Slot.Lecture };
+      counted = true;
+    }
+  in
+  let resolved_default = Frame.resolve_cell f0 ba4 [ ex_entry; lec_entry ] in
+  check ((List.hd resolved_default).kind = Slot.Lecture)
+    "default `prefer lecture > lab > exercises` lets lecture override exercises";
+  let parsed_pref =
+    Filter_format.parse_constraint ~profile:world.profile world.categories
+      "prefer exercises > lecture"
+  in
+  check
+    (match parsed_pref with
+    | Ok (Plan_constraint.Prefer [ Filter.Slot_kind Slot.Exercises; Filter.Slot_kind Slot.Lecture ])
+      -> true
+    | _ -> false)
+    "infix `prefer exercises > lecture` parses cleanly";
+
+  (* Weeks layout displays ALL clashing courses (no opaque +1 hiding them) *)
+  let weeks_str = render_str (snd (View.draw weeks_m (170, 52))) in
+  check (not (has_substr weeks_str "+1"))
+    "weeks calendar displays all clashing courses instead of hiding behind +1";
+
+  (* EQ-OPT removed from universal sample plan *)
+  check
+    (not (List.exists (fun x -> Code.to_string (code x) = "EQ-OPT") f0.cs))
+    "no synthetic transfer placeholder in default plan";
 
   print_endline "ui tests passed"

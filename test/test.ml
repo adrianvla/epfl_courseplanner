@@ -93,10 +93,11 @@ let () =
         Edit.Set_program
           Program.{ bachelor = "IN"; master = "SC"; minor = None; shared = w.available.shared };
         Edit.Set_constraints
-          (Plan_constraint.default_rules w.profile
+          (w.initial.constraints
           @ [
               Plan_constraint.
                 {
+                  label = None;
                   source = "exercises or start >= 10";
                   spec =
                     Result.get_ok
@@ -107,6 +108,7 @@ let () =
                 };
               Plan_constraint.
                 {
+                  label = None;
                   source = "not fri";
                   spec =
                     Result.get_ok

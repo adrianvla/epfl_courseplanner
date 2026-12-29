@@ -41,12 +41,13 @@ let start_filter query =
     parsed = Ok query;
   }
 
-let suggestions ?(constraints = false) world e =
+let suggestions ?profile ?(constraints = false) world e =
   match e.completion with
   | Some t -> t
-  | None -> Completion.suggest ~constraints world e.text e.caret
+  | None -> Completion.suggest ?profile ~constraints world e.text e.caret
 
-let update ?(constraints = false) world e action =
+let update ?profile ?(constraints = false) world e action =
+  let p = Option.value ~default:world.World.profile profile in
   let old = e in
   let e = { e with completion = None } in
   let n = String.length e.text in
@@ -63,7 +64,7 @@ let update ?(constraints = false) world e action =
   let parse_text text =
     Result.map
       (fun predicate -> { source = text; predicate })
-      (Filter_format.parse ~profile:world.World.profile world.World.categories text)
+      (Filter_format.parse ~profile:p world.World.categories text)
   in
   let replace i j s =
     let text = String.sub e.text 0 i ^ s ^ String.sub e.text j (n - j) in
@@ -77,7 +78,7 @@ let update ?(constraints = false) world e action =
   in
   match action with
   | Complete direction -> (
-      let t = suggestions ~constraints world old in
+      let t = suggestions ~profile:p ~constraints world old in
       match Completion.advance e.text e.caret direction t with
       | None -> e
       | Some (insert, completion) ->

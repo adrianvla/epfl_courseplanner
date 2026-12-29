@@ -382,7 +382,7 @@ let world ~config ~catalog ~rules ~plan =
           {
             courses;
             ratings;
-            constraints = Plan_constraint.default_rules profile;
+            constraints = Plan_constraint.default_rules ~degree_rules:rd.rules profile;
             program = profile.program;
             timeline = Profile.timeline_of profile;
           };

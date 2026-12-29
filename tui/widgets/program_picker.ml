@@ -1,8 +1,6 @@
 open Notty
 
-(* ══ in-TUI Section & Timeline Picker (S): configures active study plans (loaded
-   purely from config.sexp) AND student timeline (current semester, MA1 start,
-   horizon) so nothing is locked to any single student's schedule. ══ *)
+(* ══ in-TUI Section Picker (`S`) and Interactive Timeline & Merge Editor (`T`) ══ *)
 let bg = Theme.popup_bg
 
 let format_option (s : Program.section_info) =
@@ -17,95 +15,148 @@ let option_pills ~active (options : Program.section_info list) =
          else Canvas.text ~back:bg Theme.dim txt)
        options)
 
-let sem_pill ~selected (p : Profile.t) t note =
-  let label =
-    Printf.sprintf " ◂ %s (%s) ▸ " (Profile.tag p t) (Sem.to_string t)
-  in
-  let pill =
-    if selected then Canvas.text ~back:Theme.selected_bg Theme.accent_bold label
-    else Canvas.text ~back:bg Theme.strong label
-  in
-  I.(pill <|> Canvas.space ~back:bg 2 <|> Canvas.text ~back:bg Theme.dim note)
-
-let merge_label merges =
-  match List.find_opt (fun (_, ms) -> ms = merges) Profile.merge_presets with
-  | Some (lbl, _) -> lbl
-  | None ->
-      if merges = [] then "none (standard)"
-      else String.concat ", " (List.map Profile.merge_to_string merges)
-
 let overlay (f : Frame.t) row size screen =
   let prog = f.p.program in
   let avail = f.w.available in
   let minor_opts = avail.minors @ [ Program.{ id = "none"; label = "none" } ] in
   let minor_cur = Option.value ~default:"none" prog.minor in
   let row_cells i label value =
-    let sel = i = row in
+    let selected = i = row in
+    let ptr, ptr_attr = Paint.pointer ~focused:true ~selected in
     [
-      Canvas.Table.text ~back:bg ~attr:(if sel then Theme.accent_bold else Theme.dim)
-        (if sel then "▸" else " ");
-      Canvas.Table.text ~back:bg ~attr:(if sel then Theme.strong else Theme.dim) label;
+      Canvas.Table.text ~back:bg ~attr:ptr_attr ptr;
+      Canvas.Table.text ~back:bg ~attr:(if selected then Theme.strong else Theme.dim) label;
       Canvas.Table.cell value;
     ]
-  in
-  let ba_sems = Sem.index f.p.master_start - Sem.index f.p.bachelor_start in
-  let master_note =
-    if ba_sems = 6 then "standard (after BA6)"
-    else if ba_sems < 6 then Printf.sprintf "overlaps BA%d" (ba_sems + 1)
-    else Printf.sprintf "after %d BA semesters (e.g. BA%d)" ba_sems ba_sems
-  in
-  let first_planned = Sem.next f.p.now in
-  let merge_pill =
-    let txt = " ◂ " ^ merge_label f.p.merges ^ " ▸ " in
-    let pill =
-      if row = 6 then Canvas.text ~back:Theme.selected_bg Theme.accent_bold txt
-      else Canvas.text ~back:bg Theme.strong txt
-    in
-    I.(pill <|> Canvas.space ~back:bg 2 <|> Canvas.text ~back:bg Theme.dim "Autumn/Spring preserved")
   in
   let table_rows =
     [
       row_cells 0 "Bachelor" (option_pills ~active:prog.bachelor avail.bachelors);
       row_cells 1 "Master" (option_pills ~active:prog.master avail.masters);
       row_cells 2 "Minor" (option_pills ~active:minor_cur minor_opts);
-      row_cells 3 "Plan from"
-        (sem_pill ~selected:(row = 3) f.p first_planned "first plannable semester (BA3+)");
-      row_cells 4 "Master start"
-        (sem_pill ~selected:(row = 4) f.p f.p.master_start master_note);
-      row_cells 5 "Plan horizon"
-        (sem_pill ~selected:(row = 5) f.p f.p.horizon "last planned semester");
-      row_cells 6 "Merge sems" merge_pill;
     ]
   in
   let ws = Canvas.Table.widths table_rows in
   let rendered_rows = List.map (Canvas.Table.row ~back:bg ~gap:2 ws) table_rows in
-  let ribbon =
-    Profile.span f.p
-    |> List.map (fun t ->
-        let tag = Profile.tag f.p t in
-        let s = Sem.to_string t in
-        if Profile.is_future f.p t then Printf.sprintf "%s(%s)" tag s
-        else Printf.sprintf "%s[%s·done]" tag s)
-    |> String.concat " · "
-  in
   let in_prog = List.length (List.filter (Course.in_program prog) f.cs) in
   let info =
     Canvas.text ~back:bg Theme.dim
-      (Printf.sprintf "%s  ·  %d/%d courses in study plans"
+      (Printf.sprintf "%s  ·  %d/%d courses in study plans (blocks auto-mapped)"
          (Program.show prog) in_prog (List.length f.cs))
-  in
-  let timeline_preview =
-    I.(
-      Canvas.text ~back:bg Theme.dim "Semesters: "
-      <|> Canvas.text ~back:bg Theme.plain ribbon)
   in
   let footer =
     Canvas.hjoin ~sep:(Canvas.space ~back:bg 3)
       [
-        Paint.key_hint ~back:bg "↑↓" "setting";
-        Paint.key_hint ~back:bg "←→ / Space" "change";
+        Paint.key_hint ~back:bg "↑↓" "level";
+        Paint.key_hint ~back:bg "←→ / Space" "change section";
+        Paint.key_hint ~back:bg "T" "timeline & merges";
         Paint.key_hint ~back:bg "Enter / Esc" "done";
       ]
   in
-  let rows = rendered_rows @ [ I.void 0 1; timeline_preview; info ] in
-  Popup.overlay ~title:"Section & Timeline" ~footer ~max_width:96 size rows screen
+  let rows = rendered_rows @ [ I.void 0 1; info ] in
+  Popup.overlay ~title:"Section & Study Plan" ~footer ~max_width:94 size rows screen
+
+(* ── Interactive Timeline & Semester Merge Editor (`T`) ── *)
+let timeline_overlay (f : Frame.t) idx size screen =
+  let terms = Profile.span f.p in
+  let idx = Cursor.clamp ~len:(List.length terms) idx in
+  let ma_start = Profile.effective_master_start f.p in
+  let sem_card i t =
+    let sel = i = idx in
+    let tag = Profile.tag f.p t in
+    let season = Sem.to_string t ^ if Profile.is_future f.p t then "" else "·done" in
+    let w = max (Canvas.text_width tag) (Canvas.text_width season) + 2 in
+    let top_bg = if sel then Theme.selected_bg else bg in
+    let top_attr =
+      if sel then Theme.accent_bold
+      else if Profile.is_future f.p t then Theme.strong
+      else Theme.dim
+    in
+    let top =
+      Canvas.line_bg top_bg w
+        (I.hsnap ~align:`Middle w (Canvas.text ~back:top_bg top_attr tag))
+    in
+    let bot =
+      Canvas.line_bg bg w
+        (I.hsnap ~align:`Middle w (Canvas.text ~back:bg Theme.dim season))
+    in
+    let card = I.(top <-> bot) in
+    if i > 0 && Sem.compare t ma_start = 0 then
+      let div = I.(Canvas.text ~back:bg Theme.dim " │ " <-> Canvas.text ~back:bg Theme.dim " │ ") in
+      I.(div <|> card)
+    else card
+  in
+  let strip = Canvas.hjoin ~sep:(Canvas.space ~back:bg 1) (List.mapi sem_card terms) in
+  let selected_info =
+    match List.nth_opt terms idx with
+    | None -> Canvas.text ~back:bg Theme.dim "No semesters"
+    | Some t ->
+        let tag = Profile.tag f.p t in
+        let kind_s =
+          if Profile.is_future f.p t then "plannable" else "history (already taken)"
+        in
+        let season_s = Sem.season_name t ^ " " ^ string_of_int t.year in
+        let merge_hint =
+          match Profile.merge_with_offset f.p t ~same_season:false with
+          | Some ms ->
+              let m = List.hd (List.rev ms) in
+              Printf.sprintf "m: merge %s into %s"
+                (Profile.stage_to_string m.from_stage)
+                (Profile.stage_to_string m.into_stage)
+          | None -> "m: —"
+        in
+        let same_hint =
+          match Profile.merge_with_offset f.p t ~same_season:true with
+          | Some ms ->
+              let m = List.hd (List.rev ms) in
+              Printf.sprintf "M: same-season %s+%s"
+                (Profile.stage_to_string m.into_stage)
+                (Profile.stage_to_string m.from_stage)
+          | None -> "M: —"
+        in
+        I.vcat
+          [
+            I.hcat
+              [
+                Canvas.text ~back:bg Theme.accent_bold tag;
+                Canvas.text ~back:bg Theme.dim
+                  (Printf.sprintf "  (%s · %s · %d ECTS)" season_s kind_s
+                     (Plan.sem_ects f.cs t));
+              ];
+            Canvas.text ~back:bg Theme.plain
+              (Printf.sprintf "%s   ·   %s   ·   x: unmerge" merge_hint same_hint);
+          ]
+  in
+  let merges_line =
+    let txt =
+      if f.p.merges = [] then "none (standard BA3..BA6, MA1..MA4)"
+      else String.concat ", " (List.map Profile.merge_to_string f.p.merges)
+    in
+    I.(
+      Canvas.text ~back:bg Theme.dim "Active merges: "
+      <|> Canvas.text ~back:bg Theme.plain txt
+      <|> Canvas.text ~back:bg Theme.dim "   (Autumn/Spring seasons never change)")
+  in
+  let controls =
+    Canvas.hjoin ~sep:(Canvas.space ~back:bg 2)
+      [
+        Paint.key_hint ~back:bg "p" "plan from here";
+        Paint.key_hint ~back:bg "< >" "shift MA1";
+        Paint.key_hint ~back:bg "+ -" "horizon";
+        Paint.key_hint ~back:bg "r" "reset";
+        Paint.key_hint ~back:bg "u" "undo";
+      ]
+  in
+  let footer =
+    Canvas.hjoin ~sep:(Canvas.space ~back:bg 3)
+      [
+        Paint.key_hint ~back:bg "←→" "select sem";
+        Paint.key_hint ~back:bg "m/M" "merge next / same-season";
+        Paint.key_hint ~back:bg "x" "split";
+        Paint.key_hint ~back:bg "S" "sections";
+        Paint.key_hint ~back:bg "Esc" "done";
+      ]
+  in
+  let rows = [ strip; I.void 0 1; selected_info; I.void 0 1; merges_line; controls ] in
+  Popup.overlay ~title:"Timeline & Semester Merges (BA / MA)" ~footer ~max_width:96 size
+    rows screen

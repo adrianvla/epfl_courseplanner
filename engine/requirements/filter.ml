@@ -1,6 +1,7 @@
 (* Course predicate language: shared across catalogue filtering, degree rules,
-   and unified planning constraints. Orthogonal primitives with shared comparison
-   operators (ects, start, end, sem/before/after) and compartmentalized block/core forms. *)
+   and unified planning constraints.
+   Architecture: one AST [t], one [LOGIC] functor powering both 2-valued course
+   matching and 3-valued Kleene slot analysis, and one [exists_atom] combinator. *)
 open Course
 
 type field = Code | Name | Either
@@ -11,15 +12,16 @@ type target =
   | Sem_target of Sem.t
   | Course_target of Code.t
 
-(* Canonical grammar vocabulary shared by parser, highlighter, completion, and help. *)
-let keywords =
+(* ── single canonical vocabulary (shared by lexer, parser, highlighter, completion) ── *)
+let op_words = [ "and"; "or"; "not"; "implies" ]
+
+let field_words =
   [
-    "and";
-    "or";
-    "not";
-    "implies";
     "every";
     "any";
+    "every-slot";
+    "any-slot";
+    "all";
     "block";
     "core";
     "is";
@@ -44,36 +46,7 @@ let keywords =
     "name";
   ]
 
-let heads =
-  [
-    "all";
-    "any";
-    "not";
-    "implies";
-    "every-slot";
-    "any-slot";
-    "block";
-    "core";
-    "is";
-    "group";
-    "level";
-    "section";
-    "department";
-    "listed";
-    "season";
-    "status";
-    "ects";
-    "day";
-    "start";
-    "end";
-    "slot";
-    "sem";
-    "before";
-    "after";
-    "search";
-    "code";
-    "name";
-  ]
+let keywords = op_words @ field_words
 
 let literals =
   [
@@ -98,6 +71,7 @@ let literals =
     "in-section";
     "untimed";
   ]
+
 let comparisons = [ ("=", Eq); ("<", Lt); ("<=", Le); (">", Gt); (">=", Ge) ]
 let statuses = [ ("in", In); ("maybe", Maybe); ("out", Out); ("taken", Taken) ]
 let days = Slot.[ ("mon", Mon); ("tue", Tue); ("wed", Wed); ("thu", Thu); ("fri", Fri) ]
@@ -110,7 +84,6 @@ let level_names = [ "BA"; "MA"; "bachelor"; "master" ]
 let listed_names = [ "bachelor"; "master"; "minor" ]
 let season_names = [ "autumn"; "spring" ]
 
-(* Partition categories into compartmentalized namespaces for completion & help. *)
 let strip_prefix prefix s =
   if String.starts_with ~prefix s then
     Some (String.sub s (String.length prefix) (String.length s - String.length prefix))
@@ -126,8 +99,7 @@ let other_category_names (categories : Category.t list) =
   List.filter_map
     (fun (c : Category.t) ->
       let n = Category.name c.id in
-      if String.starts_with ~prefix:"block-" n || String.starts_with ~prefix:"core-" n
-      then None
+      if String.starts_with ~prefix:"block-" n || String.starts_with ~prefix:"core-" n then None
       else Some n)
     categories
 
@@ -142,21 +114,125 @@ type t =
   | Is of Category.id
   | Group of string
   | Level of Category.level
-  | Section of string  (** listed in this EPFL section, e.g. SC, IN, NX *)
-  | In_section  (** listed in the user's active bachelor/master/minor sections *)
-  | In_master  (** placed in a master semester *)
-  | On_day of Slot.day  (** has a weekly slot on this day *)
-  | Start of comparison * int  (** slot start-hour comparison (De Morgan dual) *)
-  | End of comparison * int  (** slot end-hour comparison (De Morgan dual) *)
-  | Slot_kind of Slot.kind  (** has a weekly slot of this kind *)
-  | Untimed  (** has no weekly timetable slots *)
-  | Every_slot of t  (** holds when evaluated against each individual slot *)
-  | Any_slot of t  (** holds for at least one individual slot *)
-  | Sem_cmp of comparison * target  (** scheduled semester compared to a term or course *)
+  | Section of string
+  | In_section
+  | In_master
+  | On_day of Slot.day
+  | Start of comparison * int
+  | End of comparison * int
+  | Slot_kind of Slot.kind
+  | Untimed
+  | Every_slot of t
+  | Any_slot of t
+  | Sem_cmp of comparison * target
   | All of t list
   | Any of t list
   | Not of t
 
+(* ── generic AST combinators (eliminates boilerplate recursive walks) ── *)
+let rec exists_atom p = function
+  | All fs | Any fs -> List.exists (exists_atom p) fs
+  | Not f | Every_slot f | Any_slot f -> exists_atom p f
+  | atom -> p atom
+
+let rec collect_atoms f = function
+  | All fs | Any fs -> List.concat_map (collect_atoms f) fs
+  | Not g | Every_slot g | Any_slot g -> collect_atoms f g
+  | atom -> f atom
+
+let has_slot_atom =
+  exists_atom (function
+    | On_day _ | Slot_kind _ | Start _ | End _ -> true
+    | _ -> false)
+
+let has_universal_bound =
+  exists_atom (function
+    | Start ((Ge | Gt), _) | End ((Le | Lt), _) -> true
+    | _ -> false)
+
+let rec is_slot_quantified = function
+  | Every_slot _ | Any_slot _ -> true
+  | Not f -> is_slot_quantified f
+  | _ -> false
+
+let lift_slot_constraint f =
+  if has_slot_atom f && not (is_slot_quantified f) then Every_slot f else f
+
+let implies a b =
+  let body = Any [ Not a; b ] in
+  if (has_slot_atom a || has_slot_atom b) && not (is_slot_quantified a || is_slot_quantified b)
+  then Every_slot body
+  else body
+
+let smart_or fs =
+  let body = Any fs in
+  if
+    List.exists has_universal_bound fs
+    && List.exists has_slot_atom fs
+    && not (List.exists is_slot_quantified fs)
+  then Every_slot body
+  else body
+
+let smart_not f =
+  match f with
+  | All fs when List.length fs >= 2 && List.for_all has_slot_atom fs -> Every_slot (Not f)
+  | _ -> Not f
+
+let errors categories =
+  collect_atoms (function
+    | Is id when not (List.exists (fun (c : Category.t) -> c.id = id) categories) ->
+        [ "unknown category " ^ Category.name id ]
+    | Group g when not (List.exists (fun (c : Category.t) -> c.group = Some g) categories) ->
+        [ "no category is in group " ^ g ]
+    | _ -> [])
+
+(* ── LOGIC functor: one evaluator skeleton for 2-valued Bool and 3-valued Kleene ── *)
+module type LOGIC = sig
+  type t
+
+  val not_ : t -> t
+  val and_ : t list -> t
+  val or_ : t list -> t
+end
+
+module Bool_logic : LOGIC with type t = bool = struct
+  type t = bool
+
+  let not_ = not
+  let and_ = List.for_all Fun.id
+  let or_ = List.exists Fun.id
+end
+
+module Kleene_logic : LOGIC with type t = bool option = struct
+  type t = bool option
+
+  let not_ = Option.map not
+
+  let and_ vs =
+    if List.exists (( = ) (Some false)) vs then Some false
+    else if List.for_all (( = ) (Some true)) vs then Some true
+    else None
+
+  let or_ vs =
+    if List.exists (( = ) (Some true)) vs then Some true
+    else if List.for_all (( = ) (Some false)) vs then Some false
+    else None
+end
+
+module Make_eval (L : LOGIC) = struct
+  let rec eval ~quant ~atom = function
+    | Not f -> L.not_ (eval ~quant ~atom f)
+    | All fs -> L.and_ (List.map (eval ~quant ~atom) fs)
+    | Any fs -> L.or_ (List.map (eval ~quant ~atom) fs)
+    | Every_slot f -> quant `Every f
+    | Any_slot f -> quant `Any f
+    | a -> atom a
+end
+
+module Eval_bool = Make_eval (Bool_logic)
+module Eval_kleene = Make_eval (Kleene_logic)
+
+(* ── shared scalar helpers ── *)
 let contains needle text =
   let text = String.lowercase_ascii text and n = String.length needle in
   let rec go i =
@@ -177,9 +253,6 @@ let compare_int = function
   | Gt -> ( > )
   | Ge -> ( >= )
 
-(* Universal for lower/upper bounds (>= / > on start, <= / < on end),
-   existential for violations (< / <= on start, > / >= on end) so
-   not (start < 9) == (start >= 9) and not (end > 18) == (end <= 18). *)
 let match_start op h (slots : Slot.t list) =
   match op with
   | Ge | Gt -> List.for_all (fun (s : Slot.t) -> compare_int op s.start h) slots
@@ -190,192 +263,156 @@ let match_end op h (slots : Slot.t list) =
   | Le | Lt -> List.for_all (fun (s : Slot.t) -> compare_int op s.stop h) slots
   | Gt | Ge | Eq -> List.exists (fun (s : Slot.t) -> compare_int op s.stop h) slots
 
-let rec has_slot_atom = function
-  | On_day _ | Slot_kind _ | Start _ | End _ -> true
-  | All fs | Any fs -> List.exists has_slot_atom fs
-  | Not f | Every_slot f | Any_slot f -> has_slot_atom f
-  | _ -> false
-
-let rec has_universal_bound = function
-  | Start ((Ge | Gt), _) | End ((Le | Lt), _) -> true
-  | All fs | Any fs -> List.exists has_universal_bound fs
-  | Not f | Every_slot f | Any_slot f -> has_universal_bound f
-  | _ -> false
-
-let rec is_slot_quantified = function
-  | Every_slot _ | Any_slot _ -> true
-  | Not f -> is_slot_quantified f
-  | _ -> false
-
-(* Lift a constraint predicate over every individual timetable slot when it
-   mentions slot properties, so students write [exercises or start >= 10] or
-   [(lab or lecture) -> start >= 10] directly without explicit quantifiers. *)
-let lift_slot_constraint f =
-  if has_slot_atom f && not (is_slot_quantified f) then Every_slot f else f
-
-(* Smart implication: binds per-slot automatically when either side talks about slots. *)
-let implies a b =
-  let body = Any [ Not a; b ] in
-  if (has_slot_atom a || has_slot_atom b) && not (is_slot_quantified a || is_slot_quantified b)
-  then Every_slot body
-  else body
-
-(* Smart disjunction for infix [A or B]: when mixing a universal time bound
-   (e.g. [start >= 10]) with a slot property (e.g. [exercises]), bind per-slot so
-   [exercises or start >= 10] behaves identically in filters and constraints. *)
-let smart_or fs =
-  let body = Any fs in
-  if
-    List.exists has_universal_bound fs
-    && List.exists has_slot_atom fs
-    && not (List.exists is_slot_quantified fs)
-  then Every_slot body
-  else body
-
-(* Smart negation for infix [not (A and B)] when negating a multi-slot conjunction
-   like [not (fri and lab)] so it means "no slot is a Friday lab". *)
-let smart_not f =
-  match f with
-  | All fs when List.length fs >= 2 && List.for_all has_slot_atom fs ->
-      Every_slot (Not f)
-  | _ -> Not f
-
 let target_sem idx = function
   | Sem_target t -> Some t
   | Course_target c -> Option.bind (Code.Map.find_opt c idx) slot
 
+(* ── 2-valued course evaluation (catalogue filter, degree rules, constraints) ── *)
 let rec matches ?(idx = Code.Map.empty) (p : Profile.t) f x =
-  match f with
-  | Search (field, query) ->
-      let has = contains (String.lowercase_ascii query) in
-      (field <> Name && has (Code.to_string (code x)))
-      || (field <> Code && has x.info.name)
-  | Department d ->
-      String.starts_with
-        ~prefix:(String.uppercase_ascii d ^ "-")
-        (Code.to_string (code x))
-  | Listed l -> List.mem l x.info.listed
-  | Season s -> List.mem s x.info.offer.seasons
-  | Status s -> status x.choice = s
-  | Credits (op, n) -> compare_int op (ects x) n
-  | Compulsory -> x.counts.compulsory
-  | Is id -> x.counts.id = id
-  | Group g -> x.counts.group = Some g
-  | Level l -> x.counts.level = l
-  | Section s ->
-      let s = String.uppercase_ascii s in
-      List.exists (fun (r : plan_ref) -> String.uppercase_ascii r.section = s) x.info.plans
-  | In_section -> in_program p.program x
-  | In_master -> Option.fold ~none:false ~some:(Profile.is_master p) (slot x)
-  | On_day d -> List.exists (fun (s : Slot.t) -> s.day = d) x.info.slots
-  | Start (op, h) -> match_start op h x.info.slots
-  | End (op, h) -> match_end op h x.info.slots
-  | Slot_kind k -> List.exists (fun (s : Slot.t) -> s.kind = k) x.info.slots
-  | Untimed -> x.info.slots = []
-  | Every_slot f ->
-      if x.info.slots = [] then matches ~idx p f x
-      else
-        List.for_all
-          (fun s -> matches ~idx p f { x with info = { x.info with slots = [ s ] } })
-          x.info.slots
-  | Any_slot f ->
-      List.exists
-        (fun s -> matches ~idx p f { x with info = { x.info with slots = [ s ] } })
-        x.info.slots
-  | Sem_cmp (op, tgt) -> (
-      match (slot x, target_sem idx tgt) with
-      | Some a, Some b -> compare_int op (Sem.index a) (Sem.index b)
-      | _ -> false)
-  | All fs -> List.for_all (fun f -> matches ~idx p f x) fs
-  | Any fs -> List.exists (fun f -> matches ~idx p f x) fs
-  | Not f -> not (matches ~idx p f x)
+  let with_slot s = { x with info = { x.info with slots = [ s ] } } in
+  let quant mode g =
+    match mode with
+    | `Every ->
+        if x.info.slots = [] then matches ~idx p g x
+        else List.for_all (fun s -> matches ~idx p g (with_slot s)) x.info.slots
+    | `Any -> List.exists (fun s -> matches ~idx p g (with_slot s)) x.info.slots
+  in
+  let atom = function
+    | Search (field, query) ->
+        let has = contains (String.lowercase_ascii query) in
+        (field <> Name && has (Code.to_string (code x)))
+        || (field <> Code && has x.info.name)
+    | Department d ->
+        String.starts_with
+          ~prefix:(String.uppercase_ascii d ^ "-")
+          (Code.to_string (code x))
+    | Listed l -> List.mem l x.info.listed
+    | Season s -> List.mem s x.info.offer.seasons
+    | Status s -> status x.choice = s
+    | Credits (op, n) -> compare_int op (ects x) n
+    | Compulsory -> x.counts.compulsory
+    | Is id -> x.counts.id = id
+    | Group g -> x.counts.group = Some g
+    | Level l -> x.counts.level = l
+    | Section s ->
+        let s = String.uppercase_ascii s in
+        List.exists (fun (r : plan_ref) -> String.uppercase_ascii r.section = s) x.info.plans
+    | In_section -> in_program p.program x
+    | In_master -> Option.fold ~none:false ~some:(Profile.is_master p) (slot x)
+    | On_day d -> List.exists (fun (s : Slot.t) -> s.day = d) x.info.slots
+    | Start (op, h) -> match_start op h x.info.slots
+    | End (op, h) -> match_end op h x.info.slots
+    | Slot_kind k -> List.exists (fun (s : Slot.t) -> s.kind = k) x.info.slots
+    | Untimed -> x.info.slots = []
+    | Sem_cmp (op, tgt) -> (
+        match (slot x, target_sem idx tgt) with
+        | Some a, Some b -> compare_int op (Sem.index a) (Sem.index b)
+        | _ -> false)
+    | All _ | Any _ | Not _ | Every_slot _ | Any_slot _ -> false
+  in
+  Eval_bool.eval ~quant ~atom f
 
-(* Sound three-valued Kleene evaluation of a course predicate at a single calendar
-   slot (semester, day, [start..stop], optional kind).
-   - [Some false] guarantees any course in [sem] with this slot fails [matches].
-   - [Some true] guarantees any course in [sem] with this slot satisfies [matches].
-   - [None] means the outcome depends on other slots or non-calendar course metadata. *)
-let kleene_and vs =
-  if List.exists (( = ) (Some false)) vs then Some false
-  else if List.for_all (( = ) (Some true)) vs then Some true
-  else None
-
-let kleene_or vs =
-  if List.exists (( = ) (Some true)) vs then Some true
-  else if List.for_all (( = ) (Some false)) vs then Some false
-  else None
-
-(* Exact three-valued evaluation inside [Every_slot] / [Any_slot], where all slot
-   atoms refer to the single bound slot [(d, start..stop, kind)]. *)
-let rec eval_single_slot ?(idx = Code.Map.empty) ?sem ?kind (p : Profile.t)
-    (d : Slot.day) ~start ~stop = function
-  | On_day d' -> Some (d = d')
-  | Slot_kind k -> Option.map (fun k' -> k = k') kind
-  | Untimed -> Some false
-  | Start (op, h) -> Some (compare_int op start h)
-  | End (op, h) -> Some (compare_int op stop h)
+(* ── 3-valued Kleene calendar-slot evaluation (shared by forbidden zones & slot conflicts) ── *)
+let shared_sem_atom ~idx ?sem p = function
   | Sem_cmp (op, tgt) -> (
       match (sem, target_sem idx tgt) with
       | Some a, Some b -> Some (compare_int op (Sem.index a) (Sem.index b))
       | _ -> None)
   | In_master -> Option.map (Profile.is_master p) sem
   | Season s -> Option.map (fun (t : Sem.t) -> t.season = s) sem
-  | Every_slot f | Any_slot f ->
-      eval_single_slot ~idx ?sem ?kind p d ~start ~stop f
-  | Not f -> Option.map not (eval_single_slot ~idx ?sem ?kind p d ~start ~stop f)
-  | All fs -> kleene_and (List.map (eval_single_slot ~idx ?sem ?kind p d ~start ~stop) fs)
-  | Any fs -> kleene_or (List.map (eval_single_slot ~idx ?sem ?kind p d ~start ~stop) fs)
-  | Search _ | Department _ | Listed _ | Status _ | Credits _ | Compulsory | Is _
-  | Group _ | Level _ | Section _ | In_section ->
-      None
+  | _ -> None
 
-let rec eval_time ?(idx = Code.Map.empty) ?sem ?kind (p : Profile.t) (d : Slot.day)
-    ~start ~stop = function
-  | On_day d' -> if d = d' then Some true else None
-  | Slot_kind k -> (
-      match kind with
-      | Some k' when k = k' -> Some true
-      | _ -> None)
-  | Untimed -> (
-      match kind with
-      | Some _ -> Some false
-      | None -> None)
-  | Start (op, h) -> (
-      match op with
-      | Ge | Gt -> if not (compare_int op start h) then Some false else None
-      | Lt | Le | Eq -> if compare_int op start h then Some true else None)
-  | End (op, h) -> (
-      match op with
-      | Le | Lt -> if not (compare_int op stop h) then Some false else None
-      | Gt | Ge | Eq -> if compare_int op stop h then Some true else None)
-  | Every_slot f -> (
-      match eval_single_slot ~idx ?sem ?kind p d ~start ~stop f with
-      | Some false -> Some false
-      | Some true | None -> None)
-  | Any_slot f -> (
-      match eval_single_slot ~idx ?sem ?kind p d ~start ~stop f with
-      | Some true -> Some true
-      | Some false | None -> None)
-  | Sem_cmp (op, tgt) -> (
-      match (sem, target_sem idx tgt) with
-      | Some a, Some b -> Some (compare_int op (Sem.index a) (Sem.index b))
-      | _ -> None)
-  | In_master -> Option.map (Profile.is_master p) sem
-  | Season s -> Option.map (fun (t : Sem.t) -> t.season = s) sem
-  | Not f -> Option.map not (eval_time ~idx ?sem ?kind p d ~start ~stop f)
-  | All fs -> kleene_and (List.map (eval_time ~idx ?sem ?kind p d ~start ~stop) fs)
-  | Any fs -> kleene_or (List.map (eval_time ~idx ?sem ?kind p d ~start ~stop) fs)
-  | Search _ | Department _ | Listed _ | Status _ | Credits _ | Compulsory | Is _
-  | Group _ | Level _ | Section _ | In_section ->
-      None
+let rec eval_single_slot ~idx ?sem ?kind p d ~start ~stop f =
+  let quant _ g = eval_single_slot ~idx ?sem ?kind p d ~start ~stop g in
+  let atom = function
+    | On_day d' -> Some (d = d')
+    | Slot_kind k -> Option.map (fun k' -> k = k') kind
+    | Untimed -> Some false
+    | Start (op, h) -> Some (compare_int op start h)
+    | End (op, h) -> Some (compare_int op stop h)
+    | a -> shared_sem_atom ~idx ?sem p a
+  in
+  Eval_kleene.eval ~quant ~atom f
 
-(* Rules, interactive filters, and constraints refer to the same categories. *)
-let rec errors categories = function
-  | Is id when not (List.exists (fun (c : Category.t) -> c.id = id) categories) ->
-      [ "unknown category " ^ Category.name id ]
-  | Group g when not (List.exists (fun (c : Category.t) -> c.group = Some g) categories)
-    ->
-      [ "no category is in group " ^ g ]
-  | All fs | Any fs -> List.concat_map (errors categories) fs
-  | Not f | Every_slot f | Any_slot f -> errors categories f
-  | _ -> []
+let eval_time ?(idx = Code.Map.empty) ?sem ?kind (p : Profile.t) (d : Slot.day)
+    ~start ~stop f =
+  let quant mode g =
+    match (mode, eval_single_slot ~idx ?sem ?kind p d ~start ~stop g) with
+    | `Every, Some false -> Some false
+    | `Any, Some true -> Some true
+    | _ -> None
+  in
+  let atom = function
+    | On_day d' -> if d = d' then Some true else None
+    | Slot_kind k -> (
+        match kind with
+        | Some k' when k = k' -> Some true
+        | _ -> None)
+    | Untimed -> Option.map (fun _ -> false) kind
+    | Start ((Ge | Gt) as op, h) -> if not (compare_int op start h) then Some false else None
+    | Start (op, h) -> if compare_int op start h then Some true else None
+    | End ((Le | Lt) as op, h) -> if not (compare_int op stop h) then Some false else None
+    | End (op, h) -> if compare_int op stop h then Some true else None
+    | a -> shared_sem_atom ~idx ?sem p a
+  in
+  Eval_kleene.eval ~quant ~atom f
+
+(* ── canonical infix pretty-printer ── *)
+let comp_to_string = function
+  | Eq -> "="
+  | Lt -> "<"
+  | Le -> "<="
+  | Gt -> ">"
+  | Ge -> ">="
+
+let rec to_infix = function
+  | Search (Either, q) -> Printf.sprintf "search %S" q
+  | Search (Code, q) -> "code " ^ q
+  | Search (Name, q) -> Printf.sprintf "name %S" q
+  | Department d -> "dept " ^ d
+  | Listed In_bachelor -> "listed bachelor"
+  | Listed In_master -> "listed master"
+  | Listed In_minor -> "listed minor"
+  | Season Sem.Autumn -> "autumn"
+  | Season Sem.Spring -> "spring"
+  | Status In -> "in"
+  | Status Maybe -> "maybe"
+  | Status Out -> "out"
+  | Status Taken -> "taken"
+  | Credits (op, n) -> Printf.sprintf "ects %s %d" (comp_to_string op) n
+  | Compulsory -> "compulsory"
+  | Is id -> (
+      let s = Category.name id in
+      match strip_prefix "block-" s with
+      | Some b -> "block " ^ b
+      | None -> (
+          match strip_prefix "core-" s with
+          | Some c -> "core " ^ c
+          | None -> "is " ^ s))
+  | Group "core" -> "core"
+  | Group g -> "group " ^ g
+  | Level Category.Bachelor -> "BA"
+  | Level Category.Master -> "MA"
+  | Section s -> "section " ^ s
+  | In_section -> "in-section"
+  | In_master -> "in-master"
+  | On_day d -> String.lowercase_ascii (Slot.day_name d)
+  | Start (op, h) -> Printf.sprintf "start %s %d" (comp_to_string op) h
+  | End (op, h) -> Printf.sprintf "end %s %d" (comp_to_string op) h
+  | Slot_kind Slot.Lecture -> "lecture"
+  | Slot_kind Slot.Exercises -> "exercises"
+  | Slot_kind Slot.Lab -> "lab"
+  | Untimed -> "untimed"
+  | Every_slot f -> Printf.sprintf "every (%s)" (to_infix f)
+  | Any_slot f -> Printf.sprintf "any (%s)" (to_infix f)
+  | Sem_cmp (Lt, Sem_target t) -> "before " ^ Sem.to_string t
+  | Sem_cmp (Gt, Sem_target t) -> "after " ^ Sem.to_string t
+  | Sem_cmp (op, Sem_target t) ->
+      Printf.sprintf "sem %s %s" (comp_to_string op) (Sem.to_string t)
+  | Sem_cmp (Lt, Course_target c) -> "before " ^ Code.to_string c
+  | Sem_cmp (Gt, Course_target c) -> "after " ^ Code.to_string c
+  | Sem_cmp (op, Course_target c) ->
+      Printf.sprintf "sem %s %s" (comp_to_string op) (Code.to_string c)
+  | Not f -> "not (" ^ to_infix f ^ ")"
+  | All fs -> String.concat " and " (List.map to_infix fs)
+  | Any fs -> String.concat " or " (List.map to_infix fs)

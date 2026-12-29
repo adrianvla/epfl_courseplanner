@@ -5,6 +5,8 @@ open Notty
 (* ── surfaces ── *)
 let surface = A.empty
 let selected_bg = A.(bg (gray 4))
+let passive_selected_bg = A.(bg (gray 2))
+let cursor_bg ~focused = if focused then selected_bg else passive_selected_bg
 let bar_bg = A.(bg (gray 2))
 let popup_bg = A.(bg (gray 2))
 let popup_border = A.(fg (gray 9))
@@ -91,15 +93,6 @@ let of_slot_selected : Slot.kind -> A.t = function
   | Exercises -> slot_exercises_selected
   | Lab -> slot_lab_selected
 
-let of_constraint_status : Constraint.status -> A.t = function
-  | Satisfied -> good
-  | Advisory -> warn
-  | Violated -> bad
-
-let of_constraint_kind : Constraint.kind -> A.t = function
-  | Hard -> accent
-  | Soft -> dim
-
 let of_severity : Check.severity -> A.t = function
   | Blocking -> bad
   | Advisory -> warn
@@ -108,6 +101,12 @@ let of_health : Health.level -> A.t = function
   | Ok -> plain
   | Shaky -> warn
   | Broken -> bad
+
+(* Single canonical funnel for candidate semester-slot fit (catalogue dots & inspector). *)
+let of_slot_fit : Placement.slot_fit -> A.t = function
+  | Fit_ok -> good
+  | Fit_warn -> warn
+  | Fit_bad -> A.(fg red ++ st bold)
 
 let of_load ?(quiet_ok = false) ~max n =
   match max with
@@ -125,7 +124,7 @@ let of_choice : Course.choice -> A.t = function
   | Want { sure = false; _ } | Took (_, Passed) | Out -> dim
   | Took (_, Failed) -> bad
 
-let of_token (kind : Filter_syntax.kind) word =
+let of_token (kind : Expr_lexer.kind) word =
   let lw = String.lowercase_ascii word in
   match kind with
   | Open | Close -> warn

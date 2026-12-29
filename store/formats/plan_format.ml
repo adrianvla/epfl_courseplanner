@@ -185,13 +185,20 @@ let edits_doc ~profile ~categories ~shared ~known doc =
           (Some
              (Edit.Set_timeline
                 Profile.{ bachelor_start; master_start; now; horizon; merges }))
-    | "constraint", [ k; en; expr ] -> (
+    | "constraint", k :: en :: expr :: rest when List.length rest <= 1 -> (
         let* hard = enum [ ("hard", true); ("soft", false) ] k in
         let* enabled = enum [ ("on", true); ("off", false) ] en in
         let* source = atom expr in
+        let* label =
+          match rest with
+          | [] -> Ok None
+          | [ l ] -> map Option.some atom l
+          | _ -> Ok None
+        in
         match Filter_format.parse_constraint ~profile categories source with
         | Ok spec ->
-            rules_acc := !rules_acc @ [ Plan_constraint.{ source; spec; hard; enabled } ];
+            rules_acc :=
+              !rules_acc @ [ Plan_constraint.{ label; source; spec; hard; enabled } ];
             Ok None
         | Error msg -> fail expr "invalid constraint %S: %s" source msg)
     | _ ->

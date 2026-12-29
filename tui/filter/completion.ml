@@ -1,4 +1,4 @@
-open Filter_syntax
+open Expr_lexer
 
 type t = {
   first : int;
@@ -54,6 +54,7 @@ let constraint_starters =
   [
     "max-load";
     "no-clash";
+    "prefer";
     "prereqs-met";
     "recommended-met";
     "offered";
@@ -66,7 +67,8 @@ let connectives = [ "and"; "or"; "->" ]
 
 let unique xs = List.sort_uniq String.compare xs
 
-let candidates_for (world : World.t) ~constraints prev_tokens =
+let candidates_for ?profile (world : World.t) ~constraints prev_tokens =
+  let p = Option.value ~default:world.profile profile in
   let cs = world.initial.courses in
   let codes () = List.map (fun x -> Code.to_string (Course.code x)) cs in
   let starters = if constraints then constraint_starters else expr_starters in
@@ -76,9 +78,7 @@ let candidates_for (world : World.t) ~constraints prev_tokens =
     |> List.rev
     |> List.map (fun tk -> String.lowercase_ascii tk.word)
   in
-  let sems () =
-    List.map (Profile.short_tag world.profile) (Profile.span world.profile)
-  in
+  let sems () = List.map (Profile.short_tag p) (Profile.span p) in
   let depts () =
     codes ()
     |> List.filter_map (fun c ->
@@ -107,6 +107,7 @@ let candidates_for (world : World.t) ~constraints prev_tokens =
   | "slot" :: _ | "=" :: "slot" :: _ -> Filter.slot_kind_names
   | "max-load" :: _ -> [ "30"; "36"; "40"; "42" ]
   | "no-clash" :: _ -> [ "lecture"; "lab"; "exercises"; "not" ] @ expr_starters
+  | "prefer" :: _ -> [ "lecture"; "lab"; "exercises"; "block"; "core" ] @ expr_starters
   | ("at-least" | "at-most") :: _ -> [ "6"; "8"; "10"; "22"; "24"; "30"; "36" ]
   | _ :: ("at-least" | "at-most") :: _ -> [ "ects"; "distinct" ]
   | ("ects" | "distinct") :: _ :: ("at-least" | "at-most") :: _ -> expr_starters
@@ -124,7 +125,7 @@ let candidates_for (world : World.t) ~constraints prev_tokens =
       |> unique
   | _ -> connectives
 
-let suggest ?(constraints = false) world text caret =
+let suggest ?profile ?(constraints = false) world text caret =
   let toks = tokens text in
   let active =
     List.find_opt
@@ -142,7 +143,7 @@ let suggest ?(constraints = false) world text caret =
     | None -> (caret, caret, List.filter (fun t -> t.stop <= caret) toks)
   in
   let prefix = String.lowercase_ascii (String.sub text first (caret - first)) in
-  let candidates = candidates_for world ~constraints prev_tokens in
+  let candidates = candidates_for ?profile world ~constraints prev_tokens in
   let choices =
     candidates
     |> List.filter (fun s ->
@@ -176,11 +177,8 @@ let advance text caret direction t =
           && direction > 0
         then (prefix, None)
         else
-          let i =
-            (Option.value ~default:(if direction > 0 then -1 else 0) t.index
-            + direction + n)
-            mod n
-          in
+          let base = Option.value ~default:(if direction > 0 then -1 else 0) t.index in
+          let i = Cursor.cycle ~len:n direction base in
           (List.nth t.choices i, Some i)
       in
       let needs_space =

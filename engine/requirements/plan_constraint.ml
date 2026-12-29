@@ -1,24 +1,32 @@
 (* Unified planning constraint model: every constraint in the app — whether a
-   course predicate like (no-before 9), a semester credit cap like (max-load 42),
-   prereq/offering checks, or a credit-target rule — is ONE uniform, editable,
-   toggleable, filterable value. *)
+   course predicate like (start >= 9), a semester credit cap (max-load 42),
+   clash rule (no-clash ...), calendar override funnel (prefer A > B > C),
+   prereq/offering check, or degree credit target — is ONE uniform value. *)
 open Course
 
 type spec =
   | Forall of Filter.t  (** every chosen future course must satisfy this predicate *)
   | Max_load of int  (** every future semester has ECTS <= n *)
   | No_clash of Filter.t  (** no overlapping counted slots matching this slot filter *)
+  | Prefer of Filter.t list
+      (** calendar layering/override funnel: earlier predicates win overlapping cells *)
   | Degree_rule of { bound : Rules.bound; measure : Rules.measure }
   | Prereqs_met  (** every required prerequisite taken strictly before *)
   | Recommended_met  (** every recommended prerequisite taken strictly before *)
   | Offered  (** every chosen course placed in a valid offered semester *)
 
 type t = {
+  label : string option;  (** optional display name, e.g. "BA · Block A" for degree rules *)
   source : string;
   spec : spec;
   hard : bool;
   enabled : bool;
 }
+
+let make ?label ?(hard = false) ?(enabled = true) ~source spec =
+  { label; source; spec; hard; enabled }
+
+let display_name (r : t) = Option.value ~default:r.source r.label
 
 type status = Satisfied | Advisory | Violated | Disabled
 
@@ -30,15 +38,41 @@ type eval = {
   problems : Check.problem list;
 }
 
-let constraint_heads = [ "max-load"; "no-clash"; "at-least"; "at-most" ]
+let constraint_heads = [ "max-load"; "no-clash"; "prefer"; "at-least"; "at-most" ]
 let constraint_literals = [ "prereqs-met"; "recommended-met"; "offered"; "no-clash" ]
+
+let default_prefer =
+  Filter.[ Slot_kind Slot.Lecture; Slot_kind Slot.Lab; Slot_kind Slot.Exercises ]
+
+let effective_prefer (rules : t list) =
+  let custom =
+    List.concat_map
+      (fun (r : t) ->
+        match r.spec with
+        | Prefer ps when r.enabled -> ps
+        | _ -> [])
+      rules
+  in
+  if custom = [] then default_prefer else custom
+
+(* Rank an entry against an ordered preference funnel [ps]: lower index = higher priority. *)
+let prefer_rank (p : Profile.t) (idx : Course.t Code.Map.t) (ps : Filter.t list)
+    (e : Week.entry) =
+  match Code.Map.find_opt e.code idx with
+  | None -> List.length ps
+  | Some x ->
+      let view = { x with info = { x.info with slots = [ e.slot ] } } in
+      let rec go i = function
+        | [] -> i
+        | pred :: rest -> if Filter.matches ~idx p pred view then i else go (i + 1) rest
+      in
+      go 0 ps
 
 let is_clash_rule (r : t) =
   match r.spec with
   | No_clash _ -> true
   | _ -> false
 
-(* Single-slot relevance predicate for a [No_clash pred] constraint. *)
 let clash_relevant (p : Profile.t) (idx : Course.t Code.Map.t) (pred : Filter.t)
     (e : Week.entry) =
   match Code.Map.find_opt e.code idx with
@@ -46,8 +80,6 @@ let clash_relevant (p : Profile.t) (idx : Course.t Code.Map.t) (pred : Filter.t)
   | Some x ->
       Filter.matches ~idx p pred { x with info = { x.info with slots = [ e.slot ] } }
 
-(* Combined relevance predicate across all enabled [No_clash] constraints in a plan.
-   Returns [None] if the user disabled/removed all [no-clash] constraints. *)
 let active_clash_preds (rules : t list) =
   List.filter_map
     (fun (r : t) ->
@@ -60,47 +92,56 @@ let cell_clashes_for (p : Profile.t) (idx : Course.t Code.Map.t) (pred : Filter.
     (entries : Week.entry list) =
   Week.clash ~relevant:(clash_relevant p idx pred) entries
 
-let default_rules (p : Profile.t) =
+let of_degree_rule (r : Rules.t) : t =
+  let sec_short =
+    match String.lowercase_ascii r.section with
+    | "bachelor" -> "BA"
+    | "master" -> "MA"
+    | _ -> r.section
+  in
+  let b_word, n =
+    match r.bound with
+    | Rules.At_least k -> ("at-least", k)
+    | Rules.At_most k -> ("at-most", k)
+  in
+  let m_word, f =
+    match r.measure with
+    | Rules.Ects f -> ("ects", f)
+    | Rules.Distinct f -> ("distinct", f)
+  in
+  let expr = Filter.to_infix f in
+  let wrapped = if String.contains expr ' ' then "(" ^ expr ^ ")" else expr in
+  {
+    label = Some (Printf.sprintf "%s · %s" sec_short r.what);
+    source = Printf.sprintf "%s %d %s %s" b_word n m_word wrapped;
+    spec = Degree_rule { bound = r.bound; measure = r.measure };
+    hard = true;
+    enabled = true;
+  }
+
+let default_rules ?(degree_rules = []) (p : Profile.t) =
   (match p.max_load with
   | Some cap ->
-      [
-        {
-          source = Printf.sprintf "max-load %d" cap;
-          spec = Max_load cap;
-          hard = true;
-          enabled = true;
-        };
-      ]
+      [ make ~hard:true ~source:(Printf.sprintf "max-load %d" cap) (Max_load cap) ]
   | None -> [])
   @ [
-      { source = "no-clash"; spec = No_clash (Filter.All []); hard = false; enabled = true };
-      { source = "prereqs-met"; spec = Prereqs_met; hard = true; enabled = true };
-      { source = "offered"; spec = Offered; hard = true; enabled = true };
-      {
-        source = "recommended-met";
-        spec = Recommended_met;
-        hard = false;
-        enabled = true;
-      };
+      make ~source:"no-clash" (No_clash (Filter.All []));
+      make ~source:"prefer lecture > lab > exercises" (Prefer default_prefer);
+      make ~hard:true ~source:"prereqs-met" Prereqs_met;
+      make ~hard:true ~source:"offered" Offered;
+      make ~source:"recommended-met" Recommended_met;
     ]
+  @ List.map of_degree_rule degree_rules
 
 (* Effective semester cap used by the scheduler: tightest enabled hard (max-load N),
-   or None (uncapped) if user disabled/removed all hard max-load rules. *)
+   or None (uncapped) if the user disabled/removed all hard max-load rules. *)
 let effective_max_load ~fallback (rules : t list) =
   let has_any =
-    List.exists
-      (fun r ->
-        match r.spec with
-        | Max_load _ -> true
-        | _ -> false)
-      rules
+    List.exists (fun r -> match r.spec with Max_load _ -> true | _ -> false) rules
   in
   let active =
     List.filter_map
-      (fun r ->
-        match r.spec with
-        | Max_load n when r.enabled && r.hard -> Some n
-        | _ -> None)
+      (fun r -> match r.spec with Max_load n when r.enabled && r.hard -> Some n | _ -> None)
       rules
   in
   match active with
@@ -116,6 +157,39 @@ let is_checked_course (p : Profile.t) (x : Course.t) =
 
 let make_problem (r : t) code text =
   if r.hard then Check.blocking code text else Check.advisory code text
+
+let ok_eval ?(detail = "ok") rule =
+  { rule; status = Satisfied; violators = []; detail; problems = [] }
+
+let eval_prereq_edges ~kind ~verb (g : Prereq.t) (assumed : Code.Set.t)
+    (cs : Course.t list) (r : t) =
+  let sev_status = if r.hard then Violated else Advisory in
+  let idx = Plan.index cs in
+  let unmet =
+    List.filter
+      (fun (e : Prereq.edge) -> e.kind = kind && not (Check.met idx assumed e))
+      g
+  in
+  let problems =
+    List.map
+      (fun (e : Prereq.edge) ->
+        let where = String.concat ", " (List.map (Check.where idx assumed) e.before) in
+        make_problem r e.after
+          (Printf.sprintf "%s %s first (%s)" verb (Check.alternatives e) where))
+      unmet
+  in
+  let violators =
+    List.sort_uniq Code.compare (List.map (fun (e : Prereq.edge) -> e.after) unmet)
+  in
+  if violators = [] then ok_eval r
+  else
+    {
+      rule = r;
+      status = sev_status;
+      violators;
+      detail = Printf.sprintf "%d unmet" (List.length violators);
+      problems;
+    }
 
 let evaluate (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t) (cs : Course.t list)
     (proj : Schedule.result) (r : t) =
@@ -136,8 +210,7 @@ let evaluate (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t) (cs : Course.
         let problems =
           List.map (fun c -> make_problem r c ("violates " ^ r.source)) violators
         in
-        if violators = [] then
-          { rule = r; status = Satisfied; violators = []; detail = "ok"; problems = [] }
+        if violators = [] then ok_eval r
         else
           {
             rule = r;
@@ -156,14 +229,10 @@ let evaluate (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t) (cs : Course.
             (List.hd future, 0) loads
         in
         if over = [] then
-          {
-            rule = r;
-            status = Satisfied;
-            violators = [];
-            detail =
-              Printf.sprintf "ok (peak %d/%d %s)" peak_n cap (Profile.short_tag p peak_t);
-            problems = [];
-          }
+          ok_eval
+            ~detail:
+              (Printf.sprintf "ok (peak %d/%d %s)" peak_n cap (Profile.short_tag p peak_t))
+            r
         else
           let violators =
             over
@@ -177,13 +246,7 @@ let evaluate (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t) (cs : Course.
                  (fun (t, n) -> Printf.sprintf "%s=%d/%d" (Profile.short_tag p t) n cap)
                  over)
           in
-          {
-            rule = r;
-            status = sev_status;
-            violators;
-            detail = "over: " ^ over_str;
-            problems = [];
-          }
+          { rule = r; status = sev_status; violators; detail = "over: " ^ over_str; problems = [] }
     | No_clash pred ->
         let idx = Plan.index cs in
         let relevant = clash_relevant p idx pred in
@@ -206,13 +269,12 @@ let evaluate (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t) (cs : Course.
                 List.tl sp.codes |> List.map Code.to_string |> String.concat " × "
               in
               make_problem r primary
-                (Printf.sprintf "%s %s %d–%d clashes with %s"
-                   (Profile.short_tag p t) (Slot.day_name sp.day) sp.start sp.stop others))
+                (Printf.sprintf "%s %s %d–%d clashes with %s" (Profile.short_tag p t)
+                   (Slot.day_name sp.day) sp.start sp.stop others))
             spans_by_sem
         in
         let n = List.length spans_by_sem in
-        if n = 0 then
-          { rule = r; status = Satisfied; violators = []; detail = "ok"; problems = [] }
+        if n = 0 then ok_eval r
         else
           {
             rule = r;
@@ -221,62 +283,11 @@ let evaluate (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t) (cs : Course.
             detail = Printf.sprintf "%d clash%s" n (if n = 1 then "" else "es");
             problems;
           }
-    | Prereqs_met ->
-        let idx = Plan.index cs in
-        let unmet =
-          g
-          |> List.filter (fun (e : Prereq.edge) ->
-              e.kind = Required && not (Check.met idx assumed e))
-        in
-        let problems =
-          List.map
-            (fun (e : Prereq.edge) ->
-              let where =
-                String.concat ", " (List.map (Check.where idx assumed) e.before)
-              in
-              make_problem r e.after
-                (Printf.sprintf "needs %s first (%s)" (Check.alternatives e) where))
-            unmet
-        in
-        let violators = unique_codes (List.map (fun (e : Prereq.edge) -> e.after) unmet) in
-        if violators = [] then
-          { rule = r; status = Satisfied; violators = []; detail = "ok"; problems = [] }
-        else
-          {
-            rule = r;
-            status = sev_status;
-            violators;
-            detail = Printf.sprintf "%d unmet" (List.length violators);
-            problems;
-          }
+    | Prefer ps ->
+        ok_eval ~detail:("override order: " ^ String.concat " > " (List.map Filter.to_infix ps)) r
+    | Prereqs_met -> eval_prereq_edges ~kind:Required ~verb:"needs" g assumed cs r
     | Recommended_met ->
-        let idx = Plan.index cs in
-        let unmet =
-          g
-          |> List.filter (fun (e : Prereq.edge) ->
-              e.kind = Recommended && not (Check.met idx assumed e))
-        in
-        let problems =
-          List.map
-            (fun (e : Prereq.edge) ->
-              let where =
-                String.concat ", " (List.map (Check.where idx assumed) e.before)
-              in
-              make_problem r e.after
-                (Printf.sprintf "should take %s first (%s)" (Check.alternatives e) where))
-            unmet
-        in
-        let violators = unique_codes (List.map (fun (e : Prereq.edge) -> e.after) unmet) in
-        if violators = [] then
-          { rule = r; status = Satisfied; violators = []; detail = "ok"; problems = [] }
-        else
-          {
-            rule = r;
-            status = sev_status;
-            violators;
-            detail = Printf.sprintf "%d unmet" (List.length violators);
-            problems;
-          }
+        eval_prereq_edges ~kind:Recommended ~verb:"should take" g assumed cs r
     | Offered ->
         let raw =
           Check.placement p cs
@@ -295,8 +306,7 @@ let evaluate (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t) (cs : Course.
         let violators =
           unique_codes (List.map (fun (pr : Check.problem) -> pr.code) problems)
         in
-        if violators = [] then
-          { rule = r; status = Satisfied; violators = []; detail = "ok"; problems = [] }
+        if violators = [] then ok_eval r
         else
           let has_blocking =
             List.exists (fun (pr : Check.problem) -> pr.severity = Blocking) problems
@@ -305,30 +315,38 @@ let evaluate (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t) (cs : Course.
             rule = r;
             status = (if has_blocking then sev_status else Advisory);
             violators;
-            detail = Printf.sprintf "%d issue%s" (List.length violators) (if List.length violators = 1 then "" else "s");
+            detail =
+              Printf.sprintf "%d issue%s" (List.length violators)
+                (if List.length violators = 1 then "" else "s");
             problems;
           }
     | Degree_rule { bound; measure } ->
-        let tmp : Rules.t = { what = r.source; section = "Custom"; bound; measure } in
+        let tmp : Rules.t = { what = display_name r; section = "Custom"; bound; measure } in
         let have = Rules.have p cs tmp in
         let need = Rules.need tmp in
         let ok = Rules.ok p cs tmp in
-        let sym =
-          match bound with
-          | At_least _ -> "≥"
-          | At_most _ -> "≤"
-        in
+        let bound_tag = match bound with At_least _ -> "" | At_most _ -> "≤" in
         let idx = Plan.index cs in
-        let matching_codes =
-          match measure with
-          | Ects f | Distinct f ->
-              cs |> List.filter (Filter.matches ~idx p f) |> List.map code |> unique_codes
+        let violators =
+          match (ok, bound, measure) with
+          | false, At_most _, (Ects f | Distinct f) ->
+              Plan.placed cs
+              |> List.filter (Filter.matches ~idx p f)
+              |> List.map code |> unique_codes
+          | _ -> []
+        in
+        let delta =
+          if ok then ""
+          else
+            match bound with
+            | At_least _ -> Printf.sprintf " (-%d)" (need - have)
+            | At_most _ -> Printf.sprintf " (+%d)" (have - need)
         in
         {
           rule = r;
           status = (if ok then Satisfied else sev_status);
-          violators = (if ok then [] else matching_codes);
-          detail = Printf.sprintf "%d %s %d" have sym need;
+          violators;
+          detail = Printf.sprintf "%d/%s%d%s" have bound_tag need delta;
           problems = [];
         }
 
@@ -339,9 +357,10 @@ let failed_exams cs =
       | Taken (_, Failed) -> Some (Check.blocking (code x) "failed (what-if)")
       | _ -> None)
 
-(* Build a Filter.t that matches exactly a constraint's violating courses so `f` works on EVERY row. *)
+(* Build a Filter.t matching a constraint's violating/relevant courses so `f` works on every row. *)
 let violator_filter (ev : eval) =
   match ev.rule.spec with
+  | Degree_rule { measure = Ects f | Distinct f; _ } -> (Filter.to_infix f, f)
   | Forall pred when ev.violators = [] ->
       (Printf.sprintf "not (%s)" ev.rule.source, Filter.Not pred)
   | _ -> (
@@ -354,86 +373,3 @@ let violator_filter (ev : eval) =
           let parts = List.map (fun c -> "code " ^ Code.to_string c) cs in
           ( String.concat " or " parts,
             Filter.Any (List.map (fun c -> Filter.Search (Code, Code.to_string c)) cs) ))
-
-(* ── calendar & semester conflict queries (shared by both calendars, projection, detail) ── *)
-
-(* Does [r] forbid ANY slot placed at semester [t], day [d], hour [hr..hr+1]? *)
-let cell_forbidden (p : Profile.t) (idx : Course.t Code.Map.t) (t : Sem.t)
-    (d : Slot.day) (hr : int) (r : t) =
-  if (not r.enabled) || not (Profile.is_future p t) then false
-  else
-    match r.spec with
-    | Forall pred ->
-        Filter.eval_time ~idx ~sem:t p d ~start:hr ~stop:(hr + 1) pred = Some false
-    | _ -> false
-
-(* Does a specific slot [s] of course [x] in semester [t] directly trigger a
-   time/calendar violation of [r]? *)
-let slot_time_violates (p : Profile.t) (idx : Course.t Code.Map.t) (t : Sem.t)
-    (s : Slot.t) (r : t) =
-  if (not r.enabled) || not (Profile.is_future p t) then false
-  else
-    match r.spec with
-    | Forall pred ->
-        Filter.eval_time ~idx ~sem:t ~kind:s.kind p s.day ~start:s.start ~stop:s.stop pred
-        = Some false
-    | _ -> false
-
-(* Offending time slots of course [x] for rule [ev], if [ev] is a time/calendar rule. *)
-let offending_slots (p : Profile.t) (idx : Course.t Code.Map.t) (x : Course.t) (ev : eval)
-    =
-  match slot x with
-  | Some t when ev.rule.enabled ->
-      List.filter (fun s -> slot_time_violates p idx t s ev.rule) x.info.slots
-  | _ -> []
-
-(* Does slot [s] of course [x] in semester [t] conflict with [ev]?
-   For time/day constraints (e.g. (start >= 9)), highlights ONLY the offending slot(s)
-   of [x]; for non-time course rules (e.g. recommended-met, max-load), highlights all
-   slots of [x] when [x] violates [ev]. *)
-let slot_conflicts (p : Profile.t) (idx : Course.t Code.Map.t) (cs : Course.t list)
-    (t : Sem.t) (x : Course.t) (s : Slot.t) (ev : eval) =
-  if (not ev.rule.enabled) || not (Profile.is_future p t) then false
-  else if not (List.mem (code x) ev.violators) then false
-  else
-    match ev.rule.spec with
-    | No_clash pred ->
-        let here = Week.of_semester cs t in
-        let relevant = clash_relevant p idx pred in
-        let rec any_hr hr =
-          if hr >= s.stop then false
-          else
-            let es = Week.cell here s.day hr in
-            let hits =
-              Week.clash ~relevant es
-              && List.exists
-                   (fun (e : Week.entry) ->
-                     Code.equal e.code (code x) && e.slot = s && relevant e)
-                   es
-            in
-            hits || any_hr (hr + 1)
-        in
-        any_hr s.start
-    | _ ->
-        let specific =
-          List.filter (fun sl -> slot_time_violates p idx t sl ev.rule) x.info.slots
-        in
-        if specific <> [] then List.mem s specific else true
-
-(* Semesters directly violating [ev] (for flashing semester headers & ECTS loads). *)
-let violating_semesters (p : Profile.t) (idx : Course.t Code.Map.t) (cs : Course.t list)
-    (ev : eval) =
-  if not ev.rule.enabled then []
-  else
-    match ev.rule.spec with
-    | Max_load cap ->
-        Profile.future p |> List.filter (fun t -> Plan.sem_ects cs t > cap)
-    | Forall pred ->
-        let sem_forbidden t =
-          List.for_all
-            (fun d ->
-              Filter.eval_time ~idx ~sem:t p d ~start:12 ~stop:13 pred = Some false)
-            Slot.days
-        in
-        Profile.future p |> List.filter sem_forbidden
-    | _ -> []

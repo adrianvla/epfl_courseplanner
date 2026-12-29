@@ -4,6 +4,11 @@ open Course
 
 type move = { course : Code.t; previous : Sem.t option; next : Sem.t option }
 
+type slot_fit =
+  | Fit_ok  (** satisfies all enabled constraints cleanly *)
+  | Fit_warn  (** triggers a soft constraint/clash, unsure offer, or ripple shift *)
+  | Fit_bad  (** violates a hard constraint, cap, prerequisite, or exclusive conflict *)
+
 type impact = {
   before : int;
   demand : int;
@@ -12,6 +17,7 @@ type impact = {
   missing : Prereq.edge list;
   conflict : Code.t option;
   uncertain : bool;
+  fit : slot_fit;
 }
 
 let changes ~except (before : Schedule.result) (after : Schedule.result) =
@@ -21,6 +27,32 @@ let changes ~except (before : Schedule.result) (after : Schedule.result) =
       else Some { course; previous; next })
     before.at after.at
   |> Code.Map.bindings |> List.map snd
+
+(* Evaluate whether placing [x] in [t] causes any enabled constraint in [st] to fail
+   specifically for [x] or semester [t], returning (has_hard, has_soft). *)
+let constraint_impact (w : World.t) (st : Edit.state) (plan : Course.t list)
+    (result : Schedule.result) (x : Course.t) (after_ects : int) =
+  let c = code x in
+  let evals = World.evaluate_constraints w st plan result in
+  let outgoing_dependents =
+    Prereq.out_of w.prereqs c |> List.map (fun (e : Prereq.edge) -> e.after)
+  in
+  let hits (ev : Plan_constraint.eval) =
+    if (not ev.rule.enabled) || ev.status = Satisfied then false
+    else
+      match ev.rule.spec with
+      | Max_load cap -> after_ects > cap
+      | Prereqs_met | Recommended_met ->
+          List.mem c ev.violators
+          || List.exists (fun dep -> List.mem dep ev.violators) outgoing_dependents
+      | _ -> List.mem c ev.violators
+  in
+  List.fold_left
+    (fun (hard, soft) (ev : Plan_constraint.eval) ->
+      if not (hits ev) then (hard, soft)
+      else if ev.rule.hard then (true, soft)
+      else (hard, true))
+    (false, false) evals
 
 let inspect (w : World.t) st cs (projected : Schedule.result) x t =
   let before = Plan.sem_ects cs t in
@@ -42,15 +74,22 @@ let inspect (w : World.t) st cs (projected : Schedule.result) x t =
         e.kind = Required
         && not (List.exists (Check.satisfies idx w.assumed ~at:t) e.before))
   in
-  {
-    before;
-    demand;
-    after = Plan.sem_ects plan t;
-    moves = changes ~except:(code x) projected result;
-    missing;
-    conflict = Option.map code (Schedule.category_conflict plan result.at x t);
-    uncertain = Offer.eval x.info.offer t = Offer.Unsure;
-  }
+  let after = Plan.sem_ects plan t in
+  let moves = changes ~except:(code x) projected result in
+  let conflict = Option.map code (Schedule.category_conflict plan result.at x t) in
+  let uncertain = Offer.eval x.info.offer t = Offer.Unsure in
+  let p = World.effective_profile w st in
+  let hard_rule, soft_rule = constraint_impact w st plan result x after in
+  let displaces_unplaced = List.exists (fun m -> m.next = None) moves in
+  let fit =
+    if
+      missing <> [] || conflict <> None || Profile.over_cap p after
+      || displaces_unplaced || hard_rule
+    then Fit_bad
+    else if uncertain || moves <> [] || soft_rule then Fit_warn
+    else Fit_ok
+  in
+  { before; demand; after; moves; missing; conflict; uncertain; fit }
 
 (* courses displaced by the latest pin edit on [course], if that was the last edit *)
 let latest_moves (w : World.t) edits (current : Schedule.result) course =

@@ -7,11 +7,10 @@ type t = Widget of string | Row of (size * t) list | Column of (size * t) list
 let default_widgets =
   [
     "catalogue";
-    "projection";
+    "dag";
     "calendar";
     "constraints";
     "inspector";
-    "rules";
     "detail";
     "weeks";
   ]
