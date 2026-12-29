@@ -20,17 +20,30 @@ let () = List.iter (fun s -> prerr_endline ("note: " ^ s)) w.warnings
 let state = Edit.replay w.initial edits
 let p = World.effective_profile w state
 let plan, projection = World.project w state
-let problems = World.problems ~constraints:state.constraints ~profile:p w plan projection
+let grades = World.effective_grades state
+let equivs = World.effective_equiv_map w state plan
+let problems =
+  World.problems ~constraints:state.constraints ~profile:p ~grades ~equivs w plan
+    projection
 let health = Health.all w.prereqs problems plan
 let chosen = List.filter (fun x -> x.choice <> Out) plan
 
 let status_cell x =
-  match x.place with
-  | Taken (_, Passed) -> cell ~tone:Dim (choice_label x.choice)
-  | Taken (_, Pending) -> cell (choice_label x.choice)
-  | Taken (_, Failed) -> cell ~tone:Bad (choice_label x.choice)
-  | Tentative _ -> cell ~tone:Dim (choice_label x.choice)
-  | Planned _ | Candidate -> cell ""
+  match Code.Map.find_opt (code x) grades with
+  | Some g ->
+      let tone =
+        match Grade.outcome grades plan x with
+        | Grade.Passed -> Good
+        | Grade.Compensated -> Warn
+        | Grade.Failed -> Bad
+        | Grade.Ungraded -> Dim
+      in
+      cell ~tone (Grade.show g)
+  | None -> (
+      match x.place with
+      | Taken _ -> cell ~tone:Dim "tkn"
+      | Tentative _ -> cell ~tone:Dim (choice_label x.choice)
+      | Planned _ | Candidate -> cell "")
 
 let course_row ?(note = cell "") x =
   [
@@ -64,7 +77,7 @@ let note_cell x =
   | [] -> cell ""
 
 let split_note t =
-  match Plan.split plan t with
+  match Plan.split ~grades plan t with
   | ba, ma when ba > 0 && ma > 0 -> Printf.sprintf "%d bachelor + %d master" ba ma
   | _ -> ""
 
@@ -75,7 +88,7 @@ let overview () =
     |> List.map (fun t ->
         [
           cell (Profile.label p t);
-          cell ~right:true (string_of_int (Plan.sem_ects plan t));
+          cell ~right:true (string_of_int (Plan.sem_ects ~grades plan t));
           cell ~tone:Dim (split_note t);
         ]));
   let evals = World.evaluate_constraints w state plan projection in
@@ -134,7 +147,7 @@ let overview () =
 let semester t =
   let note = split_note t in
   title
-    (Printf.sprintf "%s   %d ECTS%s" (Profile.label p t) (Plan.sem_ects plan t)
+    (Printf.sprintf "%s   %d ECTS%s" (Profile.label p t) (Plan.sem_ects ~grades plan t)
        (if note = "" then "" else "  (" ^ note ^ ")"));
   print (List.map (fun x -> course_row ~note:(note_cell x) x) (Plan.in_sem plan t))
 
@@ -182,8 +195,8 @@ let prereqs () =
           cell ~tone:Dim (if e.kind = Required then "needs" else "recommends");
           cell (Check.alternatives e);
           cell ~tone:Dim
-            (String.concat ", " (List.map (Check.where idx w.assumed) e.before));
-          (if Check.met idx w.assumed e then cell ~tone:Good "ok"
+            (String.concat ", " (List.map (Check.where ~equivs idx w.assumed) e.before));
+          (if Check.met ~equivs idx w.assumed e then cell ~tone:Good "ok"
            else cell ~tone:(if e.kind = Required then Bad else Warn) "not met");
         ]))
 

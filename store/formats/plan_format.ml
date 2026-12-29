@@ -10,12 +10,14 @@ type mine = {
   counts : string option;
   ch : Course.choice option;
   rating : float option;
+  grade : Grade.t option;
   not_before : (Sem.t * Sexp.t) option;
 }
 
 type plan_item =
   | Local of entry
   | Entry of mine
+  | Equiv_item of Equiv.t
   | Note of Code.t * string
   | Edge of Prereq.edge * Sexp.t
   | Assume of Code.t list
@@ -30,18 +32,68 @@ let choice s =
       map (fun t -> Course.Want { sure = true; pin = Some t }) sem t
   | Sexp.List [ Sexp.Atom "maybe-at"; t ] ->
       map (fun t -> Course.Want { sure = false; pin = Some t }) sem t
-  | Sexp.List [ Sexp.Atom "took"; t; e ] ->
-      let* t = sem t in
-      let* e =
-        enum Course.[ ("passed", Passed); ("pending", Pending); ("failed", Failed) ] e
-      in
-      Ok (Course.Took (t, e))
+  | Sexp.List [ Sexp.Atom "took"; t ] -> map (fun t -> Course.Took t) sem t
+  | Sexp.List [ Sexp.Atom "took"; t; _legacy_exam ] ->
+      map (fun t -> Course.Took t) sem t
   | _ ->
       fail s
-        "expected want, maybe, out, (want-at A28), (maybe-at A28) or (took A26 \
-         passed|pending|failed)"
+        "expected want, maybe, out, (want-at A28), (maybe-at A28) or (took A26)"
 
-let plan_doc ~profile doc =
+let decode_equiv ~profile ~categories s args =
+  let* fs =
+    fields ~known:[ "code"; "name"; "sem"; "ects"; "gpa"; "grade"; "counts"; "satisfies" ] s
+      args
+  in
+  let* c = field fs "code" code in
+  let* name = field fs "name" atom in
+  let* sem_val =
+    field fs "sem" (fun t ->
+        match sem t with
+        | Ok v -> Ok v
+        | Error _ -> (
+            let* tag = atom t in
+            match Profile.of_tag profile tag with
+            | Some v -> Ok v
+            | None -> fail t "expected a semester like S26 or BA2"))
+  in
+  let* ects = field fs "ects" int in
+  let parse_gpa g =
+    let* v = float g in
+    if v < 1. || v > 6. then fail g "GPAs go from 1.00 to 6.00"
+    else Ok (Grade.clamp_gpa v)
+  in
+  let* gpa_field = field_opt fs "gpa" parse_gpa in
+  let* grade_compat = field_opt fs "grade" parse_gpa in
+  let gpa = match gpa_field with Some _ -> gpa_field | None -> grade_compat in
+  let* sat_src = field fs "satisfies" atom in
+  let* satisfies =
+    match Filter_format.parse_expr ~profile categories sat_src with
+    | Ok f -> Ok f
+    | Error msg -> fail s "invalid satisfies filter %S: %s" sat_src msg
+  in
+  let* counts_opt = field_opt fs "counts" atom in
+  let counts =
+    match counts_opt with
+    | Some id -> Category.Id (Filter_sexp.cat_pat id)
+    | None -> (
+        match Category.matching categories (Filter_sexp.cat_pat sat_src) with
+        | cat :: _ -> cat.id
+        | [] -> (List.hd categories).id)
+  in
+  Ok
+    Equiv.
+      {
+        code = c;
+        name;
+        sem = sem_val;
+        ects;
+        gpa;
+        counts;
+        satisfies;
+        satisfies_source = sat_src;
+      }
+
+let plan_doc ~profile ~categories doc =
   let edge kind args s =
     match args with
     | after :: (_ :: _ as befores) ->
@@ -67,6 +119,7 @@ let plan_doc ~profile doc =
             let counts = ref None
             and ch = ref None
             and rating = ref None
+            and grade = ref None
             and not_before = ref None in
             let* () =
               all
@@ -74,11 +127,19 @@ let plan_doc ~profile doc =
                   match item with
                   | Sexp.List [ Sexp.Atom "counts"; cat ] ->
                       let* cat = atom cat in
-                      Ok (counts := Some cat)
+                      Ok (counts := Some (Filter_sexp.cat_pat cat))
                   | Sexp.List [ Sexp.Atom "rating"; r ] ->
                       let* r = float r in
                       if r < 1. || r > 3. then fail item "ratings go from 1 to 3"
                       else Ok (rating := Some r)
+                  | Sexp.List [ Sexp.Atom "grade"; g ] ->
+                      let* g = float g in
+                      if g < 1. || g > 6. then fail item "grades go from 1.0 to 6.0"
+                      else Ok (grade := Some (Grade.exam g))
+                  | Sexp.List [ Sexp.Atom "gpa"; g ] ->
+                      let* g = float g in
+                      if g < 1. || g > 6. then fail item "GPAs go from 1.00 to 6.00"
+                      else Ok (grade := Some (Grade.gpa g))
                   | Sexp.List [ Sexp.Atom "not-before"; tag ] -> (
                       let* name = atom tag in
                       match Profile.of_tag profile name with
@@ -87,8 +148,8 @@ let plan_doc ~profile doc =
                   | Sexp.List (Sexp.Atom f :: _)
                     when not (List.mem f [ "want-at"; "maybe-at"; "took" ]) ->
                       fail item
-                        "unknown field %s (expected counts, rating, not-before, or a \
-                         choice)"
+                        "unknown field %s (expected counts, rating, grade, not-before, or \
+                         a choice)"
                         f
                   | _ ->
                       let* v = choice item in
@@ -105,10 +166,12 @@ let plan_doc ~profile doc =
                     counts = !counts;
                     ch = !ch;
                     rating = !rating;
+                    grade = !grade;
                     not_before = !not_before;
                   };
               ]
         | [] -> fail s "expected (course CODE ...)")
+    | "equiv" -> map (fun e -> [ Equiv_item e ]) (decode_equiv ~profile ~categories s) args
     | "note" -> (
         match args with
         | [ c; text ] ->
@@ -137,9 +200,19 @@ let plan_doc ~profile doc =
 (* ── edits.sexp ── *)
 let edits_doc ~profile ~categories ~shared ~known doc =
   let rules_acc = ref [] in
+  let equivs_acc = ref [] in
+  let has_equivs = ref false in
   let decode s =
     let* head, args = form s in
     match (head, args) with
+    | "equiv", _ ->
+        let* e = decode_equiv ~profile ~categories s args in
+        has_equivs := true;
+        equivs_acc := !equivs_acc @ [ e ];
+        Ok None
+    | "no-equivs", [] ->
+        has_equivs := true;
+        Ok None
     | "set", [ c; ch ] ->
         let* c = code c in
         if not (known c) then
@@ -158,6 +231,34 @@ let edits_doc ~profile ~categories ~shared ~known doc =
           fail s "%s isn't in the catalogue or your plan any more; delete this line"
             (Code.to_string c)
         else map (fun r -> Some (Edit.Rate (c, Some r))) float r
+    | "grade", [ c; Sexp.Atom "none" ] ->
+        let* c = code c in
+        if not (known c) then
+          fail s "%s isn't in the catalogue or your plan any more; delete this line"
+            (Code.to_string c)
+        else Ok (Some (Edit.Grade (c, None)))
+    | "grade", [ c; g ] ->
+        let* c = code c in
+        if not (known c) then
+          fail s "%s isn't in the catalogue or your plan any more; delete this line"
+            (Code.to_string c)
+        else
+          let* g = float g in
+          if g < 1. || g > 6. then fail s "grades go from 1.0 to 6.0"
+          else Ok (Some (Edit.Grade (c, Some (Grade.exam g))))
+    | "gpa", [ c; g ] ->
+        let* c = code c in
+        let* g = float g in
+        if g < 1. || g > 6. then fail s "GPAs go from 1.00 to 6.00"
+        else Ok (Some (Edit.Grade (c, Some (Grade.gpa g))))
+    | "attempt", [ c; t; g ] ->
+        let* c = code c in
+        let* t = sem t in
+        let* g = float g in
+        if not (known c) then
+          fail s "%s isn't in the catalogue or your plan any more; delete this line"
+            (Code.to_string c)
+        else Ok (Some (Edit.Record_attempt (c, { sem = t; grade = Grade.exam g })))
     | "program", [ ba; ma; min_s ] ->
         let* bachelor = atom ba in
         let* master = atom ma in
@@ -203,10 +304,13 @@ let edits_doc ~profile ~categories ~shared ~known doc =
         | Error msg -> fail expr "invalid constraint %S: %s" source msg)
     | _ ->
         fail s
-          "expected (set COURSE CHOICE), (rate COURSE N|none), (program BA MA MIN), or \
-           (constraint hard|soft on|off \"EXPR\")"
+          "expected (set ...), (rate ...), (grade ...), (attempt ...), (program ...), \
+           (timeline ...), or (constraint ...)"
   in
   let edits = List.filter_map Fun.id (forms doc decode) in
+  let edits =
+    if !has_equivs then edits @ [ Edit.Set_equivs !equivs_acc ] else edits
+  in
   match !rules_acc with
   | [] -> edits
   | rs -> edits @ [ Edit.Set_constraints rs ]

@@ -22,7 +22,12 @@ let expr_starters =
     "thu";
     "fri";
     "block";
+    "proped";
     "core";
+    "cat";
+    "grade";
+    "graded";
+    "compensated";
     "section";
     "before";
     "after";
@@ -93,10 +98,9 @@ let candidates_for ?profile (world : World.t) ~constraints prev_tokens =
   | "&&" :: _ | "||" :: _ | "!" :: _ | "every" :: _ | "any" :: _ ->
       expr_starters
   | "block" :: _ | "=" :: "block" :: _ -> Filter.block_names world.categories
+  | "proped" :: _ | "=" :: "proped" :: _ -> Filter.proped_names world.categories
   | "core" :: _ | "=" :: "core" :: _ -> Filter.core_names world.categories @ connectives
-  | "is" :: _ | "=" :: "is" :: _ -> Filter.other_category_names world.categories
-  | "group" :: _ | "=" :: "group" :: _ ->
-      List.filter_map (fun (c : Category.t) -> c.group) world.categories |> unique
+  | ("cat" | "is") :: _ | "=" :: ("cat" | "is") :: _ -> Filter.cat_paths world.categories
   | "section" :: _ | "=" :: "section" :: _ -> Program.all_ids world.available
   | ("dept" | "department") :: _ | "=" :: ("dept" | "department") :: _ -> depts ()
   | "listed" :: _ | "=" :: "listed" :: _ -> Filter.listed_names
@@ -108,10 +112,12 @@ let candidates_for ?profile (world : World.t) ~constraints prev_tokens =
   | "max-load" :: _ -> [ "30"; "36"; "40"; "42" ]
   | "no-clash" :: _ -> [ "lecture"; "lab"; "exercises"; "not" ] @ expr_starters
   | "prefer" :: _ -> [ "lecture"; "lab"; "exercises"; "block"; "core" ] @ expr_starters
-  | ("at-least" | "at-most") :: _ -> [ "6"; "8"; "10"; "22"; "24"; "30"; "36" ]
-  | _ :: ("at-least" | "at-most") :: _ -> [ "ects"; "distinct" ]
-  | ("ects" | "distinct") :: _ :: ("at-least" | "at-most") :: _ -> expr_starters
-  | ("start" | "end" | "ects" | "sem") :: _ -> Filter.comparison_names
+  | ("at-least" | "at-most") :: _ -> [ "all"; "4.0"; "5.0"; "6"; "8"; "10"; "22"; "24"; "30"; "36" ]
+  | _ :: ("at-least" | "at-most") :: _ -> [ "ects"; "avg"; "distinct" ]
+  | ("ects" | "distinct" | "avg") :: _ :: ("at-least" | "at-most") :: _ ->
+      Filter.cat_paths world.categories @ expr_starters
+  | ("start" | "end" | "ects" | "grade" | "sem") :: _ -> Filter.comparison_names
+  | ("=" | "<" | "<=" | ">" | ">=") :: "grade" :: _ -> [ "4.0"; "4.5"; "5.0"; "5.5"; "6.0" ]
   | ("=" | "<" | "<=" | ">" | ">=") :: "start" :: _ ->
       [ "8"; "9"; "10"; "11"; "12"; "13"; "14" ]
   | ("=" | "<" | "<=" | ">" | ">=") :: "end" :: _ -> [ "15"; "16"; "17"; "18"; "19" ]

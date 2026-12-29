@@ -1,0 +1,86 @@
+open Notty
+
+(* ══ Equivalences & Transfers Overlay (`E`): section-change equivalences (e.g. Math
+   propédeutique -> SC/IN), forwarded GPA, and exchange/transfer credits. ══ *)
+let bg = Theme.popup_bg
+
+let draw (f : Frame.t) (d : Equiv_ops.draft) size screen =
+  let inner = Popup.inner_width ~max_width:94 size in
+  let eqs = f.st.equivs in
+  let cur = Cursor.clamp ~len:(List.length eqs) d.cursor in
+  let list_rows =
+    if eqs = [] then
+      [
+        Canvas.text ~back:bg Theme.dim
+          "No equivalences or transfers yet (e.g. section change / First-year equivalence / exchange).";
+      ]
+    else
+      let rows =
+        List.mapi
+          (fun i (e : Equiv.t) ->
+            let sel = i = cur && d.adding = None in
+            let ptr, ptr_attr = Paint.pointer ~focused:true ~selected:sel in
+            let g_str =
+              match e.gpa with Some g -> Grade.show_gpa g | None -> "—"
+            in
+            let n_sat =
+              List.length (List.filter (Filter.matches f.p e.satisfies) f.cs)
+            in
+            [
+              Canvas.Table.text ~back:bg ~attr:ptr_attr ptr;
+              Canvas.Table.text ~back:bg ~attr:Theme.accent_bold (Code.to_string e.code);
+              Canvas.Table.text ~back:bg ~attr:Theme.plain (Canvas.truncate 24 e.name);
+              Canvas.Table.text ~back:bg ~attr:Theme.dim (Profile.short_tag f.p e.sem);
+              Canvas.Table.text ~back:bg ~attr:Theme.dim ~right:true
+                (Printf.sprintf "%dcr" e.ects);
+              Canvas.Table.text ~back:bg ~attr:Theme.good g_str;
+              Canvas.Table.text ~back:bg ~attr:Theme.dim
+                (Printf.sprintf "satisfies %s (%d)" e.satisfies_source n_sat);
+            ])
+          eqs
+      in
+      let ws = Canvas.Table.widths rows in
+      List.map (Canvas.Table.row ~back:bg ~gap:2 ws) rows
+  in
+  let editor_rows =
+    match d.adding with
+    | None -> []
+    | Some ed ->
+        let prompt = Paint.text_input ~back:bg ~prefix:"add: " ~width:inner ed in
+        let status =
+          match Equiv_ops.parse_line ~profile:f.p f.w.categories f.cs ed.text with
+          | Error msg -> Canvas.text ~back:bg Theme.warn msg
+          | Ok e ->
+              let n_sat =
+                List.length (List.filter (Filter.matches f.p e.satisfies) f.cs)
+              in
+              let g_s =
+                match e.gpa with Some g -> "GPA " ^ Grade.show_gpa g | None -> "ungraded"
+              in
+              Canvas.text ~back:bg Theme.good
+                (Printf.sprintf "✓ %s (%s) · %s · %d ECTS · %s · counts %s · satisfies %d courses"
+                   (Code.to_string e.code) e.name (Profile.short_tag f.p e.sem) e.ects g_s
+                   (Category.name e.counts) n_sat)
+        in
+        [ I.void 0 1; prompt; status ]
+  in
+  let footer =
+    match d.adding with
+    | Some _ ->
+        Canvas.hjoin ~sep:(Canvas.space ~back:bg 3)
+          [
+            Paint.key_hint ~back:bg "Enter" "save equivalence";
+            Paint.key_hint ~back:bg "Esc" "cancel";
+          ]
+    | None ->
+        Canvas.hjoin ~sep:(Canvas.space ~back:bg 3)
+          [
+            Paint.key_hint ~back:bg "↑↓" "select";
+            Paint.key_hint ~back:bg "n" "new equivalence / transfer";
+            Paint.key_hint ~back:bg "d" "delete";
+            Paint.key_hint ~back:bg "u" "undo";
+            Paint.key_hint ~back:bg "Esc" "done";
+          ]
+  in
+  Popup.overlay ~title:"Equivalences & Transfers (Section Change / Exchange)" ~footer
+    ~max_width:94 size (list_rows @ editor_rows) screen

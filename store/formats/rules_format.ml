@@ -26,12 +26,21 @@ let rules_doc ~profile doc =
         let* fs =
           fields
             ~known:
-              [ "id"; "level"; "group"; "compulsory"; "one-per-semester"; "not-before" ]
+              [
+                "id";
+                "level";
+                "target-ects";
+                "compensated";
+                "compulsory";
+                "one-per-semester";
+                "not-before";
+              ]
             s args
         in
         let* id = field fs "id" atom in
-        let* level = field fs "level" level in
-        let* group = field_opt fs "group" atom in
+        let* explicit_level = field_opt fs "level" level in
+        let level = Option.value ~default:(Category.level_of_path id) explicit_level in
+        let* target_ects = field_opt fs "target-ects" int in
         let* not_before =
           field_opt fs "not-before" (fun t ->
               let* tag = atom t in
@@ -45,7 +54,8 @@ let rules_doc ~profile doc =
                {
                  id = Id id;
                  level;
-                 group;
+                 target_ects;
+                 compensated = flag fs "compensated";
                  compulsory = flag fs "compulsory";
                  one_per_semester = flag fs "one-per-semester";
                  not_before;
@@ -70,45 +80,55 @@ let rules_doc ~profile doc =
                   Ok (l, Category.Id c, p)
               | _ ->
                   fail p
-                    "expected (plan-kind category), e.g. (bachelor option) or (minor \
-                     minor)")
+                    "expected (plan-kind category), e.g. (bachelor ba/option) or (minor \
+                     ma/minor)")
             args
         in
         Ok (`Defaults pairs)
     | "rule" ->
         let* fs =
           fields
-            ~known:[ "section"; "what"; "at-least"; "at-most"; "ects"; "distinct" ]
+            ~known:[ "section"; "what"; "at-least"; "at-most"; "ects"; "distinct"; "avg" ]
             s args
         in
         let* section = field fs "section" atom in
         let* what = field fs "what" atom in
-        let* bound =
+        let* dir, bound_node =
           match (find fs "at-least", find fs "at-most") with
-          | Some (_, [ n ]), None -> map (fun n -> Rules.At_least n) int n
-          | None, Some (_, [ n ]) -> map (fun n -> Rules.At_most n) int n
-          | _ -> fail s "a rule needs exactly one of (at-least N) or (at-most N)"
+          | Some (_, [ n ]), None -> Ok (Rules.At_least, n)
+          | None, Some (_, [ n ]) -> Ok (Rules.At_most, n)
+          | _ -> fail s "a rule needs exactly one of (at-least N|all) or (at-most N)"
         in
-        let* measure =
-          match (find fs "ects", find fs "distinct") with
-          | Some (_, [ f ]), None -> map (fun f -> Rules.Ects f) (Filter_format.decode ~profile) f
-          | None, Some (_, [ f ]) ->
-              map (fun f -> Rules.Distinct f) (Filter_format.decode ~profile) f
+        let* spec =
+          match (find fs "ects", find fs "distinct", find fs "avg") with
+          | Some (_, [ f ]), None, None -> (
+              let* filter = Filter_format.decode ~profile f in
+              match (dir, bound_node) with
+              | Rules.At_least, Sexp.Atom ("all" | "target") ->
+                  Ok (Rules.Target_ects filter)
+              | _ ->
+                  let* limit = int bound_node in
+                  Ok (Rules.Ects_bound { dir; limit; filter }))
+          | None, Some (_, [ f ]), None ->
+              let* limit = int bound_node in
+              let* filter = Filter_format.decode ~profile f in
+              Ok (Rules.Distinct_bound { dir; limit; filter })
+          | None, None, Some (_, [ f ]) ->
+              let* limit = float bound_node in
+              let* filter = Filter_format.decode ~profile f in
+              Ok (Rules.Avg_bound { dir; limit; filter })
           | _ ->
-              fail s "a rule measures exactly one of (ects FILTER) or (distinct FILTER)"
+              fail s
+                "a rule measures exactly one of (ects FILTER), (distinct FILTER), or (avg \
+                 FILTER)"
         in
-        Ok (`Rule (Rules.{ what; section; bound; measure }, s))
+        Ok (`Rule (Rules.{ what; section; spec }, s))
     | h -> fail s "unknown section %s (expected category, plan-map, defaults or rule)" h
   in
   let items = forms doc decode in
   let categories =
-    List.filter_map
-      (function
-        | `Category c -> Some c
-        | _ -> None)
-      items
+    List.filter_map (function `Category c -> Some c | _ -> None) items
   in
-  (* contracts: ids unique; every id a rule or default mentions exists *)
   let ids = List.map (fun (c : Category.t) -> c.id) categories in
   let dup = List.filter (fun id -> List.length (List.filter (( = ) id) ids) > 1) ids in
   let errs =
@@ -126,8 +146,7 @@ let rules_doc ~profile doc =
     List.filter_map
       (function
         | `Rule ((r : Rules.t), s) ->
-            (match r.measure with
-            | Ects f | Distinct f -> check_filter s f);
+            check_filter s (Rules.filter_of_spec r.spec);
             Some r
         | _ -> None)
       items
@@ -138,8 +157,7 @@ let rules_doc ~profile doc =
         | `Plan_map (pm, s) ->
             if not (List.mem pm.category ids) then (
               errs :=
-                (where doc s ^ ": unknown category " ^ Category.name pm.category)
-                :: !errs;
+                (where doc s ^ ": unknown category " ^ Category.name pm.category) :: !errs;
               None)
             else Some pm
         | _ -> None)

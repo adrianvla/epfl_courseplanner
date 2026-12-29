@@ -39,7 +39,7 @@ let grouped ~(world : World.t) ~(st : Edit.state) ~grouping ~(query : Filter_edi
     =
   let p = World.effective_profile world st in
   let idx = Plan.index cs in
-  let visible = List.filter (Filter.matches ~idx p query.predicate) cs in
+  let visible = List.filter (Filter.matches ~idx ~grades:st.grades p query.predicate) cs in
   let rank x =
     match x.choice with
     | Want { sure = true; _ } | Took _ -> 0
@@ -82,13 +82,11 @@ let block_filters (w : World.t) =
   in
   w.categories
   |> List.filter_map (fun (c : Category.t) ->
-      let cname = Category.name c.id in
-      match c.group with
-      | Some g -> add g (Filter.Group g)
-      | None -> (
-          match Filter.strip_prefix "block-" cname with
-          | Some b -> add ("block " ^ b) (Filter.Is c.id)
-          | None -> add ("is " ^ cname) (Filter.Is c.id)))
+      let path = Category.name c.id in
+      if String.starts_with ~prefix:"ma/core/" path then add "ma/core/*" (Filter.Cat "ma/core/*")
+      else if String.starts_with ~prefix:"ba/proped/" path then
+        add "ba/proped/*" (Filter.Cat "ba/proped/*")
+      else add path (Filter.Cat path))
 
 let next_block_filter (w : World.t) (cur : Filter_editor.query) =
   let cycle = block_filters w @ [ Filter_editor.empty ] in

@@ -95,9 +95,16 @@ let choice_mode = function
   | Want { pin = None; sure = true } -> "auto"
   | Want { pin = None; sure = false } -> "auto, maybe (+0)"
   | Out -> "candidate"
-  | Took (_, Passed) -> "passed"
-  | Took (_, Pending) -> "pending"
-  | Took (_, Failed) -> "failed"
+  | Took _ -> "taken"
+
+let grade_badge ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
+  match Code.Map.find_opt (Course.code x) f.grades with
+  | None -> None
+  | Some g ->
+      let attr = Theme.of_grade_outcome (Grade.outcome f.grades f.cs x) in
+      let suffix = match x.choice with Took _ -> "" | _ -> "*" in
+      let attr = match x.choice with Took _ -> attr | _ -> Theme.on attr Theme.italic in
+      Some (Canvas.text ~back attr (Grade.show g ^ suffix))
 
 let health_mark ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
   let h = Frame.health_of f (Course.code x) in
@@ -170,12 +177,13 @@ let move ?(back = Theme.surface) (f : Frame.t) (m : Placement.move) =
 let prereq_mark ?(back = Theme.surface) (f : Frame.t) (x : Course.t) (e : Prereq.edge) =
   let available c =
     Code.Set.mem c f.w.assumed
+    || Code.Map.mem c f.equivs
     || (not (Code.Map.mem c f.idx))
     || Check.taken_at f.idx c <> None
   in
   match Check.taken_at f.idx (Course.code x) with
   | Some _ ->
-      if Check.met f.idx f.w.assumed e then Canvas.text ~back Theme.good " ✓"
+      if Check.met ~equivs:f.equivs f.idx f.w.assumed e then Canvas.text ~back Theme.good " ✓"
       else Canvas.text ~back Theme.bad " ✗"
   | None ->
       if List.exists available e.before then Canvas.text ~back Theme.good " ✓"
@@ -205,6 +213,24 @@ let prereq_incoming ?(back = Theme.surface) (f : Frame.t) (x : Course.t) (e : Pr
 let prereq_outgoing ?(back = Theme.surface) (f : Frame.t) (e : Prereq.edge) =
   I.hcat
     [ Canvas.text ~back (Theme.of_prereq_kind e.kind) "→ "; code ~back ~arrows:false f e.after ]
+
+(* Single caret-rendered plain text input funnel (shared by Grade & Equiv popups). *)
+let text_input ?(back = Theme.popup_bg) ~prefix ~width (e : Text_input.t) =
+  let avail = max 1 (width - Canvas.text_width prefix) in
+  let before = String.sub e.text 0 e.caret in
+  let skip = max 0 (Canvas.text_width before - avail + 1) in
+  let body =
+    if e.caret < String.length e.text then
+      let j = Text_input.next_boundary e.text e.caret in
+      I.hcat
+        [
+          Canvas.text ~back Theme.plain (String.sub e.text 0 e.caret);
+          Canvas.text ~back Theme.caret_style (String.sub e.text e.caret (j - e.caret));
+          Canvas.text ~back Theme.plain (String.sub e.text j (String.length e.text - j));
+        ]
+    else I.(Canvas.text ~back Theme.plain e.text <|> Canvas.text ~back Theme.caret_style " ")
+  in
+  I.(Canvas.text ~back Theme.accent_bold prefix <|> I.hcrop skip 0 body)
 
 (* ── filter syntax highlighting (single funnel for input, suggestions, examples, bar) ── *)
 let filter_expr ?(back = Theme.surface) ?caret ?force_kind text =

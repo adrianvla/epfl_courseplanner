@@ -17,6 +17,7 @@ let sections =
           { keys = "a"; desc = "unpin (return to auto)" };
           { keys = "I / M / X"; desc = "bulk in / maybe / out visible" };
           { keys = "1-3 / + - / 0"; desc = "rate interest (1–3) / clear" };
+          { keys = "G"; desc = "enter or clear a course grade (1.0–6.0)" };
           { keys = "o"; desc = "open course page" };
         ];
     };
@@ -26,6 +27,7 @@ let sections =
         [
           { keys = "S"; desc = "choose BA / MA / Minor sections" };
           { keys = "T"; desc = "edit BA/MA timeline & merge semesters" };
+          { keys = "E"; desc = "equivalences & transfers (section change / exchange)" };
           { keys = "N"; desc = "toggle course names (marquee) / codes" };
           { keys = "g"; desc = "group by block / season / semester" };
           { keys = "b"; desc = "cycle quick block filter" };
@@ -87,6 +89,43 @@ let constraint_edit_key : Notty.Unescape.key -> action option = function
   | `ASCII 'T', [ `Ctrl ] -> Some (Msg Rule_editor_toggle_hard)
   | key -> Option.map (fun a -> Msg (App.Rule_editor_action a)) (expr_edit_key key)
 
+let text_edit_key : Notty.Unescape.key -> Text_input.action option = function
+  | `Backspace, _ -> Some Backspace
+  | `Delete, _ -> Some Delete
+  | `Home, _ -> Some Home
+  | `End, _ -> Some End
+  | `ASCII 'U', [ `Ctrl ] -> Some Clear
+  | `Arrow `Left, _ -> Some Left
+  | `Arrow `Right, _ -> Some Right
+  | ((`ASCII _ | `Uchar _) as c), [] -> Some (Insert (Notty.Unescape.uchar c))
+  | _ -> None
+
+let grade_edit_key : Notty.Unescape.key -> action option = function
+  | `ASCII 'C', [ `Ctrl ] -> Some Quit
+  | `Enter, _ -> Some (Msg Grade_apply)
+  | `Escape, _ -> Some (Msg Close_overlay)
+  | `Tab, _ -> Some (Msg Grade_complete)
+  | key -> Option.map (fun a -> Msg (App.Grade_edit_action a)) (text_edit_key key)
+
+let equiv_edit_key (d : Equiv_ops.draft) : Notty.Unescape.key -> action option =
+  match d.adding with
+  | Some _ -> (
+      function
+      | `ASCII 'C', [ `Ctrl ] -> Some Quit
+      | `Enter, _ -> Some (Msg Equiv_apply)
+      | `Escape, _ -> Some (Msg Equiv_cancel_add)
+      | key -> Option.map (fun a -> Msg (App.Equiv_edit_action a)) (text_edit_key key))
+  | None -> (
+      function
+      | `ASCII 'E', _ | `Escape, _ -> Some (Msg Close_overlay)
+      | `Arrow `Up, _ | `ASCII 'k', _ -> Some (Msg (Equiv_step (-1)))
+      | `Arrow `Down, _ | `ASCII 'j', _ -> Some (Msg (Equiv_step 1))
+      | `ASCII 'n', _ | `ASCII '+', _ | `Enter, _ -> Some (Msg Equiv_new)
+      | `ASCII 'd', _ | `Backspace, _ | `Delete, _ -> Some (Msg Equiv_delete)
+      | `ASCII 'u', _ -> Some (Msg Undo)
+      | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
+      | _ -> None)
+
 let program_picker_key : Notty.Unescape.key -> action option = function
   | `ASCII 'S', _ | `Escape, _ | `Enter, _ -> Some (Msg Close_overlay)
   | `ASCII 'T', _ -> Some (Msg Timeline_open)
@@ -107,6 +146,8 @@ let timeline_editor_key : Notty.Unescape.key -> action option = function
   | `ASCII 'M', _ -> Some (Msg (Timeline_merge true))
   | `ASCII 'x', _ | `Backspace, _ | `Delete, _ -> Some (Msg Timeline_unmerge)
   | `ASCII 'p', _ -> Some (Msg Timeline_set_start)
+  | `ASCII '[', _ -> Some (Msg (Timeline_shift_bachelor (-2)))
+  | `ASCII ']', _ -> Some (Msg (Timeline_shift_bachelor 2))
   | `ASCII '<', _ | `ASCII ',', _ -> Some (Msg (Timeline_shift_master (-1)))
   | `ASCII '>', _ | `ASCII '.', _ -> Some (Msg (Timeline_shift_master 1))
   | `ASCII '+', _ | `ASCII '=', _ -> Some (Msg (Timeline_shift_horizon 1))
@@ -145,6 +186,8 @@ let constraints_pane_key : Notty.Unescape.key -> action option = function
   | `Escape, _ | `ASCII 'c', _ -> Some (Msg Constraints)
   | `ASCII 'S', _ -> Some (Msg Program_open)
   | `ASCII 'T', _ -> Some (Msg Timeline_open)
+  | `ASCII 'E', _ -> Some (Msg Equiv_open)
+  | `ASCII 'G', _ -> Some (Msg Grade_open)
   | `ASCII 'N', _ -> Some (Msg Toggle_names)
   | `ASCII 'w', _ -> Some (Msg Next_layout)
   | `ASCII 'u', _ -> Some (Msg Undo)
@@ -167,6 +210,8 @@ let course_action : Notty.Unescape.key -> action option = function
   | `ASCII 'b', _ -> Some (Msg Next_block_filter)
   | `ASCII 'S', _ -> Some (Msg Program_open)
   | `ASCII 'T', _ -> Some (Msg Timeline_open)
+  | `ASCII 'E', _ -> Some (Msg Equiv_open)
+  | `ASCII 'G', _ -> Some (Msg Grade_open)
   | `ASCII 'N', _ -> Some (Msg Toggle_names)
   | `ASCII (('1' | '2' | '3') as d), _ ->
       Some (Msg (Rate (Some (float_of_string (String.make 1 d)))))
@@ -187,6 +232,8 @@ let resolve (m : App.model) (key : Notty.Unescape.key) =
   match m.overlay with
   | Some (Filter _) -> filter_key key
   | Some (Constraint_edit _) -> constraint_edit_key key
+  | Some (Grade_edit _) -> grade_edit_key key
+  | Some (Equiv_edit d) -> equiv_edit_key d key
   | Some (Program_picker _) -> program_picker_key key
   | Some (Timeline_editor _) -> timeline_editor_key key
   | Some Help -> help_key key

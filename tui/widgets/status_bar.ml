@@ -25,6 +25,20 @@ let left_hints (f : Frame.t) =
         hint "Ctrl-T" "hard/soft";
         hint "F1" "syntax";
       ]
+  | Some (App.Grade_edit _) ->
+      [
+        hint "Enter" "save grade";
+        hint "Tab" "complete course";
+        hint "clear/-" "remove";
+        hint "Esc" "cancel";
+      ]
+  | Some (App.Equiv_edit _) ->
+      [
+        hint "n" "new equiv";
+        hint "d" "delete";
+        hint "Enter" "save";
+        hint "Esc" "done";
+      ]
   | Some (App.Program_picker _) ->
       [ hint "↑↓" "level"; hint "←→/Space" "change"; hint "T" "timeline"; hint "Esc" "done" ]
   | Some (App.Timeline_editor _) ->
@@ -56,7 +70,8 @@ let left_hints (f : Frame.t) =
           @ (if m.filter.source = "" then [] else [ hint "Esc" "clear" ])
           @ [ hint "w" "layout" ]
       | Some x ->
-          [ hint "Space" (App.cycle_label x) ]
+          let failed = Grade.outcome f.st.grades f.cs x = Grade.Failed in
+          [ hint "Space" (App.cycle_label ~failed x); hint "G" "grade" ]
           @ (match x.choice with
             | Course.Want _ when Course.slot x <> None -> [ hint "←→" "slide" ]
             | _ -> [])
@@ -89,6 +104,8 @@ let right_status (f : Frame.t) =
       <|> Canvas.text ~back:bg Theme.accent (Program.show f.p.program)
       <|> Canvas.space ~back:bg 2
       <|> hint "T" "timeline"
+      <|> Canvas.space ~back:bg 2
+      <|> hint "E" "equiv"
       <|> Canvas.space ~back:bg 2
       <|> hint "N" (if m.show_names then "codes" else "names"))
   in

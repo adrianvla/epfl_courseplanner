@@ -13,7 +13,9 @@
 ; study plans the course catalogue is fetched from (tools/fetch_catalog.py)
 ; format: (bachelor|master|minor SECTION "Display Name" "URL" [shared])
 (study-plans
+ (bachelor SC "Communication Systems" "https://edu.epfl.ch/studyplan/fr/propedeutique/systemes-de-communication/")
  (bachelor SC "Communication Systems" "https://edu.epfl.ch/studyplan/fr/bachelor/systemes-de-communication/")
+ (bachelor IN "Computer Science" "https://edu.epfl.ch/studyplan/fr/propedeutique/informatique/")
  (bachelor IN "Computer Science" "https://edu.epfl.ch/studyplan/fr/bachelor/informatique/")
  (bachelor SHS "SHS" "https://edu.epfl.ch/studyplan/fr/bachelor/programme-sciences-humaines-et-sociales/" shared)
  (master IN "Computer Science" "https://edu.epfl.ch/studyplan/fr/master/informatique/")

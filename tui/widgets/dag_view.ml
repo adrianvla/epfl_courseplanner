@@ -150,24 +150,29 @@ let render_block (f : Frame.t) = function
       in
       I.vcat (List.init total_h (fun i -> I.(src_row i <|> right_row i)))
 
-(* Pack rendered DAG blocks greedily into side-by-side rows within width [w]. *)
+(* First-Fit Decreasing shelf packing: groups same-height DAG blocks side-by-side
+   within width [w] to minimize total vertical height with zero wasted whitespace. *)
 let pack_blocks ~gap w (imgs : image list) =
-  let rec flush_row row =
-    let rh = List.fold_left (fun a i -> max a (I.height i)) 0 row in
-    Canvas.hjoin ~sep:(I.void gap rh)
-      (List.map (fun i -> I.vsnap ~align:`Top rh i) row)
-  and loop cur cur_w acc = function
-    | [] ->
-        let rows = if cur = [] then acc else flush_row (List.rev cur) :: acc in
-        List.rev rows
-    | img :: rest ->
-        let iw = I.width img in
-        if cur = [] then loop [ img ] iw acc rest
-        else if cur_w + gap + iw <= w then
-          loop (img :: cur) (cur_w + gap + iw) acc rest
-        else loop [ img ] iw (flush_row (List.rev cur) :: acc) rest
+  let sorted =
+    List.stable_sort
+      (fun a b ->
+        let c = compare (I.height b) (I.height a) in
+        if c <> 0 then c else compare (I.width b) (I.width a))
+      imgs
   in
-  loop [] 0 [] imgs
+  let rec place img = function
+    | [] -> [ (I.width img, [ img ]) ]
+    | (sw, row) :: rest when sw + gap + I.width img <= w ->
+        (sw + gap + I.width img, row @ [ img ]) :: rest
+    | shelf :: rest -> shelf :: place img rest
+  in
+  let shelves = List.fold_left (fun acc img -> place img acc) [] sorted in
+  List.map
+    (fun (_, row) ->
+      let rh = List.fold_left (fun a i -> max a (I.height i)) 0 row in
+      Canvas.hjoin ~sep:(I.void gap rh)
+        (List.map (fun i -> I.vsnap ~align:`Top rh i) row))
+    shelves
 
 let selected_extra_row (f : Frame.t) (plan_edges : Dag.edge list) =
   match f.selected with
@@ -181,7 +186,7 @@ let selected_extra_row (f : Frame.t) (plan_edges : Dag.edge list) =
       in
       if already_shown then None
       else
-        let inc, out = Dag.for_course f.w.prereqs f.w.assumed f.idx sc in
+        let inc, out = Dag.for_course ~equivs:f.equivs f.w.prereqs f.w.assumed f.idx sc in
         if inc = [] && out = [] then None
         else
           let fmt_side ~is_in es =
@@ -213,8 +218,8 @@ let content (f : Frame.t) w =
       (Canvas.split_lr w (Paint.code_legend ())
          (Canvas.text Theme.dim "T: timeline/merges"))
   in
-  let plan_edges = Dag.edges_of_plan f.w.prereqs f.w.assumed f.idx in
-  let blocks = Dag.blocks f.w.prereqs f.w.assumed f.idx in
+  let plan_edges = Dag.edges_of_plan ~equivs:f.equivs f.w.prereqs f.w.assumed f.idx in
+  let blocks = Dag.blocks ~equivs:f.equivs f.w.prereqs f.w.assumed f.idx in
   let graph_rows =
     match blocks with
     | [] -> [ Canvas.text Theme.dim "No prerequisite chains among chosen courses" ]

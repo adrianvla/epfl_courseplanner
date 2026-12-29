@@ -155,7 +155,7 @@ let world ~config ~catalog ~rules ~plan =
   let profile, available = parse_config config in
   let rd = rules_doc ~profile rules in
   let entries = forms catalog (course_info ~known:"course") in
-  let items = plan_doc ~profile plan in
+  let items = plan_doc ~profile ~categories:rd.categories plan in
   let locals =
     List.filter_map
       (function
@@ -196,9 +196,9 @@ let world ~config ~catalog ~rules ~plan =
           (where plan m.at ^ ": " ^ Code.to_string m.c
          ^ " is neither in the catalogue nor a (local ...) course"))
     plan_entries;
-  let courses, ratings =
+  let courses, ratings, grades =
     List.fold_left
-      (fun (cs, rs) (e : entry) ->
+      (fun (cs, rs, gs) (e : entry) ->
         let mine = List.find_opt (fun m -> Code.equal m.c e.info.code) plan_entries in
         let default_category () =
           List.find_map
@@ -224,7 +224,7 @@ let world ~config ~catalog ~rules ~plan =
                  "%s: no category for %s (give it (counts ...) or add a default for its \
                   level)"
                  plan.file (Code.to_string e.info.code));
-            (cs, rs)
+            (cs, rs, gs)
         | Some counts ->
             let choice =
               match mine with
@@ -236,15 +236,20 @@ let world ~config ~catalog ~rules ~plan =
               | Some { rating = Some r; _ } -> Code.Map.add e.info.code r rs
               | _ -> rs
             in
-            (* a per-course earliest semester, e.g. COM-307 not in BA4 *)
+            let gs =
+              match mine with
+              | Some { grade = Some g; _ } -> Code.Map.add e.info.code g gs
+              | _ -> gs
+            in
             let info =
               match mine with
               | Some { not_before = Some (t, _); _ } ->
                   { e.info with offer = { e.info.offer with not_before = Some t } }
               | _ -> e.info
             in
-            (Course.make info counts choice :: cs, rs))
-      ([], Code.Map.empty) all_entries
+            (Course.make info counts choice :: cs, rs, gs))
+      ([], Code.Map.empty, Code.Map.empty)
+      all_entries
   in
   let courses = List.rev courses in
   let catalogue_edges =
@@ -343,6 +348,13 @@ let world ~config ~catalog ~rules ~plan =
         | _ -> s)
       Code.Set.empty items
   in
+  let equivs =
+    List.filter_map
+      (function
+        | Equiv_item e -> Some e
+        | _ -> None)
+      items
+  in
   let questions =
     List.filter_map
       (function
@@ -382,6 +394,9 @@ let world ~config ~catalog ~rules ~plan =
           {
             courses;
             ratings;
+            grades;
+            attempts = Code.Map.empty;
+            equivs;
             constraints = Plan_constraint.default_rules ~degree_rules:rd.rules profile;
             program = profile.program;
             timeline = Profile.timeline_of profile;

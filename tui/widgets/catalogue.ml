@@ -36,9 +36,12 @@ let strip ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
     let rule_hit = here && Frame.is_focused_violator f (code x) in
     let s, attr =
       match x.choice with
-      | Took (_, Passed) when here -> ("✓", Theme.dim)
-      | Took (_, Pending) when here -> ("·", Theme.plain)
-      | Took (_, Failed) when here -> ("✗", Theme.bad)
+      | Took _ when here -> (
+          match Grade.outcome f.grades f.cs x with
+          | Grade.Passed -> ("✓", Theme.good)
+          | Grade.Compensated -> ("~", Theme.warn)
+          | Grade.Failed -> ("✗", Theme.bad)
+          | Grade.Ungraded -> ("✓", Theme.dim))
       | Took _ -> (" ", Theme.plain)
       | Want { pin = Some _; _ } when here ->
           ( "◆",
@@ -105,13 +108,14 @@ let scroll h (f : Frame.t) =
 
 let status_badge ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
   let tag =
-    match x.choice with
-    | Want { sure = true; _ } -> Canvas.text ~back Theme.good "in "
-    | Want { sure = false; _ } -> Canvas.text ~back Theme.warn "may"
-    | Out -> Canvas.space ~back 3
-    | Took (_, Passed) -> Canvas.text ~back Theme.dim "ok "
-    | Took (_, Pending) -> Canvas.text ~back Theme.plain "Jan"
-    | Took (_, Failed) -> Canvas.text ~back Theme.bad "fld"
+    match Paint.grade_badge ~back f x with
+    | Some gb -> I.hsnap ~align:`Left 4 gb
+    | None -> (
+        match x.choice with
+        | Want { sure = true; _ } -> Canvas.text ~back Theme.good "in  "
+        | Want { sure = false; _ } -> Canvas.text ~back Theme.warn "may "
+        | Out -> Canvas.space ~back 4
+        | Took _ -> Canvas.text ~back Theme.dim "tkn ")
   in
   let mark =
     if Frame.is_focused_violator f (code x) then
@@ -120,35 +124,36 @@ let status_badge ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
       Canvas.text (Theme.alert_flash_code ~kind f.m.flash_on) ch
     else Paint.health_mark ~back f x
   in
-  I.(tag <|> Canvas.space ~back 1 <|> mark)
+  I.(tag <|> mark)
 
 let section_header (f : Frame.t) key xs =
   match key with
   | App.Block cat ->
       let title = Category.name cat.id in
-      let level_tag = if cat.level = Category.Master then "MA" else "BA" in
-      let progress =
+      let ects_part =
         match Constraint_query.find_for_category f.constraints cat with
-        | Some ev ->
-            let ok = ev.status = Satisfied in
+        | Some (ok, detail) ->
             Canvas.text
               (if ok then Theme.good else Theme.warn)
-              (Printf.sprintf "  %s %s%s"
-                 (Plan_constraint.display_name ev.rule)
-                 ev.detail
-                 (if ok then " ✓" else ""))
+              (Printf.sprintf "  %s%s" detail (if ok then " ✓" else ""))
         | None ->
             let active = List.filter (fun x -> x.choice <> Out) xs in
             Canvas.text Theme.dim
               (Printf.sprintf "  %d chosen · %d ECTS" (List.length active)
                  (Plan.ects active))
       in
-      I.hcat
-        [
-          Canvas.text Theme.bold title;
-          Canvas.text Theme.dim (" (" ^ level_tag ^ ")");
-          progress;
-        ]
+      let avg_part =
+        match Constraint_query.find_avg_for_category f.constraints cat with
+        | Some ck ->
+            Canvas.text
+              (if ck.ok then Theme.good else Theme.bad)
+              ("  avg " ^ ck.detail)
+        | None -> (
+            match Grade.block_avg f.grades f.cs cat with
+            | Some a -> Canvas.text Theme.dim ("  avg " ^ Grade.show_avg a)
+            | None -> I.empty)
+      in
+      I.hcat [ Canvas.text Theme.bold title; ects_part; avg_part ]
   | App.Season gr ->
       let chosen_xs = List.filter chosen xs in
       let summary =
@@ -185,7 +190,7 @@ let catalogue (f : Frame.t) w h =
   let strip_total =
     1 + (strip_w * List.length terms) + if has_ma_div then 1 else 0
   in
-  let name_w = max 8 (min 36 (w - strip_total - 34)) in
+  let name_w = max 8 (min 36 (w - strip_total - 28)) in
   let cells ?(back = Theme.surface) x =
     [
       Canvas.Table.cell (status_badge ~back f x);
@@ -204,7 +209,7 @@ let catalogue (f : Frame.t) w h =
       Canvas.Table.text ~attr:Theme.dim
         (Printf.sprintf "Course [by %s]" (App.grouping_name f.m.grouping));
       Canvas.Table.text ~attr:Theme.dim ~right:true "Cr";
-      Canvas.Table.text ~attr:Theme.dim "Pri";
+      Canvas.Table.text ~attr:Theme.dim "Rate";
     ]
   in
   let ws =

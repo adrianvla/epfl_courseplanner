@@ -49,13 +49,20 @@ let set_timeline_start (w : World.t) (st : Edit.state) idx =
   | None -> None
   | Some t ->
       let now' = Profile.shift_sem t (-1) in
-      let min_now = Profile.shift_sem st.timeline.bachelor_start 1 in
+      let min_now = Profile.shift_sem st.timeline.bachelor_start (-1) in
       if
         Sem.index now' >= Sem.index min_now
         && Sem.index now' < Sem.index st.timeline.horizon
         && now' <> st.timeline.now
       then Some (Edit.Set_timeline { st.timeline with now = now' })
       else None
+
+let shift_bachelor (st : Edit.state) d =
+  let tl = st.timeline in
+  let ba1' = Profile.shift_sem tl.bachelor_start d in
+  if Sem.index ba1' < Sem.index tl.master_start then
+    Some (Edit.Set_timeline { tl with bachelor_start = ba1' })
+  else None
 
 let shift_master (st : Edit.state) d =
   let tl = st.timeline in

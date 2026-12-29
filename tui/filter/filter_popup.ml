@@ -30,13 +30,7 @@ let suggestions ~profile ~constraints world e =
     ]
 
 let syntax_help ~constraints categories inner =
-  let blocks = Filter.block_names categories in
-  let cores = Filter.core_names categories in
-  let others = Filter.other_category_names categories in
-  let groups =
-    List.filter_map (fun (c : Category.t) -> c.group) categories
-    |> List.sort_uniq compare
-  in
+  let paths = Filter.cat_paths categories in
   let names head values =
     if values = [] then []
     else [ Canvas.flow ~back:bg inner (List.map expression (head :: values)) ]
@@ -44,20 +38,18 @@ let syntax_help ~constraints categories inner =
   (if constraints then
      [
        expression "max-load 42   no-clash [lecture or lab]   prefer lecture > lab > exercises";
-       expression "prereqs-met   recommended-met   offered   at-least 22 ects (block a)";
+       expression "at-least all ects (*)   at-least 4.0 avg (ba/block/*)   at-least 32 ects (ma/core/*)";
+       expression "prereqs-met   recommended-met   offered   (ba/option) -> grade >= 4.0";
      ]
    else [])
   @ [
       expression "A and B   A or B   not A   A -> B   (parentheses only for grouping)";
       expression "start >= 10   end <= 18   mon..fri   lecture   exercises   lab   untimed";
       expression "before MA1|COM-300   after BA4|CS-202   sem < MA2   autumn   spring";
-      expression "BA   MA   section SC   in-section   dept CS   ects >= 4   in|maybe|out|taken";
-      expression "compulsory   in-master   code COM-300   name \"text\"   every (...)   any (...)";
+      expression "BA   MA   section SC   in-section   dept CS   ects >= 4   grade >= 4.0   graded";
+      expression "compulsory   compensated   in-master   in|maybe|out|taken   code/name/search";
     ]
-  @ names "block:" blocks
-  @ names "core:" cores
-  @ names "is:" others
-  @ names "group:" groups
+  @ names "cat (supports * wildcards):" paths
 
 let draw_expr ~profile ~constraints ~title ?subtitle ~prompt_prefix ~status ~examples
     ~footer world (e : Filter_editor.t) size screen =

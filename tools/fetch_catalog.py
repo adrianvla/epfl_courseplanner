@@ -112,11 +112,12 @@ def main():
     plans = re.findall(r'\((bachelor|master|minor)\s+([A-Za-z0-9_-]+)\s+(?:"[^"]*"\s+)?"(https?://[^"]+)"', config)
     levels, memberships, slugs = {}, {}, {}
     for level, sec, url in plans:
+        prefix = "Proped " if "/propedeutique/" in url else ""
         for code, slug, block in study_plan_courses(get(url)):
             slugs.setdefault(code, slug)
             levels.setdefault(code, [])
             if level not in levels[code]: levels[code].append(level)
-            entry = (level, sec, block)
+            entry = (level, sec, prefix + block)
             memberships.setdefault(code, [])
             if entry not in memberships[code]: memberships[code].append(entry)
         print(f"{len(slugs)} courses after {level} {sec} ({url})", file=sys.stderr)
@@ -132,7 +133,8 @@ def main():
         t = text_of(page)
         title = re.search(r"<title>(.*?) - [A-Z]{2,7}-\d{3}", page)  # "Name - CODE - EPFL"
         name = html.unescape(title.group(1)).strip() if title else slug.rsplit("-", 2)[0].replace("-", " ")
-        ects = re.search(r"(\d+)\s*crédits?", t)
+        ects_m = re.search(r"(\d+)\s*crédits?|coefficient\s+(\d+)", t, re.I)
+        ects_val = (ects_m.group(1) or ects_m.group(2)) if ects_m else "0"
         seasons = sorted({"autumn" if s == "Automne" else "spring" for s in re.findall(r"Semestre:\s*\n?\s*(Automne|Printemps)", t)})
         year = re.search(r"(20\d\d)-(20\d\d)", t)
         sr = re.search(r'coursebook-week-caption sr-only">(.*?)</div>', page, re.S)
@@ -147,7 +149,7 @@ def main():
         drop_self = lambda gs: [g for g in ([c for c in g if c != code] for g in gs) if g]
         dedup = lambda gs: [list(g) for g in dict.fromkeys(tuple(g) for g in gs)]
         req, rec = dedup(drop_self(req)), dedup(drop_self(rec))
-        lines = [f"(course (code {code}) (name {q(name)}) (ects {ects.group(1) if ects else 0})",
+        lines = [f"(course (code {code}) (name {q(name)}) (ects {ects_val})",
                  f"  (levels {' '.join(levels[code])}) (seasons {' '.join(seasons)})"]
         if memberships.get(code):
             ps = " ".join(f"({lvl} {sec} {q(blk)})" for lvl, sec, blk in memberships[code])

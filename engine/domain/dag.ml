@@ -47,13 +47,14 @@ let dedup_edges (es : edge list) =
 
 (* Active prerequisite edges among courses in the plan, plus any unmet required
    prerequisites in the catalog so broken requirements always surface in the DAG. *)
-let edges_of_plan (g : Prereq.t) (assumed : Code.Set.t) (idx : Course.t Code.Map.t) =
+let edges_of_plan ?(equivs = Code.Map.empty) (g : Prereq.t) (assumed : Code.Set.t)
+    (idx : Course.t Code.Map.t) =
   let raw =
     List.concat_map
       (fun (e : Prereq.edge) ->
         if not (in_plan idx e.after) then []
         else
-          let met = Check.met idx assumed e in
+          let met = Check.met ~equivs idx assumed e in
           let planned_before = List.filter (in_plan idx) e.before in
           match planned_before with
           | _ :: _ ->
@@ -71,11 +72,12 @@ let edges_of_plan (g : Prereq.t) (assumed : Code.Set.t) (idx : Course.t Code.Map
 
 (* Immediate catalog edges touching [c] (including unchosen candidates / unmet prereqs)
    for focused inspection when [c] is not part of the active in-plan DAG. *)
-let for_course (g : Prereq.t) (assumed : Code.Set.t) (idx : Course.t Code.Map.t) c =
+let for_course ?(equivs = Code.Map.empty) (g : Prereq.t) (assumed : Code.Set.t)
+    (idx : Course.t Code.Map.t) c =
   let inc =
     Prereq.into g c
     |> List.concat_map (fun (e : Prereq.edge) ->
-        let met = Check.met idx assumed e in
+        let met = Check.met ~equivs idx assumed e in
         let relevant = List.filter (fun b -> Code.Map.mem b idx) e.before in
         List.map (fun b -> { from_c = b; to_c = e.after; kind = e.kind; met }) relevant)
     |> dedup_edges
@@ -91,7 +93,7 @@ let for_course (g : Prereq.t) (assumed : Code.Set.t) (idx : Course.t Code.Map.t)
               from_c = c;
               to_c = e.after;
               kind = e.kind;
-              met = Check.met idx assumed e;
+              met = Check.met ~equivs idx assumed e;
             })
     |> dedup_edges
     |> List.sort (fun a b -> compare (sem_rank idx a.to_c) (sem_rank idx b.to_c))
@@ -99,8 +101,9 @@ let for_course (g : Prereq.t) (assumed : Code.Set.t) (idx : Course.t Code.Map.t)
   (inc, out)
 
 (* Decompose the active DAG into visual Merge (fan-in) and Tree (chain/fork) blocks. *)
-let blocks (g : Prereq.t) (assumed : Code.Set.t) (idx : Course.t Code.Map.t) =
-  let es = edges_of_plan g assumed idx in
+let blocks ?(equivs = Code.Map.empty) (g : Prereq.t) (assumed : Code.Set.t)
+    (idx : Course.t Code.Map.t) =
+  let es = edges_of_plan ~equivs g assumed idx in
   if es = [] then []
   else
     let nodes =
@@ -119,16 +122,20 @@ let blocks (g : Prereq.t) (assumed : Code.Set.t) (idx : Course.t Code.Map.t) =
       |> List.filter (fun u -> (not (has_in u)) && out_of u <> [])
       |> List.sort (fun a b -> compare (sem_rank idx a) (sem_rank idx b))
     in
+    let expanded = ref Code.Set.empty in
     let rec expand visited u =
       let children =
-        out_of u
-        |> List.map (fun e ->
-            let child =
-              if List.exists (Code.equal e.to_c) visited then
-                Node { code = e.to_c; children = [] }
-              else expand (e.to_c :: visited) e.to_c
-            in
-            (e.kind, e.met, child))
+        if Code.Set.mem u !expanded then []
+        else (
+          expanded := Code.Set.add u !expanded;
+          out_of u
+          |> List.map (fun e ->
+              let child =
+                if List.exists (Code.equal e.to_c) visited then
+                  Node { code = e.to_c; children = [] }
+                else expand (e.to_c :: visited) e.to_c
+              in
+              (e.kind, e.met, child)))
       in
       Node { code = u; children }
     in

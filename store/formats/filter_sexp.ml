@@ -17,13 +17,30 @@ let resolve_target ~profile a =
               | Ok c -> Ok (Course_target c)
               | Error _ -> Error "expected a semester (BA5, MA1, A28) or course code")))
 
-let block_id b =
+let block_pat b =
   let b = String.lowercase_ascii b in
-  Category.Id (if String.starts_with ~prefix:"block-" b then b else "block-" ^ b)
+  if String.starts_with ~prefix:"ba/block/" b then b
+  else if String.starts_with ~prefix:"block-" b then
+    "ba/block/" ^ String.sub b 6 (String.length b - 6)
+  else "ba/block/" ^ b
 
-let core_id c =
+let proped_pat p =
+  let p = String.lowercase_ascii p in
+  if String.starts_with ~prefix:"ba/proped/" p then p
+  else if String.starts_with ~prefix:"proped-" p then
+    "ba/proped/" ^ String.sub p 7 (String.length p - 7)
+  else "ba/proped/" ^ p
+
+let core_pat c =
   let c = String.lowercase_ascii c in
-  Category.Id (if String.starts_with ~prefix:"core-" c then c else "core-" ^ c)
+  if String.starts_with ~prefix:"ma/core/" c then c
+  else if String.starts_with ~prefix:"core-" c then
+    "ma/core/" ^ String.sub c 5 (String.length c - 5)
+  else "ma/core/" ^ c
+
+let cat_pat s =
+  if String.contains s '/' || String.contains s '*' then String.lowercase_ascii s
+  else Category.normalize_legacy s
 
 let validate categories f =
   match Filter.errors categories f with
@@ -46,6 +63,10 @@ let hour s =
   let* h = int s in
   if h < 7 || h > 23 then fail s "expected an hour between 7 and 23" else Ok h
 
+let grade_val s =
+  let* g = float s in
+  if g < 1.0 || g > 6.0 then fail s "expected a grade between 1.0 and 6.0" else Ok g
+
 let target ~profile s =
   let* a = atom s in
   match resolve_target ~profile a with
@@ -56,7 +77,10 @@ let rec decode ?profile : Filter.t Decode.t = function
   | Sexp.Atom "in-master" -> Ok In_master
   | Sexp.Atom "in-section" -> Ok In_section
   | Sexp.Atom "compulsory" -> Ok Compulsory
+  | Sexp.Atom "compensated" -> Ok Compensated
+  | Sexp.Atom "graded" -> Ok Graded
   | Sexp.Atom "untimed" -> Ok Untimed
+  | Sexp.Atom a when String.contains a '/' || a = "*" || a = "**" -> Ok (Cat (cat_pat a))
   | Sexp.Atom a as s -> fail s "expected a filter, got %s. Try (search %s)" a a
   | s -> (
       let* head, args = form s in
@@ -73,10 +97,20 @@ let rec decode ?profile : Filter.t Decode.t = function
         | _ -> fail s "expected (%s OP HOUR), e.g. (%s >= 9)" head head
       in
       match head with
-      | "block" -> unary (fun b -> Is (block_id b)) atom
-      | "core" -> unary (fun c -> Is (core_id c)) atom
-      | "is" -> unary (fun c -> Is (Category.Id c)) atom
-      | "group" -> unary (fun g -> Group g) atom
+      | "cat" | "is" -> unary (fun p -> Cat (cat_pat p)) atom
+      | "block" -> unary (fun b -> Cat (block_pat b)) atom
+      | "proped" -> unary (fun p -> Cat (proped_pat p)) atom
+      | "core" -> (
+          match args with
+          | [] -> Ok (Cat "ma/core/*")
+          | [ a ] -> map (fun c -> Cat (core_pat c)) atom a
+          | _ -> fail s "core takes at most one argument")
+      | "group" ->
+          unary
+            (fun g ->
+              if String.lowercase_ascii g = "core" then Cat "ma/core/*"
+              else Cat ("*/" ^ String.lowercase_ascii g ^ "/*"))
+            atom
       | "level" -> unary (fun l -> Level l) level
       | "section" -> unary (fun sec -> Section sec) atom
       | "department" -> unary (fun d -> Department d) atom
@@ -87,6 +121,12 @@ let rec decode ?profile : Filter.t Decode.t = function
       | "start" -> cmp_hour (fun op h -> Start (op, h))
       | "end" -> cmp_hour (fun op h -> End (op, h))
       | "slot" -> unary (fun k -> Slot_kind k) slot_kind
+      | "grade" -> (
+          match args with
+          | [ op; g ] ->
+              let* op = comparison op in
+              map (fun g -> Grade (op, g)) grade_val g
+          | _ -> fail s "expected (grade OP VALUE), e.g. (grade >= 4.0)")
       | "sem" -> (
           match args with
           | [ op; tgt ] ->
@@ -101,7 +141,7 @@ let rec decode ?profile : Filter.t Decode.t = function
               let* a = decode ?profile a in
               let* b = decode ?profile b in
               Ok (Filter.implies a b)
-          | _ -> fail s "implies takes two filters, e.g. (implies (block c) (before MA2))")
+          | _ -> fail s "implies takes two filters")
       | "search" -> unary (fun v -> Search (Either, v)) atom
       | "code" -> unary (fun v -> Search (Code, v)) atom
       | "name" -> unary (fun v -> Search (Name, v)) atom
@@ -156,17 +196,27 @@ let parse_constraint ?profile categories text =
       | Error e -> Error e.msg)
   | Sexp.List [ Sexp.Atom (("at-least" | "at-most") as b); n; m ] ->
       let decode_rule () =
-        let* k = int n in
-        let bound = if b = "at-least" then Rules.At_least k else Rules.At_most k in
+        let dir = if b = "at-least" then Rules.At_least else Rules.At_most in
         let* head, args = form m in
-        match (head, args) with
-        | "ects", [ f ] ->
+        match (b, n, head, args) with
+        | "at-least", Sexp.Atom ("all" | "target"), "ects", [ f ] ->
             let* f = decode ?profile f in
-            Ok (Plan_constraint.Degree_rule { bound; measure = Rules.Ects f }, f)
-        | "distinct", [ f ] ->
+            Ok (Plan_constraint.Degree_rule (Rules.Target_ects f), f)
+        | _, _, "ects", [ f ] ->
+            let* limit = int n in
             let* f = decode ?profile f in
-            Ok (Plan_constraint.Degree_rule { bound; measure = Rules.Distinct f }, f)
-        | _ -> fail m "expected (ects FILTER) or (distinct FILTER)"
+            Ok (Plan_constraint.Degree_rule (Rules.Ects_bound { dir; limit; filter = f }), f)
+        | _, _, "distinct", [ f ] ->
+            let* limit = int n in
+            let* f = decode ?profile f in
+            Ok
+              ( Plan_constraint.Degree_rule (Rules.Distinct_bound { dir; limit; filter = f }),
+                f )
+        | _, _, "avg", [ f ] ->
+            let* limit = float n in
+            let* f = decode ?profile f in
+            Ok (Plan_constraint.Degree_rule (Rules.Avg_bound { dir; limit; filter = f }), f)
+        | _ -> fail m "expected (ects FILTER), (distinct FILTER), or (avg FILTER)"
       in
       let* spec, f = Result.map_error (fun e -> e.msg) (decode_rule ()) in
       let* _ = validate categories f in

@@ -155,6 +155,14 @@ let rec chunk n = function
       let hd, tl = take n [] xs in
       hd :: chunk n tl
 
+let chunk_balanced per_row xs =
+  let n = List.length xs in
+  if n = 0 || per_row <= 0 then []
+  else
+    let n_rows = max 1 ((n + per_row - 1) / per_row) in
+    let k = max 1 ((n + n_rows - 1) / n_rows) in
+    chunk k xs
+
 let overview_hours (f : Frame.t) =
   let courses = List.concat_map (Week.of_semester f.cs) (Profile.span f.p) in
   Week.hours ~until:day_end courses
@@ -174,7 +182,7 @@ let overview_grid_height n_rows n_bins =
 let overview_desired_height (f : Frame.t) w =
   let terms = Profile.span f.p in
   let per_row = max 1 ((w - 3) / tile_w) in
-  let n_rows = max 1 (List.length (chunk per_row terms)) in
+  let n_rows = max 1 (List.length (chunk_balanced per_row terms)) in
   overview_grid_height n_rows (List.length (overview_hours f))
 
 let overview_rendered_height (f : Frame.t) w avail_h =
@@ -182,7 +190,7 @@ let overview_rendered_height (f : Frame.t) w avail_h =
   else
     let terms = Profile.span f.p in
     let per_row = max 1 ((w - 3) / tile_w) in
-    let n_rows = max 1 (List.length (chunk per_row terms)) in
+    let n_rows = max 1 (List.length (chunk_balanced per_row terms)) in
     let avail_per_row = max 1 ((avail_h - 1 - max 0 (n_rows - 1)) / n_rows) in
     let grid_h = max 1 (avail_per_row - 2) in
     let n_bins = List.length (bin_hours ~max_rows:grid_h (overview_hours f)) in
@@ -194,7 +202,7 @@ let overview (f : Frame.t) w h =
     let legend = Canvas.line_bg Theme.surface w (Paint.slot_legend ()) in
     let terms = Profile.span f.p in
     let per_row = max 1 ((w - 3) / tile_w) in
-    let groups = chunk per_row terms in
+    let groups = chunk_balanced per_row terms in
     let n_rows = max 1 (List.length groups) in
     let avail_per_row = max 1 ((h - 1 - max 0 (n_rows - 1)) / n_rows) in
     let grid_h = max 1 (avail_per_row - 2) in

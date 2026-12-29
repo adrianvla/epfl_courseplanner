@@ -1,7 +1,8 @@
 (* Course predicate language: shared across catalogue filtering, degree rules,
    and unified planning constraints.
-   Architecture: one AST [t], one [LOGIC] functor powering both 2-valued course
-   matching and 3-valued Kleene slot analysis, and one [exists_atom] combinator. *)
+   Architecture: one AST [t] with tree-path category matching (`Cat "ba/block/*"`)
+   and grade predicates (`Grade (>=, 4.0)`), one [LOGIC] functor powering both
+   2-valued course matching and 3-valued Kleene slot analysis. *)
 open Course
 
 type field = Code | Name | Either
@@ -22,7 +23,9 @@ let field_words =
     "every-slot";
     "any-slot";
     "all";
+    "cat";
     "block";
+    "proped";
     "core";
     "is";
     "group";
@@ -34,6 +37,7 @@ let field_words =
     "season";
     "status";
     "ects";
+    "grade";
     "day";
     "start";
     "end";
@@ -67,6 +71,8 @@ let literals =
     "BA";
     "MA";
     "compulsory";
+    "compensated";
+    "graded";
     "in-master";
     "in-section";
     "untimed";
@@ -89,19 +95,33 @@ let strip_prefix prefix s =
     Some (String.sub s (String.length prefix) (String.length s - String.length prefix))
   else None
 
+let cat_paths (categories : Category.t list) =
+  let leaves = List.map (fun (c : Category.t) -> Category.name c.id) categories in
+  let parents =
+    categories
+    |> List.filter_map (fun (c : Category.t) ->
+        Option.map (fun p -> p ^ "/*") (Category.parent c.id))
+    |> List.sort_uniq String.compare
+  in
+  ("*" :: parents) @ leaves
+
 let block_names (categories : Category.t list) =
-  List.filter_map (fun (c : Category.t) -> strip_prefix "block-" (Category.name c.id)) categories
+  "*"
+  :: List.filter_map
+       (fun (c : Category.t) -> strip_prefix "ba/block/" (Category.name c.id))
+       categories
+
+let proped_names (categories : Category.t list) =
+  "*"
+  :: List.filter_map
+       (fun (c : Category.t) -> strip_prefix "ba/proped/" (Category.name c.id))
+       categories
 
 let core_names (categories : Category.t list) =
-  List.filter_map (fun (c : Category.t) -> strip_prefix "core-" (Category.name c.id)) categories
-
-let other_category_names (categories : Category.t list) =
-  List.filter_map
-    (fun (c : Category.t) ->
-      let n = Category.name c.id in
-      if String.starts_with ~prefix:"block-" n || String.starts_with ~prefix:"core-" n then None
-      else Some n)
-    categories
+  "*"
+  :: List.filter_map
+       (fun (c : Category.t) -> strip_prefix "ma/core/" (Category.name c.id))
+       categories
 
 type t =
   | Search of field * string
@@ -110,9 +130,11 @@ type t =
   | Season of Sem.season
   | Status of status
   | Credits of comparison * int
+  | Grade of comparison * float
+  | Graded
   | Compulsory
-  | Is of Category.id
-  | Group of string
+  | Compensated
+  | Cat of string  (** tree-path glob pattern, e.g. "ba/block/a", "ba/block/*", "ma/core/*", "*" *)
   | Level of Category.level
   | Section of string
   | In_section
@@ -129,7 +151,7 @@ type t =
   | Any of t list
   | Not of t
 
-(* ── generic AST combinators (eliminates boilerplate recursive walks) ── *)
+(* ── generic AST combinators ── *)
 let rec exists_atom p = function
   | All fs | Any fs -> List.exists (exists_atom p) fs
   | Not f | Every_slot f | Any_slot f -> exists_atom p f
@@ -180,10 +202,8 @@ let smart_not f =
 
 let errors categories =
   collect_atoms (function
-    | Is id when not (List.exists (fun (c : Category.t) -> c.id = id) categories) ->
-        [ "unknown category " ^ Category.name id ]
-    | Group g when not (List.exists (fun (c : Category.t) -> c.group = Some g) categories) ->
-        [ "no category is in group " ^ g ]
+    | Cat pat when Category.matching categories pat = [] ->
+        [ "no category matches " ^ pat ]
     | _ -> [])
 
 (* ── LOGIC functor: one evaluator skeleton for 2-valued Bool and 3-valued Kleene ── *)
@@ -232,13 +252,17 @@ end
 module Eval_bool = Make_eval (Bool_logic)
 module Eval_kleene = Make_eval (Kleene_logic)
 
-(* ── shared scalar helpers ── *)
-let contains needle text =
-  let text = String.lowercase_ascii text and n = String.length needle in
+(* ── shared scalar helpers (single canonical case-insensitive substring check) ── *)
+let contains_ci needle text =
+  let needle = String.lowercase_ascii needle
+  and text = String.lowercase_ascii text in
+  let n = String.length needle in
   let rec go i =
     i + n <= String.length text && (String.sub text i n = needle || go (i + 1))
   in
   go 0
+
+let contains = contains_ci
 
 let status : Course.choice -> status = function
   | Want { sure = true; _ } -> In
@@ -246,36 +270,37 @@ let status : Course.choice -> status = function
   | Out -> Out
   | Took _ -> Taken
 
-let compare_int = function
-  | Eq -> ( = )
-  | Lt -> ( < )
-  | Le -> ( <= )
-  | Gt -> ( > )
-  | Ge -> ( >= )
+let compare_val (type a) (op : comparison) (a : a) (b : a) =
+  match op with
+  | Eq -> a = b
+  | Lt -> a < b
+  | Le -> a <= b
+  | Gt -> a > b
+  | Ge -> a >= b
 
 let match_start op h (slots : Slot.t list) =
   match op with
-  | Ge | Gt -> List.for_all (fun (s : Slot.t) -> compare_int op s.start h) slots
-  | Lt | Le | Eq -> List.exists (fun (s : Slot.t) -> compare_int op s.start h) slots
+  | Ge | Gt -> List.for_all (fun (s : Slot.t) -> compare_val op s.start h) slots
+  | Lt | Le | Eq -> List.exists (fun (s : Slot.t) -> compare_val op s.start h) slots
 
 let match_end op h (slots : Slot.t list) =
   match op with
-  | Le | Lt -> List.for_all (fun (s : Slot.t) -> compare_int op s.stop h) slots
-  | Gt | Ge | Eq -> List.exists (fun (s : Slot.t) -> compare_int op s.stop h) slots
+  | Le | Lt -> List.for_all (fun (s : Slot.t) -> compare_val op s.stop h) slots
+  | Gt | Ge | Eq -> List.exists (fun (s : Slot.t) -> compare_val op s.stop h) slots
 
 let target_sem idx = function
   | Sem_target t -> Some t
   | Course_target c -> Option.bind (Code.Map.find_opt c idx) slot
 
 (* ── 2-valued course evaluation (catalogue filter, degree rules, constraints) ── *)
-let rec matches ?(idx = Code.Map.empty) (p : Profile.t) f x =
+let rec matches ?(idx = Code.Map.empty) ?(grades = Code.Map.empty) (p : Profile.t) f x =
   let with_slot s = { x with info = { x.info with slots = [ s ] } } in
   let quant mode g =
     match mode with
     | `Every ->
-        if x.info.slots = [] then matches ~idx p g x
-        else List.for_all (fun s -> matches ~idx p g (with_slot s)) x.info.slots
-    | `Any -> List.exists (fun s -> matches ~idx p g (with_slot s)) x.info.slots
+        if x.info.slots = [] then matches ~idx ~grades p g x
+        else List.for_all (fun s -> matches ~idx ~grades p g (with_slot s)) x.info.slots
+    | `Any -> List.exists (fun s -> matches ~idx ~grades p g (with_slot s)) x.info.slots
   in
   let atom = function
     | Search (field, query) ->
@@ -289,10 +314,15 @@ let rec matches ?(idx = Code.Map.empty) (p : Profile.t) f x =
     | Listed l -> List.mem l x.info.listed
     | Season s -> List.mem s x.info.offer.seasons
     | Status s -> status x.choice = s
-    | Credits (op, n) -> compare_int op (ects x) n
+    | Credits (op, n) -> compare_val op (ects x) n
+    | Grade (op, g) -> (
+        match Code.Map.find_opt (code x) grades with
+        | Some actual -> compare_val op (Grade.value actual) g
+        | None -> false)
+    | Graded -> Code.Map.mem (code x) grades
     | Compulsory -> x.counts.compulsory
-    | Is id -> x.counts.id = id
-    | Group g -> x.counts.group = Some g
+    | Compensated -> x.counts.compensated
+    | Cat pat -> Category.matches_pattern pat x.counts.id
     | Level l -> x.counts.level = l
     | Section s ->
         let s = String.uppercase_ascii s in
@@ -306,17 +336,17 @@ let rec matches ?(idx = Code.Map.empty) (p : Profile.t) f x =
     | Untimed -> x.info.slots = []
     | Sem_cmp (op, tgt) -> (
         match (slot x, target_sem idx tgt) with
-        | Some a, Some b -> compare_int op (Sem.index a) (Sem.index b)
+        | Some a, Some b -> compare_val op (Sem.index a) (Sem.index b)
         | _ -> false)
     | All _ | Any _ | Not _ | Every_slot _ | Any_slot _ -> false
   in
   Eval_bool.eval ~quant ~atom f
 
-(* ── 3-valued Kleene calendar-slot evaluation (shared by forbidden zones & slot conflicts) ── *)
+(* ── 3-valued Kleene calendar-slot evaluation ── *)
 let shared_sem_atom ~idx ?sem p = function
   | Sem_cmp (op, tgt) -> (
       match (sem, target_sem idx tgt) with
-      | Some a, Some b -> Some (compare_int op (Sem.index a) (Sem.index b))
+      | Some a, Some b -> Some (compare_val op (Sem.index a) (Sem.index b))
       | _ -> None)
   | In_master -> Option.map (Profile.is_master p) sem
   | Season s -> Option.map (fun (t : Sem.t) -> t.season = s) sem
@@ -328,8 +358,8 @@ let rec eval_single_slot ~idx ?sem ?kind p d ~start ~stop f =
     | On_day d' -> Some (d = d')
     | Slot_kind k -> Option.map (fun k' -> k = k') kind
     | Untimed -> Some false
-    | Start (op, h) -> Some (compare_int op start h)
-    | End (op, h) -> Some (compare_int op stop h)
+    | Start (op, h) -> Some (compare_val op start h)
+    | End (op, h) -> Some (compare_val op stop h)
     | a -> shared_sem_atom ~idx ?sem p a
   in
   Eval_kleene.eval ~quant ~atom f
@@ -349,10 +379,10 @@ let eval_time ?(idx = Code.Map.empty) ?sem ?kind (p : Profile.t) (d : Slot.day)
         | Some k' when k = k' -> Some true
         | _ -> None)
     | Untimed -> Option.map (fun _ -> false) kind
-    | Start ((Ge | Gt) as op, h) -> if not (compare_int op start h) then Some false else None
-    | Start (op, h) -> if compare_int op start h then Some true else None
-    | End ((Le | Lt) as op, h) -> if not (compare_int op stop h) then Some false else None
-    | End (op, h) -> if compare_int op stop h then Some true else None
+    | Start ((Ge | Gt) as op, h) -> if not (compare_val op start h) then Some false else None
+    | Start (op, h) -> if compare_val op start h then Some true else None
+    | End ((Le | Lt) as op, h) -> if not (compare_val op stop h) then Some false else None
+    | End (op, h) -> if compare_val op stop h then Some true else None
     | a -> shared_sem_atom ~idx ?sem p a
   in
   Eval_kleene.eval ~quant ~atom f
@@ -380,17 +410,11 @@ let rec to_infix = function
   | Status Out -> "out"
   | Status Taken -> "taken"
   | Credits (op, n) -> Printf.sprintf "ects %s %d" (comp_to_string op) n
+  | Grade (op, g) -> Printf.sprintf "grade %s %s" (comp_to_string op) (Grade.show_gpa g)
+  | Graded -> "graded"
   | Compulsory -> "compulsory"
-  | Is id -> (
-      let s = Category.name id in
-      match strip_prefix "block-" s with
-      | Some b -> "block " ^ b
-      | None -> (
-          match strip_prefix "core-" s with
-          | Some c -> "core " ^ c
-          | None -> "is " ^ s))
-  | Group "core" -> "core"
-  | Group g -> "group " ^ g
+  | Compensated -> "compensated"
+  | Cat pat -> pat
   | Level Category.Bachelor -> "BA"
   | Level Category.Master -> "MA"
   | Section s -> "section " ^ s

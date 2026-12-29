@@ -1,9 +1,9 @@
 (* Projection queries over evaluated Plan_constraints: calendar time/slot conflicts,
-   violating semesters, category header lookup, and per-course constraint breakdown. *)
+   violating semesters, per-category header lookup (works seamlessly with wildcard rules!),
+   and per-course constraint breakdown. *)
 open Course
 open Plan_constraint
 
-(* Does [r] forbid ANY slot placed at semester [t], day [d], hour [hr..hr+1]? *)
 let cell_forbidden (p : Profile.t) (idx : Course.t Code.Map.t) (t : Sem.t) (d : Slot.day)
     (hr : int) (r : t) =
   if (not r.enabled) || not (Profile.is_future p t) then false
@@ -13,7 +13,6 @@ let cell_forbidden (p : Profile.t) (idx : Course.t Code.Map.t) (t : Sem.t) (d : 
         Filter.eval_time ~idx ~sem:t p d ~start:hr ~stop:(hr + 1) pred = Some false
     | _ -> false
 
-(* Does a specific slot [s] in semester [t] directly trigger a time/calendar violation of [r]? *)
 let slot_time_violates (p : Profile.t) (idx : Course.t Code.Map.t) (t : Sem.t) (s : Slot.t)
     (r : t) =
   if (not r.enabled) || not (Profile.is_future p t) then false
@@ -24,16 +23,12 @@ let slot_time_violates (p : Profile.t) (idx : Course.t Code.Map.t) (t : Sem.t) (
         = Some false
     | _ -> false
 
-(* Offending time slots of course [x] for rule [ev], if [ev] is a time/calendar rule. *)
 let offending_slots (p : Profile.t) (idx : Course.t Code.Map.t) (x : Course.t) (ev : eval) =
   match slot x with
   | Some t when ev.rule.enabled ->
       List.filter (fun s -> slot_time_violates p idx t s ev.rule) x.info.slots
   | _ -> []
 
-(* Does slot [s] of course [x] in semester [t] conflict with [ev]?
-   For time/day constraints, highlights ONLY the offending slot(s) of [x];
-   for non-time course rules (e.g. recommended-met, max-load), highlights all slots of [x]. *)
 let slot_conflicts (p : Profile.t) (idx : Course.t Code.Map.t) (cs : Course.t list)
     (t : Sem.t) (x : Course.t) (s : Slot.t) (ev : eval) =
   if (not ev.rule.enabled) || not (Profile.is_future p t) then false
@@ -63,14 +58,13 @@ let slot_conflicts (p : Profile.t) (idx : Course.t Code.Map.t) (cs : Course.t li
         in
         if specific <> [] then List.mem s specific else true
 
-(* Semesters directly violating [ev] (for flashing semester headers & ECTS loads). *)
-let violating_semesters (p : Profile.t) (idx : Course.t Code.Map.t) (cs : Course.t list)
-    (ev : eval) =
+let violating_semesters ?(grades = Code.Map.empty) (p : Profile.t)
+    (idx : Course.t Code.Map.t) (cs : Course.t list) (ev : eval) =
   if not ev.rule.enabled then []
   else
     match ev.rule.spec with
     | Max_load cap ->
-        Profile.future p |> List.filter (fun t -> Plan.sem_ects cs t > cap)
+        Profile.future p |> List.filter (fun t -> Plan.sem_ects ~grades cs t > cap)
     | Forall pred ->
         let sem_forbidden t =
           List.for_all
@@ -81,17 +75,36 @@ let violating_semesters (p : Profile.t) (idx : Course.t Code.Map.t) (cs : Course
         Profile.future p |> List.filter sem_forbidden
     | _ -> []
 
-(* Find the live enabled Degree_rule eval matching [cat] (by id or group). *)
-let find_for_category (evals : eval list) (cat : Category.t) =
-  List.find_opt
+(* Find live ECTS / Avg checks for [cat] across ALL evaluated constraints — works
+   uniformly for wildcard rules (`at-least all ects *`, `at-least 4.0 avg ba/block/*`)
+   AND explicit per-category rules! *)
+let find_cat_check ~is_avg (evals : eval list) (cat : Category.t) =
+  List.find_map
     (fun (ev : eval) ->
-      ev.rule.enabled
-      &&
-      match ev.rule.spec with
-      | Degree_rule { measure = Rules.Ects (Filter.Is id); _ } -> id = cat.id
-      | Degree_rule { measure = Rules.Ects (Filter.Group g); _ } -> cat.group = Some g
-      | _ -> false)
+      if not ev.rule.enabled then None
+      else
+        List.find_opt
+          (fun (ck : cat_check) -> ck.is_avg = is_avg && Category.equal ck.cat cat)
+          ev.breakdown)
     evals
+
+let find_for_category (evals : eval list) (cat : Category.t) =
+  match find_cat_check ~is_avg:false evals cat with
+  | Some ck -> Some (ck.ok, ck.detail)
+  | None ->
+      List.find_map
+        (fun (ev : eval) ->
+          if not ev.rule.enabled then None
+          else
+            match ev.rule.spec with
+            | Degree_rule (Rules.Ects_bound { filter = Filter.Cat pat; _ })
+              when Category.matches_pattern pat cat.id ->
+                Some (ev.status = Satisfied, display_name ev.rule ^ " " ^ ev.detail)
+            | _ -> None)
+        evals
+
+let find_avg_for_category (evals : eval list) (cat : Category.t) =
+  find_cat_check ~is_avg:true evals cat
 
 type course_row = {
   hard : bool;
@@ -100,9 +113,9 @@ type course_row = {
   detail : string;
 }
 
-(* Per-course projection for the inspector, derived from live [evals], [restriction], and [Prereq]. *)
-let for_course (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t)
-    (idx : Course.t Code.Map.t) (cs : Course.t list) (evals : eval list) (x : Course.t) =
+let for_course ?(grades = Code.Map.empty) ?(equivs = Code.Map.empty) (p : Profile.t)
+    (g : Prereq.t) (assumed : Code.Set.t) (idx : Course.t Code.Map.t)
+    (cs : Course.t list) (evals : eval list) (x : Course.t) =
   let c = code x in
   let cur = slot x in
   let offer_row =
@@ -126,14 +139,35 @@ let for_course (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t)
     in
     { hard = true; status; formula = "offered (" ^ seasons ^ ")"; detail }
   in
+  let grade_rows =
+    match Code.Map.find_opt c grades with
+    | None -> []
+    | Some gr ->
+        let st, det =
+          match Grade.outcome grades cs x with
+          | Grade.Passed -> (Satisfied, "passed (" ^ Grade.show gr ^ ")")
+          | Grade.Compensated ->
+              let avg_s =
+                match Grade.block_avg grades cs x.counts with
+                | Some a -> Printf.sprintf "compensated by %s avg %s" (Category.name x.counts.id) (Grade.show_avg a)
+                | None -> "compensated"
+              in
+              (Advisory, Grade.show gr ^ " — " ^ avg_s)
+          | Grade.Failed -> (Violated, Grade.show gr ^ " < 4.0 (0 ECTS)")
+          | Grade.Ungraded -> (Satisfied, "ungraded")
+        in
+        [ { hard = true; status = st; formula = "grade >= 4.0"; detail = det } ]
+  in
   let prereq_rows =
     Prereq.into g c
     |> List.filter (fun (e : Prereq.edge) ->
         List.exists (fun b -> Code.Map.mem b idx) e.before)
     |> List.map (fun (e : Prereq.edge) ->
         let hard = e.kind = Required in
-        let ok = Check.met idx assumed e in
-        let where = String.concat ", " (List.map (Check.where idx assumed) e.before) in
+        let ok = Check.met ~equivs idx assumed e in
+        let where =
+          String.concat ", " (List.map (Check.where ~equivs idx assumed) e.before)
+        in
         {
           hard;
           status = (if ok then Satisfied else if hard then Violated else Advisory);
@@ -150,7 +184,7 @@ let for_course (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t)
           | Max_load cap -> (
               match cur with
               | Some t when Profile.is_future p t ->
-                  let n = Plan.sem_ects cs t in
+                  let n = Plan.sem_ects ~grades cs t in
                   let over = n > cap in
                   Some
                     {
@@ -183,4 +217,4 @@ let for_course (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t)
                 }
           | _ -> None)
   in
-  (offer_row :: prereq_rows) @ rule_rows
+  (offer_row :: grade_rows) @ prereq_rows @ rule_rows

@@ -120,9 +120,14 @@ let of_load ?(quiet_ok = false) ~max n =
 let of_rating r = if r >= 3. then good else if r >= 2.5 then plain else dim
 
 let of_choice : Course.choice -> A.t = function
-  | Want { sure = true; _ } | Took (_, Pending) -> plain
-  | Want { sure = false; _ } | Took (_, Passed) | Out -> dim
-  | Took (_, Failed) -> bad
+  | Want { sure = true; _ } -> plain
+  | Want { sure = false; _ } | Took _ | Out -> dim
+
+let of_grade_outcome : Grade.outcome -> A.t = function
+  | Passed -> good
+  | Compensated -> warn
+  | Failed -> bad
+  | Ungraded -> dim
 
 let of_token (kind : Expr_lexer.kind) word =
   let lw = String.lowercase_ascii word in
@@ -133,8 +138,10 @@ let of_token (kind : Expr_lexer.kind) word =
   | Head -> accent_bold
   | Atom
     when List.mem lw Filter.literals
-         || List.mem lw Plan_constraint.constraint_literals ->
+         || List.mem lw Plan_constraint.constraint_literals
+         || String.contains word '/'
+         || word = "*" || word = "**" ->
       accent_bold
-  | Atom when int_of_string_opt word <> None -> required
+  | Atom when float_of_string_opt word <> None -> required
   | Atom -> A.(fg white)
   | Space -> plain

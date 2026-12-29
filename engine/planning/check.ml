@@ -2,7 +2,7 @@
    Each checker is a function plan -> problem list; [all] is their union. *)
 open Course
 
-type severity = Blocking | Advisory  (** Blocking: the plan is invalid *)
+type severity = Blocking | Advisory
 type problem = { code : Code.t; severity : severity; text : string }
 
 let blocking code text = { code; severity = Blocking; text }
@@ -14,12 +14,11 @@ let taken_at idx c =
   | Some x when counted x -> slot x
   | _ -> None
 
-(* a course in a semester where it can't be, or a failed exam *)
+(* a course in a semester where it can't be *)
 let placement p cs =
   cs
   |> List.concat_map (fun x ->
       match (x.place, slot x) with
-      | Taken (_, Failed), _ -> [ blocking (code x) "failed (what-if)" ]
       | Taken _, _ | _, None -> []
       | _, Some t -> (
           match
@@ -35,34 +34,57 @@ let placement p cs =
               ]
           | Offer.Yes, _ -> []))
 
-(* an alternative satisfies an edge when it's taken strictly before, assumed done earlier,
-   or outside the catalogue altogether (history from before the plan) *)
-let satisfies idx assumed ~at c =
+(* uncompensated failing grades *)
+let failing_grades (grades : Grade.t Code.Map.t) cs =
+  cs
+  |> List.filter_map (fun x ->
+      if not (counted x) then None
+      else
+        match (Code.Map.find_opt (code x) grades, Grade.outcome grades cs x) with
+        | Some g, Grade.Failed ->
+            Some
+              (blocking (code x)
+                 (Printf.sprintf "grade %s < 4.0 (not compensated)" (Grade.show g)))
+        | _ -> None)
+
+(* An alternative satisfies an edge when:
+   - assumed done before the plan, OR
+   - outside the catalogue altogether, OR
+   - covered by an equivalence strictly earlier than [at] (`equiv_sems`), OR
+   - taken strictly before [at] in the plan. *)
+let satisfies ?(equivs = Code.Map.empty) idx assumed ~at c =
   Code.Set.mem c assumed
   || (not (Code.Map.mem c idx))
+  || Option.fold ~none:false
+       ~some:(fun (_, t) -> Sem.index t < Sem.index at)
+       (Code.Map.find_opt c equivs)
   || Option.fold ~none:false ~some:(fun b -> Sem.index b < Sem.index at) (taken_at idx c)
 
-let met idx assumed (e : Prereq.edge) =
+let met ?(equivs = Code.Map.empty) idx assumed (e : Prereq.edge) =
   match taken_at idx e.after with
-  | None -> true (* the course itself isn't taken: nothing to satisfy *)
-  | Some at -> List.exists (satisfies idx assumed ~at) e.before
+  | None -> true
+  | Some at -> List.exists (satisfies ~equivs idx assumed ~at) e.before
 
-let where idx assumed c =
+let where ?(equivs = Code.Map.empty) idx assumed c =
   if Code.Set.mem c assumed then "done before"
   else
-    match (Code.Map.find_opt c idx, taken_at idx c) with
-    | None, _ -> "outside the catalogue"
-    | Some _, None -> "not taken"
-    | Some _, Some t -> "in " ^ Sem.to_string t
+    match Code.Map.find_opt c equivs with
+    | Some (eq_code, t) ->
+        Printf.sprintf "via %s (%s)" (Code.to_string eq_code) (Sem.to_string t)
+    | None -> (
+        match (Code.Map.find_opt c idx, taken_at idx c) with
+        | None, _ -> "outside the catalogue"
+        | Some _, None -> "not taken"
+        | Some _, Some t -> "in " ^ Sem.to_string t)
 
 let alternatives (e : Prereq.edge) =
   String.concat " or " (List.map Code.to_string e.before)
 
-let ordering g idx assumed =
+let ordering ?(equivs = Code.Map.empty) g idx assumed =
   g
-  |> List.filter (fun e -> not (met idx assumed e))
+  |> List.filter (fun e -> not (met ~equivs idx assumed e))
   |> List.map (fun (e : Prereq.edge) ->
-      let where = String.concat ", " (List.map (where idx assumed) e.before) in
+      let where = String.concat ", " (List.map (where ~equivs idx assumed) e.before) in
       match e.kind with
       | Required ->
           blocking e.after (Printf.sprintf "needs %s first (%s)" (alternatives e) where)
@@ -70,9 +92,9 @@ let ordering g idx assumed =
           advisory e.after
             (Printf.sprintf "should take %s first (%s)" (alternatives e) where))
 
-let all p g assumed cs =
+let all ?(equivs = Code.Map.empty) p g assumed cs =
   let idx = Plan.index cs in
-  placement p cs @ ordering g idx assumed
+  placement p cs @ ordering ~equivs g idx assumed
 
 let of_course problems c = List.filter (fun pr -> Code.equal pr.code c) problems
 let blocking_only problems = List.filter (fun pr -> pr.severity = Blocking) problems

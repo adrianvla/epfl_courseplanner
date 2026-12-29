@@ -27,15 +27,18 @@ let () =
   expect "listed minor and spring" (fun x ->
       List.mem In_minor x.info.listed && List.mem Sem.Spring x.info.offer.seasons);
   expect "in or maybe" chosen;
-  expect "is option" (fun x -> Category.name x.counts.id = "option");
-  expect "core" (fun x -> x.counts.group = Some "core");
+  expect "is option" (fun x -> Category.name x.counts.id = "ba/option");
+  expect "ba/block/*" (fun x -> Category.matches_pattern "ba/block/*" x.counts.id);
+  expect "ba/proped/*" (fun x -> Category.matches_pattern "ba/proped/*" x.counts.id);
+  expect "*/option" (fun x -> Category.matches_pattern "*/option" x.counts.id);
+  expect "core" (fun x -> Category.matches_pattern "ma/core/*" x.counts.id);
   expect "(all (level BA) (department cs))" (fun x -> (not (is_master x)) && cs x);
   expect "(any (level master) (not (ects >= 4)))" (fun x -> is_master x || ects x < 4);
   expect "(all (listed minor) (season spring))" (fun x ->
       List.mem In_minor x.info.listed && List.mem Sem.Spring x.info.offer.seasons);
   expect "(any (status in) (status maybe))" chosen;
-  expect "(is option)" (fun x -> Category.name x.counts.id = "option");
-  expect "(group core)" (fun x -> x.counts.group = Some "core");
+  expect "(is option)" (fun x -> Category.name x.counts.id = "ba/option");
+  expect "(group core)" (fun x -> Category.matches_pattern "ma/core/*" x.counts.id);
   expect "in-master" (fun x ->
       Option.fold ~none:false ~some:(Profile.is_master world.profile) (slot x));
   expect "compulsory" (fun x -> x.counts.compulsory);
@@ -105,9 +108,9 @@ let () =
   let tab e = edit e (Complete 1) in
   let complete text = (tab (buffer text)).text in
   check (complete "BA and dep" = "BA and dept ") "infix field completion";
-  check (complete "group co" = "group core ") "group completion";
+  check (complete "cat ba/blo" = "cat ba/block/") "tree category wildcard completion";
   check (complete "dept cs" = "dept CS ") "department completion";
-  check (complete "block " = "block a ") "block completion";
+  check (complete "block " = "block * ") "block wildcard completion";
   let first = tab (buffer "core c") in
   let second = tab first in
   check

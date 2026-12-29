@@ -6,8 +6,8 @@
    (weight 5 catalogue)
    (weight 6 (column
     (weight 4 dag)
-    (weight 5 calendar)
-    (weight 7 constraints)))))
+    (weight 6 calendar)
+    (weight 6 constraints)))))
   (fixed 4 detail)))
 
 (layout weeks

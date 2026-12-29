@@ -5,9 +5,19 @@ open Course
 let placement_summary (f : Frame.t) (x : Course.t) =
   match (x.choice, slot x) with
   | Out, _ -> "not chosen"
-  | Took (t, Passed), _ -> "passed in " ^ Sem.to_string t
-  | Took (t, Pending), _ -> "exam pending, " ^ Sem.to_string t
-  | Took (t, Failed), _ -> "failed in " ^ Sem.to_string t ^ " (what-if)"
+  | Took t, _ -> (
+      match Code.Map.find_opt (code x) f.grades with
+      | None -> "taken in " ^ Paint.sem_text ~form:`Full f.p t
+      | Some g ->
+          let out_s =
+            match Grade.outcome f.grades f.cs x with
+            | Grade.Passed -> "passed"
+            | Grade.Compensated -> "compensated"
+            | Grade.Failed -> "failed (0 ECTS)"
+            | Grade.Ungraded -> ""
+          in
+          Printf.sprintf "taken %s · grade %s (%s)" (Paint.sem_text ~form:`Short f.p t)
+            (Grade.show g) out_s)
   | Want { pin = Some _; sure }, Some t ->
       Printf.sprintf "%s, pinned to %s"
         (if sure then "in" else "maybe")
@@ -89,8 +99,23 @@ let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
             ("Calendar override funnel (first match wins overlapping cells): "
             ^ String.concat " > " (List.map Filter.to_infix ps));
         ]
+    | Satisfied, _ when ev.breakdown <> [] ->
+        [
+          Canvas.flow ~gap:2 w
+            (List.map
+               (fun (ck : Plan_constraint.cat_check) ->
+                 Canvas.text (if ck.ok then Theme.good else Theme.bad)
+                   (Printf.sprintf "%s %s" (Category.name ck.cat.id) ck.detail))
+               ev.breakdown);
+        ]
     | Satisfied, _ ->
         [ Canvas.text Theme.good "All chosen future courses and semesters satisfy this constraint." ]
+    | _, Plan_constraint.Degree_rule _ when ev.breakdown <> [] ->
+        List.map
+          (fun (ck : Plan_constraint.cat_check) ->
+            Canvas.text (if ck.ok then Theme.dim else Theme.bad)
+              (Printf.sprintf "%s %s" (Category.name ck.cat.id) ck.detail))
+          ev.breakdown
     | _, Plan_constraint.Max_load cap ->
         Profile.future f.p
         |> List.filter_map (fun t ->
@@ -226,8 +251,31 @@ let detail (f : Frame.t) w h =
                 ];
             ]
       in
+      let attempts_note =
+        match Code.Map.find_opt (code x) f.st.attempts with
+        | Some (_ :: _ as atts) ->
+            let s =
+              atts
+              |> List.map (fun (a : Edit.attempt) ->
+                  Printf.sprintf "%s (%s)" (Sem.to_string a.sem) (Grade.show a.grade))
+              |> String.concat ", "
+            in
+            [ Canvas.text Theme.warn ("past attempts: " ^ s) ]
+        | _ -> []
+      in
+      let whatif_note =
+        match (x.choice, Code.Map.find_opt (code x) f.grades) with
+        | Want _, Some g ->
+            [
+              Canvas.text (Theme.of_grade_outcome (Grade.outcome f.grades f.cs x))
+                ("what-if grade " ^ Grade.show g);
+            ]
+        | _ -> []
+      in
       let diagnostics =
-        List.map Paint.problem (Check.of_course f.problems (code x))
+        whatif_note
+        @ attempts_note
+        @ List.map Paint.problem (Check.of_course f.problems (code x))
         @ (match Health.explain h_ with
           | Some why -> [ Canvas.text (Theme.of_health h_.level) why ]
           | None -> [])

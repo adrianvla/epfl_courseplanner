@@ -13,6 +13,8 @@ type constraint_draft = Rule_ops.draft = {
 type overlay =
   | Filter of draft
   | Constraint_edit of constraint_draft
+  | Grade_edit of Text_input.t
+  | Equiv_edit of Equiv_ops.draft
   | Program_picker of int
   | Timeline_editor of int
   | Help
@@ -93,9 +95,21 @@ type msg =
   | Timeline_merge of bool
   | Timeline_unmerge
   | Timeline_set_start
+  | Timeline_shift_bachelor of int
   | Timeline_shift_master of int
   | Timeline_shift_horizon of int
   | Timeline_reset
+  | Grade_open
+  | Grade_edit_action of Text_input.action
+  | Grade_complete
+  | Grade_apply
+  | Equiv_open
+  | Equiv_step of int
+  | Equiv_new
+  | Equiv_delete
+  | Equiv_edit_action of Text_input.action
+  | Equiv_apply
+  | Equiv_cancel_add
   | Toggle_names
   | Toggle_help
   | Close_overlay
@@ -249,7 +263,10 @@ let update m msg =
       | Left -> change (fun x -> Course_ops.slid p x (-1))
       | Right -> change (fun x -> Course_ops.slid p x 1)
       | Auto -> change Course_ops.unpinned
-      | Cycle -> change (fun x -> Some (Course_ops.cycled x))
+      | Cycle ->
+          on_selected (fun x ->
+              let es = Course_ops.cycle_edits st (courses m) x in
+              reconcile { m with edits = m.edits @ es })
       | Rate r -> on_selected (fun x -> push m (Edit.Rate (code x, Option.map Rating.clamp r)))
       | Nudge d -> on_selected (fun x -> push m (Course_ops.nudge_rating st d x))
       | Bulk_choose ->
@@ -369,6 +386,7 @@ let update m msg =
           | Some (Timeline_editor idx) ->
               push_opt m (Picker_ops.set_timeline_start m.world st idx)
           | _ -> m)
+      | Timeline_shift_bachelor d -> push_opt m (Picker_ops.shift_bachelor st d)
       | Timeline_shift_master d -> push_opt m (Picker_ops.shift_master st d)
       | Timeline_shift_horizon d -> (
           let idx_opt =
@@ -384,6 +402,91 @@ let update m msg =
               | Some idx' -> { m' with overlay = Some (Timeline_editor idx') }
               | None -> m')
       | Timeline_reset -> push_opt m (Picker_ops.reset_timeline m.world st)
+      (* grade entry popup *)
+      | Grade_open ->
+          let init_text =
+            match selected m with
+            | Some x -> Code.to_string (code x) ^ " "
+            | None -> ""
+          in
+          { m with overlay = Some (Grade_edit (Text_input.of_string init_text)) }
+      | Grade_edit_action action -> (
+          match m.overlay with
+          | Some (Grade_edit ed) ->
+              { m with overlay = Some (Grade_edit (Text_input.update ed action)) }
+          | _ -> m)
+      | Grade_complete -> (
+          match m.overlay with
+          | Some (Grade_edit ed) ->
+              { m with overlay = Some (Grade_edit (Grade_ops.complete_course (courses m) ed)) }
+          | _ -> m)
+      | Grade_apply -> (
+          match m.overlay with
+          | Some (Grade_edit ed) -> (
+              let equiv_codes = List.map (fun (eq : Equiv.t) -> eq.code) st.equivs in
+              match
+                Grade_ops.parse_input ~equiv_codes ~selected:(selected m) (courses m) ed.text
+              with
+              | Error _ -> m
+              | Ok { course; action } ->
+                  let g_opt =
+                    match action with
+                    | Grade_set g -> Some g
+                    | Grade_clear -> None
+                  in
+                  { (push m (Edit.Grade (code course, g_opt))) with overlay = None })
+          | _ -> m)
+      (* equivalences & transfers overlay *)
+      | Equiv_open ->
+          {
+            m with
+            overlay =
+              (match m.overlay with
+              | Some (Equiv_edit _) -> None
+              | _ -> Some (Equiv_edit (Equiv_ops.open_draft st.equivs)));
+          }
+      | Equiv_step d -> (
+          match m.overlay with
+          | Some (Equiv_edit ({ adding = None; _ } as eq)) ->
+              let cursor = Cursor.step ~len:(List.length st.equivs) d eq.cursor in
+              { m with overlay = Some (Equiv_edit { eq with cursor }) }
+          | _ -> m)
+      | Equiv_new -> (
+          match m.overlay with
+          | Some (Equiv_edit eq) ->
+              { m with overlay = Some (Equiv_edit { eq with adding = Some Text_input.empty }) }
+          | _ -> m)
+      | Equiv_delete -> (
+          match m.overlay with
+          | Some (Equiv_edit ({ adding = None; cursor } as eq)) when st.equivs <> [] ->
+              let eqs' = Equiv_ops.delete st.equivs cursor in
+              let m' = push m (Edit.Set_equivs eqs') in
+              let cursor' = Cursor.clamp ~len:(List.length eqs') cursor in
+              { m' with overlay = Some (Equiv_edit { eq with cursor = cursor' }) }
+          | _ -> m)
+      | Equiv_edit_action action -> (
+          match m.overlay with
+          | Some (Equiv_edit ({ adding = Some ed; _ } as eq)) ->
+              let ed' = Text_input.update ed action in
+              { m with overlay = Some (Equiv_edit { eq with adding = Some ed' }) }
+          | _ -> m)
+      | Equiv_apply -> (
+          match m.overlay with
+          | Some (Equiv_edit { adding = Some ed; _ }) -> (
+              match Equiv_ops.parse_line ~profile:p m.world.categories (courses m) ed.text with
+              | Error _ -> m
+              | Ok e ->
+                  let eqs' = Equiv_ops.add_or_replace st.equivs e in
+                  let m' = push m (Edit.Set_equivs eqs') in
+                  let cursor = max 0 (List.length eqs' - 1) in
+                  { m' with overlay = Some (Equiv_edit { cursor; adding = None }) })
+          | _ -> m)
+      | Equiv_cancel_add -> (
+          match m.overlay with
+          | Some (Equiv_edit ({ adding = Some _; _ } as eq)) when st.equivs <> [] ->
+              { m with overlay = Some (Equiv_edit { eq with adding = None }) }
+          | Some (Equiv_edit _) -> { m with overlay = None }
+          | _ -> m)
       (* help & display toggles *)
       | Toggle_names -> { m with show_names = not m.show_names; tick = 0 }
       | Toggle_help -> toggle_overlay (function Some Help -> true | _ -> false) Help

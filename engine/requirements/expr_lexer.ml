@@ -8,7 +8,8 @@
 type kind = Open | Close | Space | String_literal | Op | Head | Atom
 type token = { kind : kind; start : int; stop : int; word : string }
 
-let extra_heads = [ "max-load"; "no-clash"; "prefer"; "at-least"; "at-most"; "distinct" ]
+let extra_heads =
+  [ "max-load"; "no-clash"; "prefer"; "at-least"; "at-most"; "distinct"; "avg"; "target" ]
 let is_head w = List.mem w Filter.field_words || List.mem w extra_heads
 let is_op_word w = List.mem w Filter.op_words
 

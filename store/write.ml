@@ -6,12 +6,7 @@ let choice = function
   | Want { sure = false; pin = None } -> "maybe"
   | Want { sure = true; pin = Some t } -> "(want-at " ^ Sem.to_string t ^ ")"
   | Want { sure = false; pin = Some t } -> "(maybe-at " ^ Sem.to_string t ^ ")"
-  | Took (t, e) ->
-      Printf.sprintf "(took %s %s)" (Sem.to_string t)
-        (match e with
-        | Passed -> "passed"
-        | Pending -> "pending"
-        | Failed -> "failed")
+  | Took t -> Printf.sprintf "(took %s)" (Sem.to_string t)
 
 let plan_constraint (r : Plan_constraint.t) =
   let lbl =
@@ -24,10 +19,32 @@ let plan_constraint (r : Plan_constraint.t) =
     (if r.enabled then "on" else "off")
     r.source lbl
 
+let equiv (e : Equiv.t) =
+  let g =
+    match e.gpa with
+    | None -> ""
+    | Some v -> Printf.sprintf " (gpa %s)" (Grade.show_gpa v)
+  in
+  Printf.sprintf "(equiv (code %s) (name %S) (sem %s) (ects %d)%s (counts %s) (satisfies %S))"
+    (Code.to_string e.code) e.name (Sem.to_string e.sem) e.ects g
+    (Category.name e.counts) e.satisfies_source
+
 let edit_lines = function
   | Edit.Set (c, ch) -> [ Printf.sprintf "(set %s %s)" (Code.to_string c) (choice ch) ]
   | Rate (c, None) -> [ Printf.sprintf "(rate %s none)" (Code.to_string c) ]
   | Rate (c, Some r) -> [ Printf.sprintf "(rate %s %s)" (Code.to_string c) (Rating.show r) ]
+  | Grade (c, None) -> [ Printf.sprintf "(grade %s none)" (Code.to_string c) ]
+  | Grade (c, Some (Grade.Exam g)) ->
+      [ Printf.sprintf "(grade %s %s)" (Code.to_string c) (Grade.show_exam g) ]
+  | Grade (c, Some (Grade.Gpa g)) ->
+      [ Printf.sprintf "(gpa %s %s)" (Code.to_string c) (Grade.show_gpa g) ]
+  | Record_attempt (c, a) ->
+      [
+        Printf.sprintf "(attempt %s %s %s)" (Code.to_string c) (Sem.to_string a.sem)
+          (Grade.show a.grade);
+      ]
+  | Set_equivs [] -> [ "(no-equivs)" ]
+  | Set_equivs eqs -> List.map equiv eqs
   | Batch pairs ->
       List.map (fun (c, ch) -> Printf.sprintf "(set %s %s)" (Code.to_string c) (choice ch)) pairs
   | Set_constraints rs -> List.map plan_constraint rs

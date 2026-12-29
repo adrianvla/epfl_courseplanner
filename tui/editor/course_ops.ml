@@ -1,4 +1,4 @@
-(* Pure course-choice transitions: sliding pins, cycling status, bulk edits, ratings, URLs. *)
+(* Pure course-choice transitions: sliding pins, cycling status, retakes, bulk edits, ratings, URLs. *)
 open Course
 
 let slid (p : Profile.t) x d =
@@ -20,23 +20,29 @@ let unpinned x =
   | Want ({ pin = Some _; _ } as w) -> Some (Want { w with pin = None })
   | _ -> None
 
-let cycled x =
+(* Cycle course status. On a failed uncompensated taken course, records the failed attempt
+   in Edit.attempts and re-queues the course as Want (retake). *)
+let cycle_edits (st : Edit.state) cs x =
   match x.choice with
-  | Want { sure = true; pin } -> Want { sure = false; pin }
-  | Want { sure = false; _ } -> Out
-  | Out -> Want { sure = true; pin = None }
-  | Took (t, Pending) -> Took (t, Passed)
-  | Took (t, Passed) -> Took (t, Failed)
-  | Took (t, Failed) -> Took (t, Pending)
+  | Want { sure = true; pin } -> [ Edit.Set (code x, Want { sure = false; pin }) ]
+  | Want { sure = false; _ } -> [ Edit.Set (code x, Out) ]
+  | Out -> [ Edit.Set (code x, Want { sure = true; pin = None }) ]
+  | Took t -> (
+      match (Code.Map.find_opt (code x) st.grades, Grade.outcome st.grades cs x) with
+      | Some g, Grade.Failed ->
+          [
+            Edit.Record_attempt (code x, { sem = t; grade = g });
+            Edit.Grade (code x, None);
+            Edit.Set (code x, Want { sure = true; pin = None });
+          ]
+      | _ -> [ Edit.Set (code x, Out) ])
 
-let cycle_label x =
+let cycle_label ?(failed = false) x =
   match x.choice with
   | Want { sure = true; _ } -> "maybe"
   | Want { sure = false; _ } -> "remove"
   | Out -> "choose"
-  | Took (_, Pending) -> "passed"
-  | Took (_, Passed) -> "failed"
-  | Took (_, Failed) -> "pending"
+  | Took _ -> if failed then "retake" else "remove"
 
 let page_url x =
   match x.info.page with

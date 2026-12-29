@@ -23,15 +23,15 @@ let () =
 
   (* ── switching section reclassifies blocks purely from study-plan data ── *)
   let find_course cs s = List.find (fun x -> Code.to_string (code x) = s) cs in
-  check (Category.name (find_course (App.courses initial) "COM-202").counts.id = "block-a")
-    "COM-202 is block-a in SC";
+  check (Category.name (find_course (App.courses initial) "COM-202").counts.id = "ba/block/a")
+    "COM-202 is ba/block/a in SC";
   let picker = App.update initial Program_open in
   let switched = App.update picker (Program_cycle 1) in
   check ((App.state switched).program.bachelor = "IN") "cycled bachelor section to IN";
-  check (Category.name (find_course (App.courses switched) "COM-202").counts.id = "option")
-    "COM-202 becomes option in IN";
-  check (Category.name (find_course (App.courses switched) "CS-214").counts.id = "block-a")
-    "CS-214 becomes block-a in IN";
+  check (Category.name (find_course (App.courses switched) "COM-202").counts.id = "ba/option")
+    "COM-202 becomes ba/option in IN";
+  check (Category.name (find_course (App.courses switched) "CS-214").counts.id = "ba/block/a")
+    "CS-214 becomes ba/block/a in IN";
   check ((App.state (App.update switched Undo)).program.bachelor = "SC")
     "Undo reverts section switch";
 
@@ -96,11 +96,11 @@ let () =
   check (List.length (App.state (App.update deleted Undo)).constraints = n_init)
     "u restores deleted constraint";
 
-  (* 5b. Degree rule inside unified constraints (row 5 = BA · Block A) is filterable with f! *)
-  let at_block_a = App.update at_rec Rule_down in
-  let filt_ba = App.update at_block_a Rule_filter_violators in
-  check (filt_ba.focus = "catalogue" && filt_ba.filter.source = "block a")
-    "f on unified degree rule BA · Block A filters catalogue to block a";
+  (* 5b. Wildcard degree rule (row 7 = BA · Block avg) is filterable with f -> ba/block/* *)
+  let at_block_avg = App.update (App.update at_rec Rule_down) Rule_down in
+  let filt_ba = App.update at_block_avg Rule_filter_violators in
+  check (filt_ba.focus = "catalogue" && filt_ba.filter.source = "ba/block/*")
+    "f on wildcard degree rule BA · Block avg filters catalogue to ba/block/*";
 
   (* ── orthogonal expression language: block/core, start/end De Morgan duality, before/after ── *)
   let parse = Filter_format.parse ~profile:world.profile world.categories in
@@ -189,7 +189,7 @@ let () =
   let hrs = Weeks.overview_hours f_init in
   check (List.hd hrs = 8 && List.hd (List.rev hrs) >= 18)
     "overview_hours covers full day through 18:00–19:00";
-  let bw, bh = View.body (170, 52) in
+  let bw, bh = View.body (215, 52) in
   let cal_size =
     Layout.size_of ~measure:(View.measure f_init) ~fit:(View.fit f_init) "calendar"
       (App.layout initial) bw bh
@@ -202,7 +202,7 @@ let () =
   | Some (cw, ch), Some (dw, dh) ->
       check
         (ch >= Weeks.overview_desired_height f_init cw + 1)
-        (Printf.sprintf "calendar gets full 1-hour height at 170x52 (got %d, want >= %d)" ch
+        (Printf.sprintf "calendar gets full 1-hour height at 215x52 (got %d, want >= %d)" ch
            (Weeks.overview_desired_height f_init cw + 1));
       check
         (dh <= Dag_view.natural_height f_init dw + 2)
@@ -215,9 +215,9 @@ let () =
   let buf = Buffer.create 4096 in
   Notty.Render.to_buffer buf Notty.Cap.dumb (0, 0) (132, 34) img_tight;
   let rendered_tight = Buffer.contents buf in
-  let _, img_tall = View.draw initial (170, 52) in
+  let _, img_tall = View.draw initial (215, 52) in
   let buf2 = Buffer.create 8192 in
-  Notty.Render.to_buffer buf2 Notty.Cap.dumb (0, 0) (170, 52) img_tall;
+  Notty.Render.to_buffer buf2 Notty.Cap.dumb (0, 0) (215, 52) img_tall;
   let rendered_tall = Buffer.contents buf2 in
   check (String.length rendered_tight > 0 && String.length rendered_tall > 0)
     "rendered buffers non-empty";
@@ -234,7 +234,7 @@ let () =
   List.iter
     (fun hr ->
       check (has_hour_label rendered_tall hr)
-        (Printf.sprintf "full 1-hour calendar at 170x52 shows hour %d" hr))
+        (Printf.sprintf "full 1-hour calendar at 215x52 shows hour %d" hr))
     [ 8; 9; 10; 11; 12; 13; 14; 15; 16; 17; 18 ];
   check
     (List.exists
@@ -437,18 +437,14 @@ let () =
     = Ok (Plan_constraint.Max_load 36))
     "infix `max-load 36` parses cleanly";
 
-  (* ── standard timeline includes MA1 and interactive `T` editor merges/splits BA & MA live ── *)
+  (* ── standard timeline includes BA1..MA4 and interactive `T` editor merges/splits live ── *)
   let future_tags = List.map (Profile.tag f0.p) (Profile.future f0.p) in
   check (List.mem "MA1" future_tags && List.mem "BA6" future_tags)
     "default timeline has both BA6 and MA1 (not user-specific overlap)";
   let tl_open = App.update initial Timeline_open in
-  (* cursor 0 = BA3, 1 = BA4, 2 = BA5, 3 = BA6 -> press `m` to merge MA1 into BA6! *)
-  let at_ba6 =
-    tl_open
-    |> (fun m -> App.update m (Timeline_step 1))
-    |> (fun m -> App.update m (Timeline_step 1))
-    |> fun m -> App.update m (Timeline_step 1)
-  in
+  (* cursor 0 = BA1, 1 = BA2, 2 = BA3, 3 = BA4, 4 = BA5, 5 = BA6 -> press `m` to merge MA1 into BA6 *)
+  let step_n n m = List.fold_left (fun acc _ -> App.update acc (Timeline_step 1)) m (List.init n Fun.id) in
+  let at_ba6 = step_n 5 tl_open in
   let merged_ba6_ma1 = App.update at_ba6 (Timeline_merge false) in
   let f_overlap = Frame.of_model merged_ba6_ma1 in
   let overlap_tags = List.map (Profile.tag f_overlap.p) (Profile.future f_overlap.p) in
@@ -460,15 +456,27 @@ let () =
   check ((Frame.of_model (App.update merged_ba6_ma1 Undo)).p.merges = [])
     "Undo reverts timeline merge";
 
-  (* ── BA3 support (without propédeutique BA2) via `p` in T editor ── *)
+  (* ── BA1 & BA2 first-class support + Euler accelerated BA1+BA3 / BA2+BA4 merges ── *)
   let span_tags = List.map (Profile.tag f0.p) (Profile.span f0.p) in
-  check (List.hd span_tags = "BA3") "BA3 is always shown as first displayed semester";
-  let plan_from_ba3 = App.update tl_open Timeline_set_start in
-  let f_ba3 = Frame.of_model plan_from_ba3 in
-  check (List.hd (List.map (Profile.tag f_ba3.p) (Profile.future f_ba3.p)) = "BA3")
-    "pressing p on BA3 in T editor makes BA3 plannable";
-  check (not (List.mem "BA2" (List.map (Profile.tag f_ba3.p) (Profile.span f_ba3.p))))
-    "propédeutique BA2 is never shown when planning from BA3";
+  check (List.hd span_tags = "BA1" && List.mem "BA2" span_tags)
+    "BA1 and BA2 are always present in the full timeline span";
+  let plan_from_ba1 = App.update tl_open Timeline_set_start in
+  let f_ba1 = Frame.of_model plan_from_ba1 in
+  check (List.hd (List.map (Profile.tag f_ba1.p) (Profile.future f_ba1.p)) = "BA1")
+    "pressing p on BA1 in T editor makes BA1 plannable";
+  let euler =
+    plan_from_ba1
+    |> (fun m -> App.update m (Timeline_merge true)) (* BA1 + BA3 *)
+    |> (fun m -> App.update m (Timeline_step 1)) (* move to BA2 *)
+    |> fun m -> App.update m (Timeline_merge true) (* BA2 + BA4 *)
+  in
+  let f_euler = Frame.of_model euler in
+  let euler_tags = List.map (Profile.tag f_euler.p) (Profile.span f_euler.p) in
+  check
+    (List.hd euler_tags = "BA1/BA3"
+    && List.nth euler_tags 1 = "BA2/BA4"
+    && List.nth euler_tags 2 = "BA5")
+    "Euler BA1+BA3 & BA2+BA4 merges collapse the emptied year while preserving Autumn/Spring";
 
   (* Season-preserving merges: BA6+MA1, accelerated BA3+BA5 & BA4+BA6, and partial BA3+BA5 *)
   let with_merges ms =
@@ -692,11 +700,153 @@ let () =
     List.fold_left (fun acc _ -> App.update acc Tick) m_names [ 1; 2; 3; 4; 5 ]
   in
   let s_names5 = render_str (snd (View.draw m_names_scrolled (170, 52))) in
-  check (has_substr s_names0 "Electronique I")
-    "with show_names ON, EE-202b displays as Electronique I in the DAG";
+  let s_dag_names = render_str (Dag_view.widget (Frame.of_model m_names) 100 30) in
+  check
+    (has_substr s_dag_names "Electronique I"
+    && has_substr s_dag_names "Signal process"
+    && has_substr s_names0 "Introduction")
+    "with show_names ON, course codes display as marquee course names in the DAG";
   check (s_names0 <> s_names5)
     "marquee course names advance smoothly across Tick events";
   let m_codes_again = App.update m_names Toggle_names in
   check (not m_codes_again.show_names) "pressing N again switches back to course codes";
+
+  (* ── Scraped BA1/BA2 propédeutique data, tree wildcards, grades, compensation, `G` popup, `[ ]` BA1 shift ── *)
+  let has_proped =
+    List.exists
+      (fun x -> Category.matches_pattern "ba/proped/*" x.counts.id && ects x > 0)
+      f0.cs
+  in
+  check has_proped "real BA1/BA2 propédeutique courses scraped with non-zero coefficients";
+  check (not (has_substr (render_str (snd (View.draw initial (170, 52)))) "Jan "))
+    "cryptic Jan status removed in favor of tkn / grades";
+  check (has_substr (render_str (snd (View.draw initial (170, 52)))) "Rate")
+    "catalogue column renamed from Pri to Rate";
+
+  (* Wildcard constraints: `at-least 4.0 avg ba/block/*` and `at-least all ects *` *)
+  check
+    (Result.is_ok
+       (Filter_format.parse_constraint ~profile:world.profile world.categories
+          "at-least 4.0 avg (ba/block/*)"))
+    "wildcard average constraint parses cleanly";
+  check
+    (Result.is_ok
+       (Filter_format.parse_constraint ~profile:world.profile world.categories
+          "at-least all ects (*)"))
+    "self-targeting wildcard ECTS constraint parses cleanly";
+
+  (* Grade popup `G` + EPFL block compensation + failed uncompensated retake recording *)
+  let type_grade m s =
+    let m = App.update m Grade_open in
+    let m = App.update m (Grade_edit_action Clear) in
+    let m =
+      String.fold_left
+        (fun acc c -> App.update acc (Grade_edit_action (Insert (Uchar.of_char c))))
+        m s
+    in
+    App.update m Grade_apply
+  in
+  (* Give CS-250 (ba/block/a, 8 ECTS) 5.0 and MATH-203d (ba/block/a, 6 ECTS) 3.5 -> avg = (40+21)/14 = 4.36 >= 4.0 -> compensated! *)
+  let m_comp = type_grade (type_grade initial "Algorithms I 5.0") "MATH-203d 3.5" in
+  let f_comp = Frame.of_model m_comp in
+  let math203 = find_course f_comp.cs "MATH-203d" in
+  check (Grade.outcome f_comp.st.grades f_comp.cs math203 = Grade.Compensated)
+    "3.5 in ba/block/a is compensated when block avg >= 4.0";
+  check (Grade.earns_ects f_comp.st.grades f_comp.cs math203)
+    "compensated course still earns its ECTS";
+
+  (* Give EE-202b (ba/option, uncompensated, Took A26) 3.0 -> Failed (0 ECTS); Space records attempt and retakes! *)
+  let m_fail = type_grade initial "Electronique I 3.0" in
+  let f_fail = Frame.of_model m_fail in
+  let ee202 = find_course f_fail.cs "EE-202b" in
+  check (Grade.outcome f_fail.st.grades f_fail.cs ee202 = Grade.Failed)
+    "3.0 in uncompensated ba/option fails";
+  check (not (Grade.earns_ects f_fail.st.grades f_fail.cs ee202))
+    "failed uncompensated course earns 0 ECTS";
+  let m_retake = App.update { m_fail with cursor = Some (code ee202) } Cycle in
+  let f_retake = Frame.of_model m_retake in
+  check (Code.Map.mem (code ee202) f_retake.st.attempts)
+    "retaking a failed course records the previous attempt in history";
+  check (chosen (find_course f_retake.cs "EE-202b"))
+    "retaken course is re-scheduled as Want in future";
+
+  (* Shifting BA1 start year (`[` / `]` in T editor) *)
+  let tl_ba1_shifted =
+    App.update (App.update initial Timeline_open) (Timeline_shift_bachelor (-2))
+  in
+  check
+    (Sem.index (Frame.of_model tl_ba1_shifted).p.bachelor_start
+    = Sem.index f0.p.bachelor_start - 2)
+    "`[` in T editor shifts BA1 start earlier by 1 year";
+
+  (* ── Equivalences & Transfers (`E` overlay): First-year equivalence -> SC/IN transfer ── *)
+  let drop_proped =
+    let pairs =
+      f0.cs
+      |> List.filter (fun x -> Category.matches_pattern "ba/proped/*" x.counts.id)
+      |> List.map (fun x -> (code x, Out))
+    in
+    App.reconcile { initial with edits = initial.edits @ [ Edit.Batch pairs ] }
+  in
+  let type_equiv m s =
+    let m = App.update m Equiv_open in
+    let m =
+      String.fold_left
+        (fun acc c -> App.update acc (Equiv_edit_action (Insert (Uchar.of_char c))))
+        m s
+    in
+    App.update m Equiv_apply
+  in
+  let m_eq =
+    type_equiv drop_proped "EQ-PROPED BA2 60 4.83 ba/proped/* First-year equivalence"
+  in
+  let f_eq = Frame.of_model m_eq in
+  let proped_ma = find_course f_eq.cs "EQ-PROPED" in
+  check
+    (ects proped_ma = 60
+    && Code.Map.find_opt (code proped_ma) f_eq.grades = Some (Grade.Gpa 4.83))
+    "EQ-PROPED equivalence injects 60 ECTS and exact unrounded 4.83 GPA (never snapped to 4.5)";
+  let prereqs_ev =
+    List.find (fun (ev : Plan_constraint.eval) -> ev.rule.spec = Prereqs_met) f_eq.constraints
+  in
+  check (prereqs_ev.status = Satisfied)
+    "EQ-PROPED (satisfies ba/proped/*) satisfies all BA1/BA2 prerequisites without SC propédeutique courses";
+  let proped_avg_ev =
+    List.find
+      (fun (ev : Plan_constraint.eval) ->
+        match ev.rule.spec with
+        | Degree_rule (Rules.Avg_bound { filter = Filter.Cat "ba/proped/*"; _ }) -> true
+        | _ -> false)
+      f_eq.constraints
+  in
+  check (proped_avg_ev.status = Satisfied && has_substr proped_avg_ev.detail "4.83")
+    "BA · Proped avg preserves exact forwarded First-year equivalence GPA (4.83/4.00)";
+  let saved_text = Write.edits world.initial m_eq.edits in
+  check (has_substr saved_text "(equiv (code EQ-PROPED)" && has_substr saved_text "(gpa 4.83)")
+    "equivalence persists exact unrounded (gpa 4.83) cleanly to edits.sexp";
+
+  (* Strictly typed Rules.spec rejects fractional ECTS & target on avg *)
+  check
+    (Result.is_error
+       (Filter_format.parse_constraint ~profile:world.profile world.categories
+          "at-least 22.5 ects (ba/block/a)"))
+    "strict typing rejects fractional ECTS bound 22.5";
+  check
+    (Result.is_error
+       (Filter_format.parse_constraint ~profile:world.profile world.categories
+          "at-least all avg (ba/block/*)"))
+    "strict typing rejects target/all bound on avg measure";
+
+  (* Chronological equivalence check: an equivalence in BA5 does NOT satisfy a BA4 prereq *)
+  let m_late_eq =
+    type_equiv drop_proped "EXCH-LATE BA5 30 5.0 ba/proped/* Late exchange"
+  in
+  let f_late = Frame.of_model m_late_eq in
+  let prereqs_late =
+    List.find (fun (ev : Plan_constraint.eval) -> ev.rule.spec = Prereqs_met)
+      f_late.constraints
+  in
+  check (prereqs_late.status = Violated)
+    "BA5 equivalence does NOT falsely satisfy BA3/BA4 prerequisites (chronological check)";
 
   print_endline "ui tests passed"

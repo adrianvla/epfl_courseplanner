@@ -1,8 +1,10 @@
 (* Student-friendly infix grammar for catalogue filters and unified constraints:
      exercises or start >= 10
      (lab or lecture) -> start >= 10
-     not fri  ·  fri -> end <= 12  ·  block c and before MA1
-     max-load 36  ·  no-clash (not exercises)  ·  prefer lecture > lab > exercises
+     ba/block/*   ·   ma/core/*   ·   block a   ·   grade >= 4.0
+     at-least 4.0 avg ba/block/*
+     at-least all ects *
+     max-load 42  ·  no-clash (not exercises)  ·  prefer lecture > lab > exercises
    Delegates S-expression file decoding and legacy fallback to Filter_sexp. *)
 open Decode
 open Filter
@@ -53,10 +55,23 @@ let parse_int_word = function
       | None -> Error (Printf.sprintf "expected a number, got %s" s))
   | _ -> Error "expected a number"
 
+let parse_float_word = function
+  | Word s :: rest -> (
+      match float_of_string_opt s with
+      | Some x -> Ok (x, rest)
+      | None -> Error (Printf.sprintf "expected a number, got %s" s))
+  | _ -> Error "expected a number"
+
 let parse_hour_word ts =
   match parse_int_word ts with
   | Ok (h, rest) when h >= 7 && h <= 23 -> Ok (h, rest)
   | Ok (h, _) -> Error (Printf.sprintf "expected an hour between 7 and 23, got %d" h)
+  | Error e -> Error e
+
+let parse_grade_word ts =
+  match parse_float_word ts with
+  | Ok (g, rest) when g >= 1.0 && g <= 6.0 -> Ok (g, rest)
+  | Ok (g, _) -> Error (Printf.sprintf "expected a grade between 1.0 and 6.0, got %g" g)
   | Error e -> Error e
 
 let skip_eq = function
@@ -95,7 +110,6 @@ let levels =
 let listed_values =
   [ ("bachelor", Course.In_bachelor); ("master", Course.In_master); ("minor", Course.In_minor) ]
 
-(* Single lookup table for bare literal predicates (days, slots, statuses, seasons, levels, flags). *)
 let bare_literals =
   List.map (fun (k, d) -> (k, On_day d)) Filter.days
   @ List.map (fun (k, s) -> (k, Slot_kind s)) Filter.slot_kinds
@@ -106,6 +120,8 @@ let bare_literals =
       ("in-master", In_master);
       ("in-section", In_section);
       ("compulsory", Compulsory);
+      ("compensated", Compensated);
+      ("graded", Graded);
       ("untimed", Untimed);
     ]
 
@@ -162,6 +178,8 @@ let parse_infix_expr ?profile categories tokens =
         let w = String.lowercase_ascii raw in
         match List.assoc_opt w bare_literals with
         | Some lit -> Ok (lit, rest)
+        | None when String.contains raw '/' || raw = "*" || raw = "**" ->
+            Ok (Cat (Filter_sexp.cat_pat raw), rest)
         | None -> (
             let cmp_field parse_val mk =
               let* op, rest = parse_cmp rest in
@@ -176,6 +194,7 @@ let parse_infix_expr ?profile categories tokens =
             | "start" -> cmp_field parse_hour_word (fun op h -> Start (op, h))
             | "end" -> cmp_field parse_hour_word (fun op h -> End (op, h))
             | "ects" -> cmp_field parse_int_word (fun op n -> Credits (op, n))
+            | "grade" -> cmp_field parse_grade_word (fun op g -> Grade (op, g))
             | "sem" ->
                 let* op, rest = parse_cmp rest in
                 let* s, rest = take_word rest in
@@ -189,17 +208,21 @@ let parse_infix_expr ?profile categories tokens =
                 let* s, rest = take_word rest in
                 let* t = Filter_sexp.resolve_target ~profile s in
                 Ok (Sem_cmp (Gt, t), rest)
-            | "block" -> word_field (fun b -> Is (Filter_sexp.block_id b))
+            | "cat" | "is" -> word_field (fun p -> Cat (Filter_sexp.cat_pat p))
+            | "block" -> word_field (fun b -> Cat (Filter_sexp.block_pat b))
+            | "proped" -> word_field (fun p -> Cat (Filter_sexp.proped_pat p))
             | "core" -> (
                 match rest with
-                | Cmp Eq :: Word c :: rest' -> Ok (Is (Filter_sexp.core_id c), rest')
+                | Cmp Eq :: Word c :: rest' -> Ok (Cat (Filter_sexp.core_pat c), rest')
                 | Word c :: rest'
                   when List.mem (String.lowercase_ascii c) core_names
                        || String.starts_with ~prefix:"core-" (String.lowercase_ascii c) ->
-                    Ok (Is (Filter_sexp.core_id c), rest')
-                | _ -> Ok (Group "core", rest))
-            | "is" -> word_field (fun c -> Is (Category.Id c))
-            | "group" -> word_field (fun g -> Group g)
+                    Ok (Cat (Filter_sexp.core_pat c), rest')
+                | _ -> Ok (Cat "ma/core/*", rest))
+            | "group" ->
+                word_field (fun g ->
+                    if String.lowercase_ascii g = "core" then Cat "ma/core/*"
+                    else Cat ("*/" ^ String.lowercase_ascii g ^ "/*"))
             | "section" -> word_field (fun sec -> Section sec)
             | "dept" | "department" -> word_field (fun d -> Department d)
             | "code" -> word_field (fun v -> Search (Code, v))
@@ -230,7 +253,7 @@ let parse_infix_expr ?profile categories tokens =
     | Arrow :: _ -> Error "expected expression before '->'"
     | And_op :: _ -> Error "expected expression before 'and'"
     | Or_op :: _ -> Error "expected expression before 'or'"
-    | Cmp _ :: _ -> Error "expected a field (start, end, ects, sem) before comparison"
+    | Cmp _ :: _ -> Error "expected a field (start, end, ects, grade, sem) before comparison"
   in
   let* f, rest = parse_implies tokens in
   match rest with
@@ -277,14 +300,30 @@ let parse_infix_constraint ?profile categories tokens =
       | Ok _ -> Error "expected: max-load N"
       | Error e -> Error e)
   | Word (("at-least" | "at-most") as b) :: rest -> (
-      let* k, rest = parse_int_word rest in
-      let bound = if b = "at-least" then Rules.At_least k else Rules.At_most k in
-      match rest with
-      | Word (("ects" | "distinct") as kind) :: expr_toks ->
+      let dir = if b = "at-least" then Rules.At_least else Rules.At_most in
+      match (b, rest) with
+      | "at-least", Word ("all" | "target") :: Word "ects" :: expr_toks ->
           let* f = parsed_valid expr_toks in
-          let measure = if kind = "ects" then Rules.Ects f else Rules.Distinct f in
-          Ok (Plan_constraint.Degree_rule { bound; measure })
-      | _ -> Error (Printf.sprintf "expected: %s N ects EXPR (or distinct EXPR)" b))
+          Ok (Plan_constraint.Degree_rule (Rules.Target_ects f))
+      | "at-least", Word ("all" | "target") :: _ ->
+          Error "expected: at-least all ects EXPR (e.g. at-least all ects (*))"
+      | _, num_tok :: Word (("ects" | "distinct") as kind) :: expr_toks ->
+          let* limit, _ = parse_int_word [ num_tok ] in
+          let* f = parsed_valid expr_toks in
+          let spec =
+            if kind = "ects" then Rules.Ects_bound { dir; limit; filter = f }
+            else Rules.Distinct_bound { dir; limit; filter = f }
+          in
+          Ok (Plan_constraint.Degree_rule spec)
+      | _, num_tok :: Word "avg" :: expr_toks ->
+          let* limit, _ = parse_grade_word [ num_tok ] in
+          let* f = parsed_valid expr_toks in
+          Ok (Plan_constraint.Degree_rule (Rules.Avg_bound { dir; limit; filter = f }))
+      | _ ->
+          Error
+            (Printf.sprintf
+               "expected: %s N ects|distinct EXPR, %s G avg EXPR, or at-least all ects EXPR"
+               b b))
   | _ ->
       let* f = parsed_valid tokens in
       Ok (Plan_constraint.Forall (Filter.lift_slot_constraint f))
@@ -324,7 +363,11 @@ let starts_like_expr text =
   | Ok (LParen :: _ | Bang :: _) -> true
   | Ok (Word w :: _) ->
       let lw = String.lowercase_ascii w in
-      List.mem lw Filter.keywords || List.mem lw Filter.literals
+      List.mem lw Filter.keywords
+      || List.mem lw Filter.literals
+      || String.contains w '/'
+      || w = "*"
+      || w = "**"
   | Ok _ -> false
 
 let parse ?profile categories text =

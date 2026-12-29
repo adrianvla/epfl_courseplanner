@@ -54,8 +54,9 @@ let constraint_impact (w : World.t) (st : Edit.state) (plan : Course.t list)
       else (hard, true))
     (false, false) evals
 
-let inspect (w : World.t) st cs (projected : Schedule.result) x t =
-  let before = Plan.sem_ects cs t in
+let inspect (w : World.t) (st : Edit.state) cs (projected : Schedule.result) x t =
+  let grades = World.effective_grades st in
+  let before = Plan.sem_ects ~grades cs t in
   let sure =
     match x.choice with
     | Want v -> v.sure
@@ -68,13 +69,14 @@ let inspect (w : World.t) st cs (projected : Schedule.result) x t =
     else World.project w (Edit.apply st (Edit.Set (code x, Want { sure; pin = Some t })))
   in
   let idx = Plan.index plan in
+  let equivs = World.effective_equiv_map w st plan in
   let missing =
     Prereq.into w.prereqs (code x)
     |> List.filter (fun (e : Prereq.edge) ->
         e.kind = Required
-        && not (List.exists (Check.satisfies idx w.assumed ~at:t) e.before))
+        && not (List.exists (Check.satisfies ~equivs idx w.assumed ~at:t) e.before))
   in
-  let after = Plan.sem_ects plan t in
+  let after = Plan.sem_ects ~grades plan t in
   let moves = changes ~except:(code x) projected result in
   let conflict = Option.map code (Schedule.category_conflict plan result.at x t) in
   let uncertain = Offer.eval x.info.offer t = Offer.Unsure in

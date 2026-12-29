@@ -10,8 +10,8 @@ open Course
 let counts x =
   match x.choice with
   | Want { sure; _ } -> sure
-  | Took (_, (Passed | Pending)) -> true
-  | Took (_, Failed) | Out -> false
+  | Took _ -> true
+  | Out -> false
 
 (* who claims space first: compulsory courses, then by interest (lifted by what they unlock) *)
 let priority g ratings x =
@@ -63,8 +63,7 @@ let project (p : Profile.t) (g : Prereq.t) ~priority cs =
     List.fold_left
       (fun m x ->
         match x.choice with
-        | Took (t, (Passed | Pending)) | Want { pin = Some t; _ } ->
-            Code.Map.add (code x) t m
+        | Took t | Want { pin = Some t; _ } -> Code.Map.add (code x) t m
         | _ -> m)
       Code.Map.empty cs
   in
@@ -115,7 +114,7 @@ let realize r cs =
     (fun x ->
       let place =
         match x.choice with
-        | Took (t, e) -> Taken (t, e)
+        | Took t -> Taken t
         | Out -> Candidate
         | Want { sure; _ } -> (
             match Code.Map.find_opt (code x) r.at with

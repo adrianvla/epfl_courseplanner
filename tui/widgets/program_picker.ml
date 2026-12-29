@@ -129,7 +129,7 @@ let timeline_overlay (f : Frame.t) idx size screen =
   in
   let merges_line =
     let txt =
-      if f.p.merges = [] then "none (standard BA3..BA6, MA1..MA4)"
+      if f.p.merges = [] then "none (standard BA1..BA6, MA1..MA4)"
       else String.concat ", " (List.map Profile.merge_to_string f.p.merges)
     in
     I.(
@@ -141,6 +141,7 @@ let timeline_overlay (f : Frame.t) idx size screen =
     Canvas.hjoin ~sep:(Canvas.space ~back:bg 2)
       [
         Paint.key_hint ~back:bg "p" "plan from here";
+        Paint.key_hint ~back:bg "[ ]" "shift BA1";
         Paint.key_hint ~back:bg "< >" "shift MA1";
         Paint.key_hint ~back:bg "+ -" "horizon";
         Paint.key_hint ~back:bg "r" "reset";

@@ -180,17 +180,9 @@ let effective_master_start p =
   | Some (t, _) -> t
   | None -> p.master_start
 
-let ba3_sem p = Sem.of_index (Sem.index p.bachelor_start + 2)
-
-(* Displayed semesters: starts at BA3 when planning from post-propédeutique (now < BA3),
-   never cluttering the planner with propédeutique BA1/BA2. *)
-let span p =
-  let first =
-    if Sem.index p.now < Sem.index (ba3_sem p) then Sem.next p.now else p.now
-  in
-  slots p
-  |> List.filter_map (fun (t, _) ->
-      if Sem.index t >= Sem.index first then Some t else None)
+(* All semesters in the timeline from BA1 (bachelor_start) through horizon,
+   after applying any season-preserving semester merges (e.g. BA1+BA3, BA6+MA1). *)
+let span p = List.map fst (slots p)
 
 let future p =
   slots p

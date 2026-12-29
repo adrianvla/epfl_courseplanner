@@ -275,7 +275,8 @@ let inspector (f : Frame.t) w h =
           ]
       in
       let course_items =
-        Constraint_query.for_course f.p f.w.prereqs f.w.assumed f.idx f.cs f.constraints x
+        Constraint_query.for_course ~grades:f.grades ~equivs:f.equivs f.p f.w.prereqs
+          f.w.assumed f.idx f.cs f.constraints x
       in
       let c_rows = List.map Paint.course_constraint_cells course_items in
       let c_ws = Canvas.Table.widths c_rows in

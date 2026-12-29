@@ -6,6 +6,8 @@ type t = {
   w : World.t;
   p : Profile.t;
   st : Edit.state;
+  grades : Grade.t Code.Map.t;  (** effective grades including forwarded equivalence GPAs *)
+  equivs : (Code.t * Sem.t) Code.Map.t;  (** equivalence-satisfied courses with semester *)
   cs : Course.t list;  (** projected *)
   idx : Course.t Code.Map.t;
   projection : Schedule.result;
@@ -31,11 +33,13 @@ let of_model (m : App.model) =
   let st = App.state m in
   let p = World.effective_profile w st in
   let cs, projection = App.project m st in
+  let grades = World.effective_grades st in
+  let equivs = World.effective_equiv_map w st cs in
   let idx = Plan.index cs in
   let selected = Option.bind m.cursor (fun c -> Code.Map.find_opt c idx) in
   let constraints = World.evaluate_constraints w st cs projection in
   let problems =
-    Plan_constraint.failed_exams cs
+    Check.failing_grades grades cs
     @ List.concat_map (fun (ev : Plan_constraint.eval) -> ev.problems) constraints
   in
   let neighbours =
@@ -62,7 +66,9 @@ let of_model (m : App.model) =
             let draft : Plan_constraint.t =
               { label = None; source = text; spec; hard = d.hard; enabled = true }
             in
-            Some (Plan_constraint.evaluate p w.prereqs w.assumed cs projection draft)
+            Some
+              (Plan_constraint.evaluate ~categories:w.categories ~grades ~equivs p
+                 w.prereqs w.assumed cs projection draft)
         | Error _ -> None)
     | _ when m.focus = "constraints" -> List.nth_opt constraints m.rule_cursor
     | _ -> None
@@ -74,7 +80,7 @@ let of_model (m : App.model) =
   in
   let focused_semesters =
     match focused_constraint with
-    | Some ev -> Constraint_query.violating_semesters p idx cs ev
+    | Some ev -> Constraint_query.violating_semesters ~grades p idx cs ev
     | None -> []
   in
   let prefer_order =
@@ -100,6 +106,8 @@ let of_model (m : App.model) =
     w;
     p;
     st;
+    grades;
+    equivs;
     cs;
     idx;
     projection;
