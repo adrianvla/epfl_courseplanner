@@ -38,8 +38,9 @@ let () =
   (* ── unified editable constraints list: EVERY row is editable, toggleable, deletable, filterable ── *)
   let m = App.update initial Constraints in
   check (m.focus = "constraints" && m.overlay = None) "c focuses constraints list";
-  check (List.length (App.state m).constraints = 4) "4 default unified constraints loaded";
-  check (m.rule_cursor = 0) "cursor starts on row 0: (max-load 42)";
+  check (List.length (App.state m).constraints = 5)
+    "5 default unified constraints loaded (max-load, no-clash, prereqs-met, offered, recommended-met)";
+  check (m.rule_cursor = 0) "cursor starts on row 0: max-load 42";
 
   (* 1. Edit built-in (max-load 42) -> (max-load 36) and verify solver updates live! *)
   let editing_cap = App.update m Rule_edit in
@@ -73,17 +74,23 @@ let () =
   check (not (List.hd (App.state soft_cap).constraints).hard)
     "t switches (max-load 42) to soft";
 
-  (* 4. Move cursor down to row 3 (recommended-met) and filter violators with f *)
-  let at_rec = App.update (App.update (App.update m Rule_down) Rule_down) Rule_down in
-  check (at_rec.rule_cursor = 3) "Down moves across unified constraint rows";
+  (* 4. Move cursor down to row 4 (recommended-met) and filter violators with f *)
+  let at_rec =
+    m
+    |> (fun x -> App.update x Rule_down)
+    |> (fun x -> App.update x Rule_down)
+    |> (fun x -> App.update x Rule_down)
+    |> fun x -> App.update x Rule_down
+  in
+  check (at_rec.rule_cursor = 4) "Down moves across unified constraint rows";
   let filt_rec = App.update at_rec Rule_filter_violators in
   check (filt_rec.focus = "catalogue" && filt_rec.filter.source <> "")
     "f on recommended-met filters catalogue to violating courses";
 
   (* 5. Delete a built-in constraint with d, then Undo restores it *)
   let deleted = App.update at_rec Rule_delete in
-  check (List.length (App.state deleted).constraints = 3) "d deletes selected constraint";
-  check (List.length (App.state (App.update deleted Undo)).constraints = 4)
+  check (List.length (App.state deleted).constraints = 4) "d deletes selected constraint";
+  check (List.length (App.state (App.update deleted Undo)).constraints = 5)
     "u restores deleted constraint";
 
   (* ── orthogonal expression language: block/core, start/end De Morgan duality, before/after ── *)
@@ -120,7 +127,7 @@ let () =
     let m3 = App.update m2 Rule_editor_toggle_hard in
     App.update m3 Rule_editor_apply
   in
-  check (List.length (App.state with_rule).constraints = 5) "n adds new constraint to unified list";
+  check (List.length (App.state with_rule).constraints = 6) "n adds new constraint to unified list";
   let f_rule = Frame.of_model with_rule in
   check
     (List.exists
@@ -438,5 +445,117 @@ let () =
     "shifting master_start in S picker creates conditional BA6/MA1 overlap live";
   check ((Frame.of_model (App.update shifted_ma1 Undo)).p.master_start = f0.p.master_start)
     "Undo reverts timeline change";
+
+  (* ── BA3 support (without propédeutique BA2) & season-preserving semester merges ── *)
+  let span_tags = List.map (Profile.tag f0.p) (Profile.span f0.p) in
+  check (List.hd span_tags = "BA3") "BA3 is always shown as first displayed semester";
+  let plan_from_ba3 =
+    picker
+    |> (fun m -> App.update m (Program_step 1))
+    |> (fun m -> App.update m (Program_step 1))
+    |> (fun m -> App.update m (Program_step 1)) (* row 3: Plan from *)
+    |> fun m -> App.update m (Program_cycle (-1)) (* BA4 -> BA3 *)
+  in
+  let f_ba3 = Frame.of_model plan_from_ba3 in
+  check (List.hd (List.map (Profile.tag f_ba3.p) (Profile.future f_ba3.p)) = "BA3")
+    "setting Plan from = BA3 makes BA3 plannable";
+  check (not (List.mem "BA2" (List.map (Profile.tag f_ba3.p) (Profile.span f_ba3.p))))
+    "propédeutique BA2 is never shown when planning from BA3";
+
+  (* Season-preserving merges: BA6+MA1, accelerated BA3+BA5 & BA4+BA6, and partial BA3+BA5 *)
+  let with_merges ms =
+    Profile.with_timeline f0.p { (Profile.timeline_of f0.p) with merges = ms }
+  in
+  let p_ba6_ma1 = with_merges [ { into_stage = BA 6; from_stage = MA 1 } ] in
+  let s28 = Result.get_ok (Sem.of_string "S28") in
+  let a28 = Result.get_ok (Sem.of_string "A28") in
+  let a26 = Result.get_ok (Sem.of_string "A26") in
+  let s27 = Result.get_ok (Sem.of_string "S27") in
+  let a27 = Result.get_ok (Sem.of_string "A27") in
+  check (Profile.tag p_ba6_ma1 s28 = "BA6/MA1" && s28.season = Sem.Spring)
+    "BA6+MA1 merge lands on S28 (Spring)";
+  check (Profile.tag p_ba6_ma1 a28 = "MA2" && a28.season = Sem.Autumn)
+    "MA2 shifts to A28 (Autumn) after BA6+MA1 merge";
+  check (Profile.is_master p_ba6_ma1 s28)
+    "BA6/MA1 merge makes S28 master-eligible";
+
+  let p_accel =
+    with_merges
+      [
+        { into_stage = BA 3; from_stage = BA 5 };
+        { into_stage = BA 4; from_stage = BA 6 };
+      ]
+  in
+  check (Profile.tag p_accel a26 = "BA3/BA5" && a26.season = Sem.Autumn)
+    "accelerated BA: BA3/BA5 stays Autumn (A26)";
+  check (Profile.tag p_accel s27 = "BA4/BA6" && s27.season = Sem.Spring)
+    "accelerated BA: BA4/BA6 stays Spring (S27)";
+  check (Profile.tag p_accel a27 = "MA1" && a27.season = Sem.Autumn)
+    "accelerated BA: MA1 shifts a full year earlier to A27 (Autumn preserved!)";
+  check (Profile.of_tag p_accel "BA5" = Some a26)
+    "accelerated BA: not-before BA5 resolves dynamically to A26";
+  let com300 = find_course f0.cs "COM-300" in
+  check (Course.restriction p_accel com300 a26 = None)
+    "accelerated BA: Block C course COM-300 unlocks in BA3/BA5 (A26)";
+
+  let p_partial = with_merges [ { into_stage = BA 3; from_stage = BA 5 } ] in
+  check (Profile.of_tag p_partial "BA6" = Some s28 && s28.season = Sem.Spring)
+    "partial merge BA3+BA5 never flips BA6 out of Spring (S28)";
+
+  (* ── no-clash as a first-class FP constraint + Clash vs Rule differentiation ── *)
+  let at_clash = App.update m Rule_down in
+  let f_clash = Frame.of_model at_clash in
+  check (Frame.focused_alert_kind f_clash = Some Frame.Clash)
+    "focusing no-clash selects Clash alert kind (red)";
+  check (Frame.focused_alert_kind (Frame.of_model m_start9) = Some Frame.Rule)
+    "focusing (start >= 9) selects Rule alert kind (amber/orange)";
+  let all_clash_count =
+    Profile.future f_clash.p
+    |> List.concat_map (Frame.sem_clash_spans f_clash)
+    |> List.length
+  in
+  check (all_clash_count > 0) "default no-clash detects timetable clashes";
+  (* Disabling no-clash turns off clash alerts everywhere *)
+  let no_clash_off = App.update at_clash Rule_toggle in
+  let f_off = Frame.of_model no_clash_off in
+  let off_clash_count =
+    Profile.future f_off.p |> List.concat_map (Frame.sem_clash_spans f_off) |> List.length
+  in
+  check (off_clash_count = 0) "disabling no-clash clears clash alerts across calendar";
+  (* Editing no-clash -> `no-clash lecture` ignores exercises/lab clashes *)
+  let lec_clash =
+    at_clash
+    |> (fun x -> App.update x Rule_edit)
+    |> (fun x -> App.update x (Rule_editor_action Clear))
+    |> (fun x -> type_rule x "no-clash lecture")
+    |> fun x -> App.update x Rule_editor_apply
+  in
+  let f_lec = Frame.of_model lec_clash in
+  let lec_clash_count =
+    Profile.future f_lec.p |> List.concat_map (Frame.sem_clash_spans f_lec) |> List.length
+  in
+  check (lec_clash_count < all_clash_count)
+    "editing `no-clash` -> `no-clash lecture` filters out exercise/lab clashes";
+  (* Clash ON phase shows ××, Clash OFF phase reveals underlying slots *)
+  let _, img_on = View.draw at_clash (170, 52) in
+  let _, img_off = View.draw (App.update at_clash Tick) (170, 52) in
+  let render_str img =
+    let b = Buffer.create 8192 in
+    Notty.Render.to_buffer b Notty.Cap.dumb (0, 0) (170, 52) img;
+    Buffer.contents b
+  in
+  let count_substr s sub =
+    let n = String.length sub and m = String.length s in
+    let rec go acc i =
+      if i + n > m then acc
+      else if String.sub s i n = sub then go (acc + 1) (i + n)
+      else go acc (i + 1)
+    in
+    go 0 0
+  in
+  let s_on = render_str img_on and s_off = render_str img_off in
+  check (count_substr s_on "××" > 1 && count_substr s_off "××" = 1)
+    "clashes flash ×× on phase ON and reveal underlying lecture/exercises/lab on phase OFF (only legend keeps ××)";
+  check (has_substr s_on "Clashes:") "detail bar shows live Clashes breakdown on no-clash";
 
   print_endline "ui tests passed"

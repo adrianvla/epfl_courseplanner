@@ -121,7 +121,16 @@ let parse_config doc =
         | None -> Option.map (fun (s : Program.section_info) -> s.id) (List.nth_opt avail.minors 0)
       in
       let program : Program.t = { bachelor; master; minor; shared = avail.shared } in
-      ( Profile.{ bachelor_start; master_start; now; horizon; max_load = Some max_load; program },
+      ( Profile.
+          {
+            bachelor_start;
+            master_start;
+            now;
+            horizon;
+            merges = [];
+            max_load = Some max_load;
+            program;
+          },
         avail )
 
 (* ── putting it together ── *)

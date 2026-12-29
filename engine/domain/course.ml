@@ -93,7 +93,7 @@ type restriction = Not_offered | Before_category of Sem.t | Before_master
 let restriction p x t =
   if Offer.eval x.info.offer t = Offer.No then Some Not_offered
   else
-    match x.counts.not_before with
+    match Option.bind x.counts.not_before (Profile.of_tag p) with
     | Some first when Sem.index t < Sem.index first -> Some (Before_category first)
     | _ when is_master x && not (Profile.is_master p t) -> Some Before_master
     | _ -> None
@@ -104,4 +104,5 @@ let restriction_text p x = function
   | Not_offered -> "not offered"
   | Before_category first ->
       Category.name x.counts.id ^ " starts " ^ Profile.short_tag p first
-  | Before_master -> "master starts " ^ Profile.short_tag p p.master_start
+  | Before_master ->
+      "master starts " ^ Profile.short_tag p (Profile.effective_master_start p)

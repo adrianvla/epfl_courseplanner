@@ -453,6 +453,11 @@ let parse_infix_constraint ?profile categories tokens =
   | [ Word "prereqs-met" ] -> Ok Plan_constraint.Prereqs_met
   | [ Word "recommended-met" ] -> Ok Plan_constraint.Recommended_met
   | [ Word "offered" ] -> Ok Plan_constraint.Offered
+  | [ Word "no-clash" ] -> Ok (Plan_constraint.No_clash (Filter.All []))
+  | Word "no-clash" :: expr_toks ->
+      let* f = parse_infix_expr ?profile categories expr_toks in
+      let* f = validate categories f in
+      Ok (Plan_constraint.No_clash f)
   | Word "max-load" :: rest -> (
       let rest =
         match rest with
@@ -489,6 +494,14 @@ let parse_sexp_constraint ?profile categories text =
   | Ok (Sexp.Atom "prereqs-met") -> Ok Plan_constraint.Prereqs_met
   | Ok (Sexp.Atom "recommended-met") -> Ok Plan_constraint.Recommended_met
   | Ok (Sexp.Atom "offered") -> Ok Plan_constraint.Offered
+  | Ok (Sexp.Atom "no-clash") | Ok (Sexp.List [ Sexp.Atom "no-clash" ]) ->
+      Ok (Plan_constraint.No_clash (Filter.All []))
+  | Ok (Sexp.List [ Sexp.Atom "no-clash"; f ]) -> (
+      match decode ?profile f with
+      | Error e -> Error e.msg
+      | Ok pred ->
+          let* pred = validate categories pred in
+          Ok (Plan_constraint.No_clash pred))
   | Ok (Sexp.List [ Sexp.Atom "max-load"; n ]) -> (
       match int n with
       | Ok k when k > 0 -> Ok (Plan_constraint.Max_load k)

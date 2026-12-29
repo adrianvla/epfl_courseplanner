@@ -89,7 +89,7 @@ let course_constraints (w : World.t) (idx : Course.t Code.Map.t) (cs : Course.t 
   in
   (* 3. Category earliest-semester constraint, if any *)
   let category_start =
-    match x.counts.not_before with
+    match Option.bind x.counts.not_before (Profile.of_tag p) with
     | None -> []
     | Some first ->
         let detail, status =

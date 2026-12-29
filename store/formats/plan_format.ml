@@ -164,15 +164,27 @@ let edits_doc ~profile ~categories ~shared ~known doc =
         let* min_str = atom min_s in
         let minor = if min_str = "none" then None else Some min_str in
         Ok (Some (Edit.Set_program Program.{ bachelor; master; minor; shared }))
-    | "timeline", [ ba1; ma1; now_s; hor_s ] ->
+    | "timeline", ba1 :: ma1 :: now_s :: hor_s :: merge_sexps ->
         let* bachelor_start = sem ba1 in
         let* master_start = sem ma1 in
         let* now = sem now_s in
         let* horizon = sem hor_s in
+        let decode_merge ms =
+          let* h, margs = form ms in
+          match (h, margs) with
+          | "merge", [ into_s; from_s ] -> (
+              let* into_a = atom into_s in
+              let* from_a = atom from_s in
+              match (Profile.stage_of_string into_a, Profile.stage_of_string from_a) with
+              | Some into_stage, Some from_stage -> Ok Profile.{ into_stage; from_stage }
+              | _ -> fail ms "expected (merge BA6 MA1) with BA/MA stage names")
+          | _ -> fail ms "expected (merge INTO FROM)"
+        in
+        let* merges = all decode_merge merge_sexps in
         Ok
           (Some
              (Edit.Set_timeline
-                Profile.{ bachelor_start; master_start; now; horizon }))
+                Profile.{ bachelor_start; master_start; now; horizon; merges }))
     | "constraint", [ k; en; expr ] -> (
         let* hard = enum [ ("hard", true); ("soft", false) ] k in
         let* enabled = enum [ ("on", true); ("off", false) ] en in

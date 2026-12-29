@@ -5,11 +5,11 @@ open Course
 let strip_w = 4
 
 let is_master_boundary (p : Profile.t) i t =
-  i > 0 && Sem.compare t p.master_start = 0
+  i > 0 && Sem.compare t (Profile.effective_master_start p) = 0
 
 let strip_labels (f : Frame.t) =
   let selected_sem = Option.bind f.selected slot in
-  let future = Profile.future f.p in
+  let terms = Profile.span f.p in
   let divider = Canvas.text Theme.dim "│" in
   let one i t =
     let is_sel_sem = selected_sem = Some t in
@@ -20,34 +20,38 @@ let strip_labels (f : Frame.t) =
     in
     if is_master_boundary f.p i t then I.(divider <|> cell) else cell
   in
-  I.(divider <|> hcat (List.mapi one future))
+  I.(divider <|> hcat (List.mapi one terms))
 
 let strip ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
-  let future = Profile.future f.p in
+  let terms = Profile.span f.p in
   let divider = Canvas.text ~back Theme.dim "│" in
+  let alert_kind = Option.value ~default:Frame.Rule (Frame.focused_alert_kind f) in
   let mark i t =
     let here = slot x = Some t in
     let broken = here && (Frame.health_of f (code x)).level = Broken in
     let rule_hit = here && Frame.is_focused_violator f (code x) in
     let s, attr =
       match x.choice with
+      | Took (_, Passed) when here -> ("✓", Theme.dim)
+      | Took (_, Pending) when here -> ("·", Theme.plain)
+      | Took (_, Failed) when here -> ("✗", Theme.bad)
       | Took _ -> (" ", Theme.plain)
       | Want { pin = Some _; _ } when here ->
           ( "◆",
-            if rule_hit then Theme.rule_flash_code f.m.flash_on
+            if rule_hit then Theme.alert_flash_code ~kind:alert_kind f.m.flash_on
             else if broken then Theme.bad
             else Theme.accent_bold )
       | Want { sure = true; _ } when here ->
           ( "●",
-            if rule_hit then Theme.rule_flash_code f.m.flash_on
+            if rule_hit then Theme.alert_flash_code ~kind:alert_kind f.m.flash_on
             else if broken then Theme.bad
             else Theme.good )
       | Want { sure = false; _ } when here ->
           ( "○",
-            if rule_hit then Theme.rule_flash_code f.m.flash_on
+            if rule_hit then Theme.alert_flash_code ~kind:alert_kind f.m.flash_on
             else if broken then Theme.bad
             else Theme.warn )
-      | _ when possible f.p x t ->
+      | _ when Profile.is_future f.p t && possible f.p x t ->
           if Offer.eval x.info.offer t = Offer.Unsure then ("?", Theme.warn)
           else ("·", Theme.dim)
       | _ -> (" ", Theme.plain)
@@ -55,7 +59,7 @@ let strip ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
     let cell = Canvas.line_bg back strip_w (Canvas.text ~back attr (" " ^ s)) in
     if is_master_boundary f.p i t then I.(divider <|> cell) else cell
   in
-  I.(divider <|> hcat (List.mapi mark future))
+  I.(divider <|> hcat (List.mapi mark terms))
 
 let season_name : App.season_group -> string = function
   | Autumn_only -> "Autumn"
@@ -111,7 +115,9 @@ let status_badge ?(back = Theme.surface) (f : Frame.t) (x : Course.t) =
   in
   let mark =
     if Frame.is_focused_violator f (code x) then
-      Canvas.text (Theme.rule_flash_code f.m.flash_on) "!"
+      let kind = Option.value ~default:Frame.Rule (Frame.focused_alert_kind f) in
+      let ch = if kind = Frame.Clash then "×" else "!" in
+      Canvas.text (Theme.alert_flash_code ~kind f.m.flash_on) ch
     else Paint.health_mark ~back f x
   in
   I.(tag <|> Canvas.space ~back 1 <|> mark)
@@ -167,12 +173,17 @@ let section_header (f : Frame.t) key xs =
         <|> Canvas.text Theme.dim (Printf.sprintf "  %d candidates" (List.length xs)))
 
 let catalogue (f : Frame.t) w h =
-  let future = Profile.future f.p in
+  let terms = Profile.span f.p in
   let has_ma_div =
-    List.exists (fun t -> Sem.compare t f.p.master_start = 0) (List.tl future)
+    match terms with
+    | _ :: rest ->
+        List.exists
+          (fun t -> Sem.compare t (Profile.effective_master_start f.p) = 0)
+          rest
+    | [] -> false
   in
   let strip_total =
-    1 + (strip_w * List.length future) + if has_ma_div then 1 else 0
+    1 + (strip_w * List.length terms) + if has_ma_div then 1 else 0
   in
   let name_w = max 8 (min 36 (w - strip_total - 34)) in
   let cells ?(back = Theme.surface) x =

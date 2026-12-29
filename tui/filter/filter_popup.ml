@@ -43,7 +43,7 @@ let syntax_help ~constraints categories inner =
   in
   (if constraints then
      [
-       expression "max-load 42   prereqs-met   recommended-met   offered";
+       expression "max-load 42   no-clash [lecture or lab]   prereqs-met   recommended-met   offered";
        expression "at-least 22 ects (block a)   at-most 10 ects (BA and in-master)";
      ]
    else [])
@@ -150,7 +150,7 @@ let draw_constraint (f : Frame.t) ~editing ~hard (e : Filter_editor.t) size scre
   draw_expr ~constraints:true ~title ~subtitle ~prompt_prefix:"constraint: " ~status
     ~examples:
       [
-        "exercises or start >= 10   ·   (lab or lecture) -> start >= 10";
-        "not fri   ·   fri -> end <= 12   ·   max-load 36   ·   block c -> before MA1";
+        "exercises or start >= 10   ·   no-clash (lecture or lab)   ·   not fri";
+        "fri -> end <= 12   ·   max-load 36   ·   block c -> before MA1";
       ]
     ~footer f.w e size screen

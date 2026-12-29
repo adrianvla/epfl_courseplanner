@@ -37,7 +37,8 @@ let constraint_row_cells ~back ~selected (f : Frame.t) (ev : Plan_constraint.eva
   let glyph, base_glyph_attr = status_glyph_attr ev in
   let glyph_attr =
     if selected && (ev.status = Violated || ev.status = Advisory) then
-      Theme.rule_flash_code f.m.flash_on
+      let kind = if Plan_constraint.is_clash_rule ev.rule then Frame.Clash else Frame.Rule in
+      Theme.alert_flash_code ~kind f.m.flash_on
     else base_glyph_attr
   in
   let kind_str = if ev.rule.hard then "hard" else "soft" in

@@ -522,7 +522,7 @@ let update m msg =
   | Program_step d -> (
       match m.overlay with
       | Some (Program_picker row) ->
-          { m with overlay = Some (Program_picker ((row + d + 6) mod 6)) }
+          { m with overlay = Some (Program_picker ((row + d + 7) mod 7)) }
       | _ -> m)
   | Program_cycle d -> (
       match m.overlay with
@@ -546,9 +546,11 @@ let update m msg =
             let next_tl =
               match row with
               | 3 ->
+                  (* Plan from BA3+ (now = BA2 = bachelor_start + 1 means BA3 is first planned) *)
                   let now' = Profile.shift_sem tl.now d in
+                  let min_now = Profile.shift_sem tl.bachelor_start 1 in
                   if
-                    Sem.index now' >= Sem.index tl.bachelor_start
+                    Sem.index now' >= Sem.index min_now
                     && Sem.index now' < Sem.index tl.horizon
                   then { tl with now = now' }
                   else tl
@@ -559,10 +561,13 @@ let update m msg =
                     && Sem.index ma1' <= Sem.index tl.horizon
                   then { tl with master_start = ma1' }
                   else tl
-              | _ ->
+              | 5 ->
                   let hor' = Profile.shift_sem tl.horizon d in
                   if Sem.index hor' > Sem.index tl.now then { tl with horizon = hor' }
                   else tl
+              | _ ->
+                  let presets = List.map snd Profile.merge_presets in
+                  { tl with merges = cycle_list d tl.merges presets }
             in
             if next_tl = tl then m else push (Edit.Set_timeline next_tl)
       | _ -> m)

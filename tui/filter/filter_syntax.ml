@@ -35,6 +35,7 @@ let field_words =
     "code";
     "name";
     "max-load";
+    "no-clash";
     "at-least";
     "at-most";
     "distinct";

@@ -46,13 +46,20 @@ let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
   let kind_str, kind_attr =
     if ev.rule.hard then ("hard", Theme.accent) else ("soft", Theme.dim)
   in
+  let alert_kind =
+    if Plan_constraint.is_clash_rule ev.rule then Frame.Clash else Frame.Rule
+  in
   let stat_glyph, stat_attr =
     match ev.status with
     | Satisfied -> ("✓", Theme.good)
     | Disabled -> ("·", Theme.dim)
     | Violated | Advisory ->
-        ( (if ev.rule.hard then "✗" else "!"),
-          Theme.rule_flash_code f.m.flash_on )
+        let g =
+          if alert_kind = Frame.Clash then "×"
+          else if ev.rule.hard then "✗"
+          else "!"
+        in
+        (g, Theme.alert_flash_code ~kind:alert_kind f.m.flash_on)
   in
   let header =
     Canvas.hjoin ~sep:(Canvas.space 2)
@@ -93,6 +100,21 @@ let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
                        (Printf.sprintf " %d/%d (+%d ECTS)" n cap (n - cap));
                    ])
             else None)
+    | _, Plan_constraint.No_clash pred ->
+        let relevant = Plan_constraint.clash_relevant f.p f.idx pred in
+        Profile.future f.p
+        |> List.concat_map (fun t ->
+            Week.clash_spans ~relevant (Week.of_semester f.cs t)
+            |> List.map (fun (sp : Week.clash_span) ->
+                I.hcat
+                  [
+                    Canvas.text Theme.dim
+                      (Printf.sprintf "%s %s %d–%d: "
+                         (Paint.sem_text ~form:`Short f.p t)
+                         (Slot.day_name sp.day) sp.start sp.stop);
+                    Canvas.hjoin ~sep:(Canvas.text Theme.bad " × ")
+                      (List.map (Paint.code f) sp.codes);
+                  ]))
     | _, (Plan_constraint.Prereqs_met | Plan_constraint.Recommended_met | Plan_constraint.Offered)
       when ev.problems <> [] ->
         List.map
@@ -124,7 +146,9 @@ let constraint_detail (f : Frame.t) (ev : Plan_constraint.eval) w h =
     else
       let prefix =
         match ev.status with
-        | Violated | Advisory -> Canvas.text Theme.rule_badge "Conflicts:"
+        | Violated | Advisory ->
+            if alert_kind = Frame.Clash then Canvas.text Theme.bad "Clashes:"
+            else Canvas.text Theme.rule_badge "Conflicts:"
         | Satisfied | Disabled -> I.empty
       in
       let lines =

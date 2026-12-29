@@ -53,6 +53,7 @@ let expr_starters =
 let constraint_starters =
   [
     "max-load";
+    "no-clash";
     "prereqs-met";
     "recommended-met";
     "offered";
@@ -105,6 +106,7 @@ let candidates_for (world : World.t) ~constraints prev_tokens =
   | "day" :: _ | "=" :: "day" :: _ -> Filter.day_names
   | "slot" :: _ | "=" :: "slot" :: _ -> Filter.slot_kind_names
   | "max-load" :: _ -> [ "30"; "36"; "40"; "42" ]
+  | "no-clash" :: _ -> [ "lecture"; "lab"; "exercises"; "not" ] @ expr_starters
   | ("at-least" | "at-most") :: _ -> [ "6"; "8"; "10"; "22"; "24"; "30"; "36" ]
   | _ :: ("at-least" | "at-most") :: _ -> [ "ects"; "distinct" ]
   | ("ects" | "distinct") :: _ :: ("at-least" | "at-most") :: _ -> expr_starters

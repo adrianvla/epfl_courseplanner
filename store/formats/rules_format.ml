@@ -36,7 +36,7 @@ let rules_doc ~profile doc =
           field_opt fs "not-before" (fun t ->
               let* tag = atom t in
               match Profile.of_tag profile tag with
-              | Some sem -> Ok sem
+              | Some _ -> Ok tag
               | None -> fail t "expected a semester like BA5 or MA2")
         in
         Ok

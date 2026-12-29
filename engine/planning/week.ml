@@ -22,7 +22,8 @@ let continues (cs : Course.t list) d h (e : entry) =
            x.info.slots)
     cs
 
-let clash entries = List.length (List.filter (fun e -> e.counted) entries) > 1
+let clash ?(relevant = fun e -> e.counted) entries =
+  List.length (List.filter (fun e -> e.counted && relevant e) entries) > 1
 
 let hours ?(until = 13) (cs : Course.t list) =
   let last =
@@ -35,19 +36,21 @@ let hours ?(until = 13) (cs : Course.t list) =
 
 type clash_span = { day : Slot.day; start : int; stop : int; codes : Code.t list }
 
-let clashes cs =
+let clashes ?(relevant = fun e -> e.counted) cs =
   List.concat_map
     (fun d ->
       List.filter_map
         (fun h ->
-          let es = cell cs d h in
-          if clash es then Some (d, h, List.map (fun e -> e.code) es) else None)
+          let es = cell cs d h |> List.filter (fun e -> e.counted && relevant e) in
+          if List.length es > 1 then
+            Some (d, h, List.sort_uniq Code.compare (List.map (fun e -> e.code) es))
+          else None)
         (hours cs))
     Slot.days
 
 (* consecutive clash hours with the same courses merged into spans *)
-let clash_spans cs =
-  clashes cs
+let clash_spans ?(relevant = fun e -> e.counted) cs =
+  clashes ~relevant cs
   |> List.fold_left
        (fun acc (day, hr, codes) ->
          match acc with

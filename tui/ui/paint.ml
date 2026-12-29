@@ -9,7 +9,9 @@ let code_name c = Code.to_string c
 
 (* ── course code highlighting (single source of truth everywhere) ── *)
 let code_attr ?(back = Theme.surface) (f : Frame.t) c =
-  if Frame.is_focused_violator f c then Theme.rule_flash_code f.m.flash_on
+  if Frame.is_focused_violator f c then
+    let kind = Option.value ~default:Frame.Rule (Frame.focused_alert_kind f) in
+    Theme.alert_flash_code ~kind f.m.flash_on
   else
     let base =
       match ((Frame.health_of f c).level, Code.Map.find_opt c f.idx) with
@@ -243,6 +245,63 @@ let slot_compact_cell (f : Frame.t) ~term (e : Week.entry) =
       else if Frame.is_neighbour f e.code then Canvas.text (Theme.of_slot_kind e.kind) "▓▓"
       else if e.counted then Canvas.text (Theme.of_slot_kind e.kind) "██"
       else Canvas.text (Theme.of_slot_kind e.kind) "░░"
+
+(* Pick the most informative underlying entry to reveal during a clash's OFF phase:
+   selected > lecture > lab > exercises, so you can see lectures/labs/exercises beneath clashes. *)
+let primary_clash_entry (f : Frame.t) (es : Week.entry list) =
+  let rank (e : Week.entry) =
+    let sel = if Frame.is_selected f e.code then 0 else 1 in
+    let kind_r =
+      match e.kind with
+      | Slot.Lecture -> 0
+      | Slot.Lab -> 1
+      | Slot.Exercises -> 2
+    in
+    (sel, (if e.counted then 0 else 1), kind_r)
+  in
+  List.hd (List.stable_sort (fun a b -> compare (rank a) (rank b)) es)
+
+(* Render a clashing cell in [weeks]: flashes red ×CODE+1 ON, reveals underlying
+   lecture/exercises/lab color box OFF (or amber ×! when inspecting a non-clash rule). *)
+let slot_clash_filled (f : Frame.t) ~term ~width ~continues (es : Week.entry list) =
+  let has_sel = List.exists (fun (e : Week.entry) -> Frame.is_selected f e.code) es in
+  let has_focused_rule =
+    List.exists (fun (e : Week.entry) -> Frame.slot_conflict f term e = `Focused) es
+  in
+  let primary = primary_clash_entry f es in
+  if has_focused_rule then
+    let attr = Theme.rule_flash_box f.m.flash_on in
+    let more = Printf.sprintf "+%d" (List.length es - 1) in
+    let base = Canvas.truncate (width - String.length more - 2) (code_name primary.code) in
+    Canvas.line_bg attr width (Canvas.text attr ("×!" ^ base ^ more))
+  else if f.m.flash_on then
+    let attr = if has_sel then Theme.clash_selected else Theme.clash in
+    let more = Printf.sprintf "+%d" (List.length es - 1) in
+    let prefix = if has_sel then "≡×" else "×" in
+    let base =
+      Canvas.truncate (width - String.length more - Canvas.text_width prefix)
+        (code_name primary.code)
+    in
+    Canvas.line_bg attr width (Canvas.text attr (prefix ^ base ^ more))
+  else
+    (* OFF phase: reveal underlying lecture/exercises/lab box so slot types stay visible *)
+    slot_filled_cell f ~term ~width ~continues primary
+
+(* Render a clashing 2-col cell in [calendar]: flashes red ×× ON, reveals underlying
+   lecture (blue) / exercises (green) / lab (magenta) box OFF! *)
+let slot_clash_compact (f : Frame.t) ~term (es : Week.entry list) =
+  let has_sel = List.exists (fun (e : Week.entry) -> Frame.is_selected f e.code) es in
+  let has_focused_rule =
+    List.exists (fun (e : Week.entry) -> Frame.slot_conflict f term e = `Focused) es
+  in
+  if has_focused_rule then Canvas.text (Theme.rule_flash_box f.m.flash_on) "×!"
+  else if f.m.flash_on then
+    Canvas.text
+      (if has_sel then Theme.clash_selected else Theme.clash)
+      (if has_sel then "≡×" else "××")
+  else
+    let primary = primary_clash_entry f es in
+    slot_compact_cell f ~term primary
 
 (* render an empty 2-column cell in [calendar], shading constraint-forbidden zones in amber/orange *)
 let slot_empty_compact (f : Frame.t) ~term d hrs =

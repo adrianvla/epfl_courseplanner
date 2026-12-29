@@ -3,8 +3,8 @@
 (layout planner
  (column
   (weight 1 (row
-   (weight 1 catalogue)
-   (weight 1 (column
+   (weight 5 catalogue)
+   (weight 6 (column
     (weight 5 projection)
     (weight 3 calendar)
     (weight 3 constraints)

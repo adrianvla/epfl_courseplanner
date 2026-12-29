@@ -7,6 +7,7 @@ open Course
 type spec =
   | Forall of Filter.t  (** every chosen future course must satisfy this predicate *)
   | Max_load of int  (** every future semester has ECTS <= n *)
+  | No_clash of Filter.t  (** no overlapping counted slots matching this slot filter *)
   | Degree_rule of { bound : Rules.bound; measure : Rules.measure }
   | Prereqs_met  (** every required prerequisite taken strictly before *)
   | Recommended_met  (** every recommended prerequisite taken strictly before *)
@@ -29,8 +30,35 @@ type eval = {
   problems : Check.problem list;
 }
 
-let constraint_heads = [ "max-load"; "at-least"; "at-most" ]
-let constraint_literals = [ "prereqs-met"; "recommended-met"; "offered" ]
+let constraint_heads = [ "max-load"; "no-clash"; "at-least"; "at-most" ]
+let constraint_literals = [ "prereqs-met"; "recommended-met"; "offered"; "no-clash" ]
+
+let is_clash_rule (r : t) =
+  match r.spec with
+  | No_clash _ -> true
+  | _ -> false
+
+(* Single-slot relevance predicate for a [No_clash pred] constraint. *)
+let clash_relevant (p : Profile.t) (idx : Course.t Code.Map.t) (pred : Filter.t)
+    (e : Week.entry) =
+  match Code.Map.find_opt e.code idx with
+  | None -> false
+  | Some x ->
+      Filter.matches ~idx p pred { x with info = { x.info with slots = [ e.slot ] } }
+
+(* Combined relevance predicate across all enabled [No_clash] constraints in a plan.
+   Returns [None] if the user disabled/removed all [no-clash] constraints. *)
+let active_clash_preds (rules : t list) =
+  List.filter_map
+    (fun (r : t) ->
+      match r.spec with
+      | No_clash pred when r.enabled -> Some (r, pred)
+      | _ -> None)
+    rules
+
+let cell_clashes_for (p : Profile.t) (idx : Course.t Code.Map.t) (pred : Filter.t)
+    (entries : Week.entry list) =
+  Week.clash ~relevant:(clash_relevant p idx pred) entries
 
 let default_rules (p : Profile.t) =
   (match p.max_load with
@@ -45,6 +73,7 @@ let default_rules (p : Profile.t) =
       ]
   | None -> [])
   @ [
+      { source = "no-clash"; spec = No_clash (Filter.All []); hard = false; enabled = true };
       { source = "prereqs-met"; spec = Prereqs_met; hard = true; enabled = true };
       { source = "offered"; spec = Offered; hard = true; enabled = true };
       {
@@ -154,6 +183,43 @@ let evaluate (p : Profile.t) (g : Prereq.t) (assumed : Code.Set.t) (cs : Course.
             violators;
             detail = "over: " ^ over_str;
             problems = [];
+          }
+    | No_clash pred ->
+        let idx = Plan.index cs in
+        let relevant = clash_relevant p idx pred in
+        let spans_by_sem =
+          Profile.future p
+          |> List.concat_map (fun t ->
+              Week.clash_spans ~relevant (Week.of_semester cs t)
+              |> List.map (fun sp -> (t, sp)))
+        in
+        let violators =
+          spans_by_sem
+          |> List.concat_map (fun (_, (sp : Week.clash_span)) -> sp.codes)
+          |> unique_codes
+        in
+        let problems =
+          List.map
+            (fun (t, (sp : Week.clash_span)) ->
+              let primary = List.hd sp.codes in
+              let others =
+                List.tl sp.codes |> List.map Code.to_string |> String.concat " × "
+              in
+              make_problem r primary
+                (Printf.sprintf "%s %s %d–%d clashes with %s"
+                   (Profile.short_tag p t) (Slot.day_name sp.day) sp.start sp.stop others))
+            spans_by_sem
+        in
+        let n = List.length spans_by_sem in
+        if n = 0 then
+          { rule = r; status = Satisfied; violators = []; detail = "ok"; problems = [] }
+        else
+          {
+            rule = r;
+            status = sev_status;
+            violators;
+            detail = Printf.sprintf "%d clash%s" n (if n = 1 then "" else "es");
+            problems;
           }
     | Prereqs_met ->
         let idx = Plan.index cs in
@@ -325,13 +391,34 @@ let offending_slots (p : Profile.t) (idx : Course.t Code.Map.t) (x : Course.t) (
    For time/day constraints (e.g. (start >= 9)), highlights ONLY the offending slot(s)
    of [x]; for non-time course rules (e.g. recommended-met, max-load), highlights all
    slots of [x] when [x] violates [ev]. *)
-let slot_conflicts (p : Profile.t) (idx : Course.t Code.Map.t) (t : Sem.t)
-    (x : Course.t) (s : Slot.t) (ev : eval) =
+let slot_conflicts (p : Profile.t) (idx : Course.t Code.Map.t) (cs : Course.t list)
+    (t : Sem.t) (x : Course.t) (s : Slot.t) (ev : eval) =
   if (not ev.rule.enabled) || not (Profile.is_future p t) then false
   else if not (List.mem (code x) ev.violators) then false
   else
-    let specific = List.filter (fun sl -> slot_time_violates p idx t sl ev.rule) x.info.slots in
-    if specific <> [] then List.mem s specific else true
+    match ev.rule.spec with
+    | No_clash pred ->
+        let here = Week.of_semester cs t in
+        let relevant = clash_relevant p idx pred in
+        let rec any_hr hr =
+          if hr >= s.stop then false
+          else
+            let es = Week.cell here s.day hr in
+            let hits =
+              Week.clash ~relevant es
+              && List.exists
+                   (fun (e : Week.entry) ->
+                     Code.equal e.code (code x) && e.slot = s && relevant e)
+                   es
+            in
+            hits || any_hr (hr + 1)
+        in
+        any_hr s.start
+    | _ ->
+        let specific =
+          List.filter (fun sl -> slot_time_violates p idx t sl ev.rule) x.info.slots
+        in
+        if specific <> [] then List.mem s specific else true
 
 (* Semesters directly violating [ev] (for flashing semester headers & ECTS loads). *)
 let violating_semesters (p : Profile.t) (idx : Course.t Code.Map.t) (cs : Course.t list)

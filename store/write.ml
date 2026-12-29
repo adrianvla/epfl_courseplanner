@@ -32,12 +32,21 @@ let edit_lines = function
           (Option.value ~default:"none" p.minor);
       ]
   | Set_timeline tl ->
+      let merge_str =
+        tl.merges
+        |> List.map (fun (m : Profile.merge) ->
+            Printf.sprintf " (merge %s %s)"
+              (Profile.stage_to_string m.into_stage)
+              (Profile.stage_to_string m.from_stage))
+        |> String.concat ""
+      in
       [
-        Printf.sprintf "(timeline %s %s %s %s)"
+        Printf.sprintf "(timeline %s %s %s %s%s)"
           (Sem.to_string tl.bachelor_start)
           (Sem.to_string tl.master_start)
           (Sem.to_string tl.now)
-          (Sem.to_string tl.horizon);
+          (Sem.to_string tl.horizon)
+          merge_str;
       ]
 
 let edits initial es =

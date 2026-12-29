@@ -7,12 +7,14 @@ open Course
    and striped selected blocks (≡) behave identically everywhere. ══ *)
 
 (* ── shared semester header helper ── *)
-let sem_header ?(compact = false) (f : Frame.t) t here =
+let sem_header ?(compact = false) (f : Frame.t) t =
   let total = Plan.sem_ects f.cs t in
-  let n_clashes = List.length (Week.clash_spans here) in
+  let n_clashes = List.length (Frame.sem_clash_spans f t) in
   let sem_hit = Frame.is_focused_semester f t in
   let tag_attr =
-    if sem_hit then Theme.rule_flash_code f.m.flash_on else Theme.bold
+    if sem_hit then Theme.rule_flash_code f.m.flash_on
+    else if Profile.is_future f.p t then Theme.bold
+    else Theme.dim
   in
   if compact then
     let tag = Paint.sem ~form:`Short ~attr:tag_attr f.p t in
@@ -40,24 +42,12 @@ let sem_header ?(compact = false) (f : Frame.t) t here =
 let detailed_cell (f : Frame.t) t here col_w d hr =
   let box_w = max 2 (col_w - 1) in
   let es = Week.cell here d hr in
-  if Week.clash es then
-    let has_sel = List.exists (fun (e : Week.entry) -> Frame.is_selected f e.code) es in
-    let has_rule =
-      List.exists (fun (e : Week.entry) -> Frame.slot_conflict f t e = `Focused) es
-    in
-    let attr =
-      if has_rule then Theme.rule_flash_box f.m.flash_on
-      else if has_sel then Theme.clash_selected
-      else Theme.clash
-    in
-    let more = Printf.sprintf "+%d" (List.length es - 1) in
-    let prefix = if has_rule then "×!" else if has_sel then "≡" else "" in
-    let base =
-      Canvas.truncate (box_w - String.length more - Canvas.text_width prefix)
-        (Paint.code_name (List.hd es).code)
-    in
-    let label = Canvas.text attr (prefix ^ base ^ more) in
-    I.(Canvas.line_bg attr box_w label <|> void (col_w - box_w) 1)
+  if Frame.cell_clashes f t here d [ hr ] then
+    let primary = Paint.primary_clash_entry f es in
+    let continues = Week.continues here d hr primary in
+    I.(
+      Paint.slot_clash_filled f ~term:t ~width:box_w ~continues es
+      <|> void (col_w - box_w) 1)
   else
     match es with
     | [] ->
@@ -74,7 +64,7 @@ let mini_week (f : Frame.t) t w h =
   let here = Week.of_semester f.cs t in
   let hours = Week.hours ~until:day_end here in
   let col_w = max 3 ((w - 3) / 5) in
-  let title = sem_header ~compact:false f t here in
+  let title = sem_header ~compact:false f t in
   let days =
     I.hcat
       (I.void 3 1
@@ -99,7 +89,7 @@ let mini_week (f : Frame.t) t w h =
         Canvas.hjoin ~sep:(Canvas.text Theme.bad " × ") (List.map (Paint.code f) sp.codes);
       ]
   in
-  let spans = Week.clash_spans here in
+  let spans = Frame.sem_clash_spans f t in
   let untimed = Week.untimed here in
   let foot =
     (if spans = [] then [ Canvas.text Theme.good "no clashes" ]
@@ -164,18 +154,9 @@ let candidate_preview (f : Frame.t) t d hrs =
 
 let compact_cell (f : Frame.t) t here d hrs =
   let es = List.concat_map (fun hr -> Week.cell here d hr) hrs in
-  let has_clash = List.exists (fun hr -> Week.clash (Week.cell here d hr)) hrs in
+  let has_clash = Frame.cell_clashes f t here d hrs in
   let preview = candidate_preview f t d hrs in
-  if has_clash then
-    let has_sel = List.exists (fun (e : Week.entry) -> Frame.is_selected f e.code) es in
-    let has_rule =
-      List.exists (fun (e : Week.entry) -> Frame.slot_conflict f t e = `Focused) es
-    in
-    if has_rule then Canvas.text (Theme.rule_flash_box f.m.flash_on) "×!"
-    else
-      Canvas.text
-        (if has_sel then Theme.clash_selected else Theme.clash)
-        (if has_sel then "≡×" else "××")
+  if has_clash then Paint.slot_clash_compact f ~term:t es
   else
     match (es, preview) with
     | _ :: _, Some _ when List.exists (fun (x : Week.entry) -> x.counted) es ->
@@ -209,12 +190,12 @@ let compact_cell (f : Frame.t) t here d hrs =
         in
         Paint.slot_compact_cell f ~term:t chosen_e
 
-(* 5 days × 2 cols = 10 cols + 1 col gap between semesters (fits 7 semesters in 1 row) *)
+(* 5 days × 2 cols = 10 cols + 1 col gap between semesters (fits 8 semesters BA3..MA4 in 1 row) *)
 let tile_w = 11
 
 let compact_tile (f : Frame.t) hour_bins t =
   let here = Week.of_semester f.cs t in
-  let header = I.hsnap ~align:`Left tile_w (sem_header ~compact:true f t here) in
+  let header = I.hsnap ~align:`Left tile_w (sem_header ~compact:true f t) in
   let days =
     I.hsnap ~align:`Left tile_w
       (I.hcat (List.map (fun d -> Canvas.text Theme.dim (day_two d)) Slot.days))
@@ -240,10 +221,8 @@ let rec chunk n = function
       hd :: chunk n tl
 
 let overview_hours (f : Frame.t) =
-  let future_courses =
-    List.concat_map (Week.of_semester f.cs) (Profile.future f.p)
-  in
-  Week.hours ~until:day_end future_courses
+  let courses = List.concat_map (Week.of_semester f.cs) (Profile.span f.p) in
+  Week.hours ~until:day_end courses
 
 (* group hours into the finest uniform bins that fit within [max_rows] rows,
    so late hours (e.g. 18:00–19:00) are never clipped even on tiny screens *)
@@ -258,7 +237,7 @@ let overview_grid_height n_rows n_bins =
   1 + (n_rows * (2 + n_bins)) + max 0 (n_rows - 1)
 
 let overview_desired_height (f : Frame.t) w =
-  let terms = Profile.future f.p in
+  let terms = Profile.span f.p in
   let per_row = max 1 ((w - 3) / tile_w) in
   let n_rows = max 1 (List.length (chunk per_row terms)) in
   overview_grid_height n_rows (List.length (overview_hours f))
@@ -266,7 +245,7 @@ let overview_desired_height (f : Frame.t) w =
 let overview_rendered_height (f : Frame.t) w avail_h =
   if w < 10 || avail_h < 3 then avail_h
   else
-    let terms = Profile.future f.p in
+    let terms = Profile.span f.p in
     let per_row = max 1 ((w - 3) / tile_w) in
     let n_rows = max 1 (List.length (chunk per_row terms)) in
     let avail_per_row = max 1 ((avail_h - 1 - max 0 (n_rows - 1)) / n_rows) in
@@ -278,7 +257,7 @@ let overview (f : Frame.t) w h =
   if w < 10 || h < 3 then Canvas.fit w h I.empty
   else
     let legend = Canvas.line_bg Theme.surface w (Paint.slot_legend ()) in
-    let terms = Profile.future f.p in
+    let terms = Profile.span f.p in
     let per_row = max 1 ((w - 3) / tile_w) in
     let groups = chunk per_row terms in
     let n_rows = max 1 (List.length groups) in

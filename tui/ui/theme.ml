@@ -34,6 +34,9 @@ let slot_lab_selected = A.(fg black ++ bg magenta ++ st bold)
 let slot_tentative_bg = A.(bg (gray 3))
 let clash = A.(fg white ++ bg red)
 let clash_selected = A.(fg white ++ bg red ++ st bold)
+let clash_flash_code on =
+  if on then A.(fg white ++ bg red ++ st bold)
+  else A.(fg red ++ st bold ++ st underline)
 
 (* ── constraint / conflict amber-orange palette ── *)
 let amber = A.rgb ~r:5 ~g:3 ~b:0
@@ -50,6 +53,12 @@ let rule_flash_box on =
 let rule_flash_code on =
   if on then A.(fg black ++ bg amber ++ st bold)
   else A.(fg amber_bright ++ st bold ++ st underline)
+
+(* Unified code-flash funnel differentiating Clash (red) vs Rule (amber/orange). *)
+let alert_flash_code ~kind on =
+  match kind with
+  | Frame.Clash -> clash_flash_code on
+  | Frame.Rule -> rule_flash_code on
 
 let focus_title = A.(fg black ++ bg lightblack ++ st bold)
 let idle_title = dim
