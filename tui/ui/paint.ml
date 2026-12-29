@@ -7,6 +7,23 @@ open Course
 
 let code_name c = Code.to_string c
 
+(* Single canonical course-label funnel: returns the course code by default, or the
+   real course title in a fixed-width scrolling marquee when [show_names] is toggled on. *)
+let default_name_width = 14
+
+let course_label ?(force_code = false) ?width (f : Frame.t) c =
+  if force_code || not f.m.show_names then
+    let s = code_name c in
+    Option.fold ~none:s ~some:(fun w -> Canvas.truncate w s) width
+  else
+    let raw =
+      match Code.Map.find_opt c f.idx with
+      | Some x -> x.info.name
+      | None -> code_name c
+    in
+    let w = Option.value ~default:default_name_width width in
+    Canvas.marquee ~width:w ~tick:f.m.tick raw
+
 (* ── course code highlighting (single source of truth everywhere) ── *)
 let code_attr ?(back = Theme.surface) (f : Frame.t) c =
   if Frame.is_focused_violator f c then
@@ -40,13 +57,18 @@ let dag_arrow ?(back = Theme.surface) ~emph = function
       Canvas.text (if emph then Theme.emph attr else attr) "⇢"
 
 (* Single universal course-code funnel: shows →CODE / CODE→ / →CODE→ DAG arrows
-   everywhere by default; pass [~arrows:false] only where an explicit graph edge
-   already sits beside the code. *)
-let code ?(back = Theme.surface) ?(arrows = true) ?width ?label (f : Frame.t) c =
-  let raw = Option.value ~default:(code_name c) label in
-  let s = Option.fold ~none:raw ~some:(fun w -> Canvas.truncate w raw) width in
+   everywhere by default, and switches to marquee course names when [show_names] is on;
+   pass [~arrows:false] where an explicit graph edge already sits beside the code, and
+   [~force_code:true] where the full course name is already displayed adjacent. *)
+let code ?(back = Theme.surface) ?(arrows = true) ?(force_code = false) ?width ?label
+    (f : Frame.t) c =
+  let s =
+    match label with
+    | Some raw -> Option.fold ~none:raw ~some:(fun w -> Canvas.truncate w raw) width
+    | None -> course_label ~force_code ?width f c
+  in
   let core = I.string (code_attr ~back f c) s in
-  if (not arrows) || Option.is_some width || Option.is_some label then core
+  if (not arrows) || Option.is_some label then core
   else
     let in_k, out_k = Frame.dag_kinds f c in
     let emph = Frame.is_selected f c || Frame.is_neighbour f c in
@@ -58,7 +80,11 @@ let course_name ?(back = Theme.surface) ~width (f : Frame.t) (x : Course.t) =
     else if counted x then Theme.plain
     else Theme.dim
   in
-  Canvas.text ~back attr (Canvas.truncate width x.info.name)
+  let text =
+    if f.m.show_names then Canvas.marquee ~width ~tick:f.m.tick x.info.name
+    else Canvas.truncate width x.info.name
+  in
+  Canvas.text ~back attr text
 
 let choice ?(back = Theme.surface) (x : Course.t) =
   Canvas.text ~back (Theme.of_choice x.choice) (Course.choice_label x.choice)
@@ -279,8 +305,7 @@ type detailed_ctx = { width : int; continues : Week.entry -> bool }
 module Detailed_target : CELL_TARGET with type ctx = detailed_ctx = struct
   type ctx = detailed_ctx
 
-  let preview _ ctx (kind : Frame.preview_kind) course =
-    let cname = code_name (Course.code course) in
+  let preview f ctx (kind : Frame.preview_kind) course =
     let attr, bg, prefix =
       match kind with
       | Preview_clash -> (Theme.clash, Theme.clash, "×?")
@@ -289,6 +314,8 @@ module Detailed_target : CELL_TARGET with type ctx = detailed_ctx = struct
           (a, a, "!?")
       | Preview_clean k -> (Theme.of_slot_kind k, Theme.surface, "▒")
     in
+    let pw = Canvas.text_width prefix in
+    let cname = course_label ~width:(max 0 (ctx.width - pw)) f (Course.code course) in
     Canvas.line_bg bg ctx.width (Canvas.text attr (Canvas.truncate ctx.width (prefix ^ cname)))
 
   let occupied f ctx ~conflict (e : Week.entry) =
@@ -308,7 +335,10 @@ module Detailed_target : CELL_TARGET with type ctx = detailed_ctx = struct
         | (`Focused | `Hard), _ -> String.concat "" (List.init ctx.width (fun _ -> "!"))
         | `None, true -> String.concat "" (List.init ctx.width (fun _ -> "≡"))
         | _ -> ""
-      else Canvas.truncate ctx.width (prefix ^ code_name e.code)
+      else
+        let pw = Canvas.text_width prefix in
+        let cname = course_label ~width:(max 0 (ctx.width - pw)) f e.code in
+        Canvas.truncate ctx.width (prefix ^ cname)
     in
     let text_attr =
       if neighbour && not selected && conflict = `None && text <> "" then
@@ -324,7 +354,7 @@ module Detailed_target : CELL_TARGET with type ctx = detailed_ctx = struct
     let side_by_side attr_of prefix_of =
       if n <= 1 || ctx.width < n * 2 then
         let joined =
-          String.concat "×" (List.map (fun (e : Week.entry) -> code_name e.code) codes)
+          String.concat "×" (List.map (fun (e : Week.entry) -> course_label f e.code) codes)
         in
         let e0 = List.hd codes in
         let attr = attr_of e0 in
@@ -336,8 +366,9 @@ module Detailed_target : CELL_TARGET with type ctx = detailed_ctx = struct
           (List.map2
              (fun (e : Week.entry) sw ->
                let attr = attr_of e in
-               Canvas.line_bg attr sw
-                 (Canvas.text attr (Canvas.truncate sw (prefix_of e ^ code_name e.code))))
+               let pfx = prefix_of e in
+               let lbl = course_label ~width:(max 0 (sw - Canvas.text_width pfx)) f e.code in
+               Canvas.line_bg attr sw (Canvas.text attr (Canvas.truncate sw (pfx ^ lbl))))
              codes ws)
     in
     if focused_rule then
@@ -345,7 +376,7 @@ module Detailed_target : CELL_TARGET with type ctx = detailed_ctx = struct
     else if f.m.flash_on then
       let attr = if has_sel then Theme.clash_selected else Theme.clash in
       let joined =
-        "×" ^ String.concat "×" (List.map (fun (e : Week.entry) -> code_name e.code) codes)
+        "×" ^ String.concat "×" (List.map (fun (e : Week.entry) -> course_label f e.code) codes)
       in
       if Canvas.text_width joined <= ctx.width then
         Canvas.line_bg attr ctx.width (Canvas.text attr joined)

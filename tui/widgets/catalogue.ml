@@ -190,7 +190,7 @@ let catalogue (f : Frame.t) w h =
     [
       Canvas.Table.cell (status_badge ~back f x);
       Canvas.Table.cell (Paint.level ~back x);
-      Canvas.Table.cell (Paint.code ~back f (code x));
+      Canvas.Table.cell (Paint.code ~back ~force_code:true f (code x));
       Canvas.Table.cell (Paint.course_name ~back ~width:name_w f x);
       Canvas.Table.text ~back ~attr:Theme.dim ~right:true (string_of_int (ects x));
       Canvas.Table.cell (Paint.rating ~back f x);

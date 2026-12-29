@@ -23,7 +23,7 @@ let detail_image ~back ~hits_sel ~kind (f : Frame.t) (ev : Plan_constraint.eval)
       in
       let paint_violator c =
         if hits_sel && Frame.is_selected f c then
-          Canvas.text (Theme.alert_flash_code ~kind f.m.flash_on) (Paint.code_name c)
+          Canvas.text (Theme.alert_flash_code ~kind f.m.flash_on) (Paint.course_label f c)
         else Paint.code ~back f c
       in
       let shown = ordered |> List.filteri (fun i _ -> i < 3) |> List.map paint_violator in
@@ -267,7 +267,7 @@ let inspector (f : Frame.t) w h =
       let header =
         I.hcat
           [
-            Paint.code f (code x);
+            Paint.code ~force_code:true f (code x);
             Canvas.space 2;
             Canvas.text Theme.bold x.info.name;
             Canvas.text Theme.dim

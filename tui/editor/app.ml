@@ -44,6 +44,8 @@ type model = {
   rule_cursor : int;
   filter : Filter_editor.query;
   overlay : overlay option;
+  show_names : bool;
+  tick : int;
   flash_on : bool;
   quitting : bool;
 }
@@ -94,6 +96,7 @@ type msg =
   | Timeline_shift_master of int
   | Timeline_shift_horizon of int
   | Timeline_reset
+  | Toggle_names
   | Toggle_help
   | Close_overlay
   | Filter_start
@@ -162,6 +165,8 @@ let init world edits layouts =
       rule_cursor = 0;
       filter = Filter_editor.empty;
       overlay = None;
+      show_names = false;
+      tick = 0;
       flash_on = true;
       quitting = false;
     }
@@ -223,7 +228,7 @@ let step_catalogue m d =
 
 let update m msg =
   match msg with
-  | Tick -> { m with flash_on = not m.flash_on }
+  | Tick -> { m with tick = m.tick + 1; flash_on = not m.flash_on }
   | _ -> (
       let m = { m with flash_on = true } in
       let st = state m in
@@ -379,7 +384,8 @@ let update m msg =
               | Some idx' -> { m' with overlay = Some (Timeline_editor idx') }
               | None -> m')
       | Timeline_reset -> push_opt m (Picker_ops.reset_timeline m.world st)
-      (* help & catalogue filter overlay *)
+      (* help & display toggles *)
+      | Toggle_names -> { m with show_names = not m.show_names; tick = 0 }
       | Toggle_help -> toggle_overlay (function Some Help -> true | _ -> false) Help
       | Close_overlay -> (
           match m.overlay with

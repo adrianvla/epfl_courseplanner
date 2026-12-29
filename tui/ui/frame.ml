@@ -377,5 +377,6 @@ let should_pulse f =
         Plan_constraint.is_clash_rule ev.rule && ev.violators <> [])
       f.constraints
   in
-  focused_active || selected_collides || has_active_clash || has_multi_week_preview f
+  f.m.show_names || focused_active || selected_collides || has_active_clash
+  || has_multi_week_preview f
   || List.exists (fun (ev : Plan_constraint.eval) -> ev.status = Violated) f.constraints

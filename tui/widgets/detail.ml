@@ -177,7 +177,10 @@ let detail (f : Frame.t) w h =
       let header =
         Canvas.hjoin ~sep:(Canvas.space 2)
           [
-            I.(Paint.code f (code x) <|> Canvas.space 2 <|> Canvas.text Theme.bold x.info.name);
+            I.(
+              Paint.code ~force_code:true f (code x)
+              <|> Canvas.space 2
+              <|> Canvas.text Theme.bold x.info.name);
             Canvas.hjoin ~sep
               ([
                  Canvas.text Theme.dim (placement_summary f x);

@@ -18,6 +18,46 @@ let truncate w s =
     in
     String.sub s 0 (go 0 0) ^ "…"
 
+(* split a UTF-8 string into (code-point slice, display width) pairs *)
+let utf8_chars s =
+  let len = String.length s in
+  let rec go i acc =
+    if i >= len then Array.of_list (List.rev acc)
+    else
+      let n = Uchar.utf_decode_length (String.get_utf_8_uchar s i) in
+      let ch = String.sub s i n in
+      go (i + n) ((ch, text_width ch) :: acc)
+  in
+  go 0 []
+
+(* scrolling marquee window of invariant display width [width] at animation [tick].
+   Returns [s] unchanged when it already fits; otherwise pauses briefly at index 0
+   then loops seamlessly with a " · " separator. *)
+let marquee ~width ~tick s =
+  if width <= 0 then ""
+  else if text_width s <= width then s
+  else
+    let chars = utf8_chars (s ^ " · ") in
+    let n = Array.length chars in
+    if n = 0 then ""
+    else
+      let dwell = 2 in
+      let cycle = n + dwell in
+      let phase = ((tick mod cycle) + cycle) mod cycle in
+      let start = if phase < dwell then 0 else phase - dwell in
+      let buf = Buffer.create (width * 2) in
+      let rec fill offset cols =
+        let ch, cw = chars.((start + offset) mod n) in
+        if cols + cw > width then (
+          if cols < width then Buffer.add_string buf (String.make (width - cols) ' ');
+          Buffer.contents buf)
+        else (
+          Buffer.add_string buf ch;
+          if cols + cw = width then Buffer.contents buf
+          else fill (offset + 1) (cols + cw))
+      in
+      fill 0 0
+
 let text ?(back = Theme.surface) attr s = I.string (Theme.on back attr) s
 let space ?(back = Theme.surface) w = if w <= 0 then I.empty else I.char back ' ' w 1
 

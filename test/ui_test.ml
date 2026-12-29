@@ -676,4 +676,27 @@ let () =
     (not (List.exists (fun x -> Code.to_string (code x) = "EQ-OPT") f0.cs))
     "no synthetic transfer placeholder in default plan";
 
+  (* Switchable marquee course names (`N` toggle): one funnel across DAG, weeks, constraints *)
+  check (Canvas.marquee ~width:14 ~tick:0 "Algebra" = "Algebra")
+    "short course names do not scroll in marquee";
+  let mq0 = Canvas.marquee ~width:12 ~tick:0 "Probabilités et statistique" in
+  let mq5 = Canvas.marquee ~width:12 ~tick:5 "Probabilités et statistique" in
+  check
+    (Canvas.text_width mq0 = 12 && Canvas.text_width mq5 = 12 && mq0 <> mq5)
+    "UTF-8 marquee keeps exact fixed column width while scrolling across ticks";
+  let m_names = App.update initial Toggle_names in
+  check (m_names.show_names && Frame.should_pulse (Frame.of_model m_names))
+    "Toggle_names (`N`) enables show_names and activates tick pulsing";
+  let s_names0 = render_str (snd (View.draw m_names (170, 52))) in
+  let m_names_scrolled =
+    List.fold_left (fun acc _ -> App.update acc Tick) m_names [ 1; 2; 3; 4; 5 ]
+  in
+  let s_names5 = render_str (snd (View.draw m_names_scrolled (170, 52))) in
+  check (has_substr s_names0 "Electronique I")
+    "with show_names ON, EE-202b displays as Electronique I in the DAG";
+  check (s_names0 <> s_names5)
+    "marquee course names advance smoothly across Tick events";
+  let m_codes_again = App.update m_names Toggle_names in
+  check (not m_codes_again.show_names) "pressing N again switches back to course codes";
+
   print_endline "ui tests passed"

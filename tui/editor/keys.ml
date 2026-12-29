@@ -26,6 +26,7 @@ let sections =
         [
           { keys = "S"; desc = "choose BA / MA / Minor sections" };
           { keys = "T"; desc = "edit BA/MA timeline & merge semesters" };
+          { keys = "N"; desc = "toggle course names (marquee) / codes" };
           { keys = "g"; desc = "group by block / season / semester" };
           { keys = "b"; desc = "cycle quick block filter" };
           { keys = "/"; desc = "filter expression (Tab, F1)" };
@@ -144,6 +145,7 @@ let constraints_pane_key : Notty.Unescape.key -> action option = function
   | `Escape, _ | `ASCII 'c', _ -> Some (Msg Constraints)
   | `ASCII 'S', _ -> Some (Msg Program_open)
   | `ASCII 'T', _ -> Some (Msg Timeline_open)
+  | `ASCII 'N', _ -> Some (Msg Toggle_names)
   | `ASCII 'w', _ -> Some (Msg Next_layout)
   | `ASCII 'u', _ -> Some (Msg Undo)
   | `ASCII 's', _ -> Some Save
@@ -165,6 +167,7 @@ let course_action : Notty.Unescape.key -> action option = function
   | `ASCII 'b', _ -> Some (Msg Next_block_filter)
   | `ASCII 'S', _ -> Some (Msg Program_open)
   | `ASCII 'T', _ -> Some (Msg Timeline_open)
+  | `ASCII 'N', _ -> Some (Msg Toggle_names)
   | `ASCII (('1' | '2' | '3') as d), _ ->
       Some (Msg (Rate (Some (float_of_string (String.make 1 d)))))
   | `ASCII '0', _ -> Some (Msg (Rate None))

@@ -88,7 +88,9 @@ let right_status (f : Frame.t) =
       Canvas.text ~back:bg Theme.strong "S "
       <|> Canvas.text ~back:bg Theme.accent (Program.show f.p.program)
       <|> Canvas.space ~back:bg 2
-      <|> hint "T" "timeline")
+      <|> hint "T" "timeline"
+      <|> Canvas.space ~back:bg 2
+      <|> hint "N" (if m.show_names then "codes" else "names"))
   in
   let layout_info =
     let lname = App.layout_name m in
