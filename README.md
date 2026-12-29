@@ -28,8 +28,9 @@ To use it for another degree, list your plans in `config.sexp`, run `python3 too
 
 ## Keys
 
-`↑↓` course · `Space` cycle in → maybe → out · `←→` slide a course to another semester (this pins it) · `a` unpin · `1 2 3 + -` rate · `0` unrate · `o` course page · `/` filter ·
-`Tab` focus a widget · `[ ]` move it · `< >` resize it · `f` flip its split · `w` next layout · `s` save · `u` undo · `q` quit
+Press `?` at any time inside the TUI for the full keybinding overlay.
+
+`↑↓` course · `Space` cycle in → maybe → out · `←→` slide a course to another semester (this pins it) · `a` unpin · `1 2 3 + -` rate · `0` unrate · `o` course page · `/` filter · `c` constraints · `w` next layout · `Tab` focus a widget · `[ ]` move it · `< >` resize it · `f` flip its split · `s` save · `u` undo · `q` quit · `?` help
 
 ## Filtering the catalogue
 
@@ -70,8 +71,10 @@ For example, find unchosen courses worth at least four credits in either of two 
 
 ## Scheduling constraints
 
-The line above the shortcuts previews the effect of **←** and **→**. Press **c**
-to expand it for every future semester. Each row previews one pin independently.
+Press **c** to open the scheduling constraints overlay for the selected course
+(and press **c** or **Esc** to close it). While it is open, you can still move
+with **↑↓**, slide with **←→**, cycle with **Space**, or unpin with **a** to
+inspect impacts live. Each row previews one pin independently.
 For an unchosen course the preview assumes you choose it. Tentative courses add
 zero ECTS. The table shows unavailable terms, category and master start dates,
 uncertain offerings, unmet required prerequisites and one-per-semester conflicts.
@@ -86,4 +89,4 @@ The preview leaves your plan untouched.
 
 - `engine/domain` defines course and calendar types. `engine/planning` projects and checks the plan. `engine/requirements` evaluates predicates and degree rules.
 - `store/sexp` reads positioned expressions. `store/formats` decodes the data formats and the shared filter grammar. `store/load.ml` joins the data.
-- `tui/editor` owns state transitions and layout. `tui/filter` handles the text buffer and popup. `tui/widgets` contains the individual views.
+- `tui/editor` owns state transitions, layout operations, and the unified keymap. `tui/ui` provides semantic theming (`Theme`), layout combinators (`Canvas`), per-frame snapshots (`Frame`), canonical domain rendering (`Paint`), and shared modal chrome (`Popup`). `tui/filter` handles tokenization, completion, and the filter overlay. `tui/widgets` contains the individual views, overlays, and status bar.

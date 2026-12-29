@@ -61,6 +61,14 @@ let chosen x =
 let movable = chosen
 let is_master x = x.counts.level = Category.Master
 
+let choice_label = function
+  | Want { sure = true; _ } -> "in"
+  | Want { sure = false; _ } -> "maybe"
+  | Out -> ""
+  | Took (_, Passed) -> "done"
+  | Took (_, Pending) -> "Jan"
+  | Took (_, Failed) -> "failed"
+
 (* x could sit in t: maybe offered, after its category's earliest semester, and not a
    master course before the master *)
 type restriction = Not_offered | Before_category of Sem.t | Before_master
@@ -74,3 +82,9 @@ let restriction p x t =
     | _ -> None
 
 let possible p x t = restriction p x t = None
+
+let restriction_text p x = function
+  | Not_offered -> "not offered"
+  | Before_category first ->
+      Category.name x.counts.id ^ " starts " ^ Profile.short_tag p first
+  | Before_master -> "master starts " ^ Profile.short_tag p p.master_start

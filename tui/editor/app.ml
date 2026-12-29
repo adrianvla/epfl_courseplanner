@@ -5,6 +5,11 @@ open Course
 
 type draft = { editor : Filter_editor.t; previous : Code.t option; previous_top : int }
 
+type overlay =
+  | Filter of draft
+  | Constraints
+  | Help
+
 type model = {
   world : World.t;
   edits : Edit.t list;
@@ -17,8 +22,7 @@ type model = {
       (** the selected course; it follows the course when the list re-sorts *)
   top : int;  (** first visible line of the catalogue *)
   filter : Filter_editor.query;
-  draft : draft option;
-  constraints : bool;
+  overlay : overlay option;
   quitting : bool;  (** q with unsaved changes: the next q discards them *)
 }
 
@@ -40,6 +44,8 @@ type msg =
   | Resize of int
   | Flip
   | Constraints
+  | Toggle_help
+  | Close_overlay
   | Filter_start
   | Filter_edit of Filter_editor.action
   | Filter_apply
@@ -50,6 +56,12 @@ let state m = Edit.replay m.world.initial m.edits
 let project m st = World.project m.world st
 let courses m = fst (project m (state m))
 let layout m = snd (List.nth m.layouts m.current)
+let layout_name m = fst (List.nth m.layouts m.current)
+
+let filter_draft m =
+  match m.overlay with
+  | Some (Filter d) -> Some d
+  | _ -> None
 
 let selected m =
   Option.bind m.cursor (fun c ->
@@ -75,13 +87,14 @@ let group p x =
 let groups = [ Autumn_only; Spring_only; Either; History ]
 
 let active m =
-  match m.draft with
+  match filter_draft m with
   | Some { editor = { parsed = Ok query; _ }; _ } -> query
   | _ -> m.filter
 
 let matches m = Filter.matches m.world.profile (active m).predicate
 
-let ordered m (st : Edit.state) cs =
+(* single projection of grouped, filtered, priority-sorted catalogue sections *)
+let grouped m (st : Edit.state) cs =
   let visible = List.filter (matches m) cs in
   let p = m.world.profile in
   let rank x =
@@ -92,9 +105,15 @@ let ordered m (st : Edit.state) cs =
   in
   let key x = (rank x, -.World.priority m.world st x, Code.to_string (code x)) in
   groups
-  |> List.concat_map (fun gr ->
-      List.filter (fun x -> group p x = gr) visible
-      |> List.stable_sort (fun a b -> compare (key a) (key b)))
+  |> List.filter_map (fun gr ->
+      match
+        List.filter (fun x -> group p x = gr) visible
+        |> List.stable_sort (fun a b -> compare (key a) (key b))
+      with
+      | [] -> None
+      | xs -> Some (gr, xs))
+
+let ordered m st cs = grouped m st cs |> List.concat_map snd
 
 let visible m =
   let st = state m in
@@ -119,8 +138,7 @@ let init world edits layouts =
       cursor = None;
       top = 0;
       filter = Filter_editor.empty;
-      draft = None;
-      constraints = false;
+      overlay = None;
       quitting = false;
     }
   in
@@ -170,12 +188,12 @@ let cycled x =
 
 let cycle_label x =
   match x.choice with
-  | Want { sure = true; _ } -> "make it a maybe"
-  | Want { sure = false; _ } -> "take it out"
-  | Out -> "choose it"
+  | Want { sure = true; _ } -> "maybe"
+  | Want { sure = false; _ } -> "remove"
+  | Out -> "choose"
   | Took (_, Pending) -> "passed"
   | Took (_, Passed) -> "failed"
-  | Took (_, Failed) -> "back to pending"
+  | Took (_, Failed) -> "pending"
 
 let page_url x =
   match x.info.page with
@@ -196,6 +214,11 @@ let focus_next m =
     | _ -> List.hd ws
   in
   { m with focus = (if List.mem m.focus ws then after ws else List.hd ws) }
+
+let cancel_filter m =
+  match m.overlay with
+  | Some (Filter d) -> { m with overlay = None; cursor = d.previous; top = d.previous_top }
+  | _ -> m
 
 let update m msg =
   let push e = reconcile { m with edits = m.edits @ [ e ] } in
@@ -239,31 +262,50 @@ let update m msg =
   | Swap d -> with_layout m (Layout.swap m.focus (if d = Back then -1 else 1))
   | Resize d -> with_layout m (Layout.resize m.focus d)
   | Flip -> with_layout m (Layout.flip m.focus)
-  | Constraints -> { m with constraints = not m.constraints }
+  | Constraints ->
+      {
+        m with
+        overlay =
+          (match m.overlay with
+          | Some Constraints -> None
+          | _ -> Some Constraints);
+      }
+  | Toggle_help ->
+      {
+        m with
+        overlay =
+          (match m.overlay with
+          | Some Help -> None
+          | _ -> Some Help);
+      }
+  | Close_overlay -> (
+      match m.overlay with
+      | Some (Filter _) -> cancel_filter m
+      | Some _ -> { m with overlay = None }
+      | None -> m)
   | Filter_start ->
       {
         m with
-        draft =
+        overlay =
           Some
-            {
-              editor = Filter_editor.start m.filter;
-              previous = m.cursor;
-              previous_top = m.top;
-            };
+            (Filter
+               {
+                 editor = Filter_editor.start m.filter;
+                 previous = m.cursor;
+                 previous_top = m.top;
+               });
       }
   | Filter_edit action -> (
-      match m.draft with
-      | None -> m
-      | Some d ->
+      match m.overlay with
+      | Some (Filter d) ->
           let editor = Filter_editor.update m.world d.editor action in
-          reconcile { m with draft = Some { d with editor }; top = 0 })
-  | Filter_apply -> (
-      match m.draft with
-      | Some { editor = { parsed = Ok filter; _ }; _ } -> { m with filter; draft = None }
+          reconcile { m with overlay = Some (Filter { d with editor }); top = 0 }
       | _ -> m)
-  | Filter_cancel -> (
-      match m.draft with
-      | Some d -> { m with draft = None; cursor = d.previous; top = d.previous_top }
-      | None -> m)
+  | Filter_apply -> (
+      match m.overlay with
+      | Some (Filter { editor = { parsed = Ok filter; _ }; _ }) ->
+          { m with filter; overlay = None }
+      | _ -> m)
+  | Filter_cancel -> cancel_filter m
   | Filter_clear ->
-      reconcile { m with filter = Filter_editor.empty; draft = None; top = 0 }
+      reconcile { m with filter = Filter_editor.empty; overlay = None; top = 0 }

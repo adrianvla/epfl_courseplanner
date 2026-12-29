@@ -51,3 +51,12 @@ let inspect (w : World.t) st cs (projected : Schedule.result) x t =
     conflict = Option.map code (Schedule.category_conflict plan result.at x t);
     uncertain = Offer.eval x.info.offer t = Offer.Unsure;
   }
+
+(* courses displaced by the latest pin edit on [course], if that was the last edit *)
+let latest_moves (w : World.t) edits (current : Schedule.result) course =
+  match List.rev edits with
+  | Edit.Set (c, Want { pin = Some _; _ }) :: rest when Code.equal c course ->
+      let st = Edit.replay w.initial (List.rev rest) in
+      let _, previous = World.project w st in
+      changes ~except:c previous current
+  | _ -> []

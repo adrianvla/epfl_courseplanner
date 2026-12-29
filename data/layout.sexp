@@ -9,9 +9,9 @@
    (weight 4 (column
     (weight 3 projection)
     (weight 2 rules)))))
-  (fixed 3 detail)))
+  (fixed 4 detail)))
 
 (layout weeks
  (column
   (weight 1 weeks)
-  (fixed 3 detail)))
+  (fixed 4 detail)))

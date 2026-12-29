@@ -25,37 +25,43 @@ let own problems c =
   | Some Advisory -> { level = Shaky; via = [] }
   | None -> ok
 
-(* computed for every course at once, memoised in a map; [seen] guards against cycles *)
+(* computed for every course at once with pure map memoisation; [seen] guards against cycles *)
 let all (g : Prereq.t) problems (cs : Course.t list) =
-  let memo = Hashtbl.create 64 in
-  let rec of_course seen c =
-    match Hashtbl.find_opt memo c with
-    | Some h -> h
+  let rec of_course seen memo c =
+    match Code.Map.find_opt c memo with
+    | Some h -> (h, memo)
     | None ->
-        if Prereq.mem c seen then { level = Broken; via = [] }
+        if Prereq.mem c seen then ({ level = Broken; via = [] }, memo)
         else
-          let inherited (e : Prereq.edge) =
+          let inherited memo (e : Prereq.edge) =
             (* an edge is only as bad as its best alternative *)
-            let up =
+            let up, memo =
               List.fold_left
-                (fun acc b ->
-                  let h = of_course (c :: seen) b in
+                (fun (acc, memo) b ->
+                  let h, memo = of_course (c :: seen) memo b in
                   let h = if h.level = Ok then ok else { h with via = b :: h.via } in
-                  match acc with
-                  | None -> Some h
-                  | Some a -> Some (best a h))
-                None e.before
+                  let acc =
+                    match acc with
+                    | None -> Some h
+                    | Some a -> Some (best a h)
+                  in
+                  (acc, memo))
+                (None, memo) e.before
             in
-            Option.fold ~none:ok ~some:(through e.kind) up
+            (Option.fold ~none:ok ~some:(through e.kind) up, memo)
           in
-          let h =
-            List.fold_left join (own problems c) (List.map inherited (Prereq.into g c))
+          let h, memo =
+            List.fold_left
+              (fun (acc, memo) e ->
+                let h', memo = inherited memo e in
+                (join acc h', memo))
+              (own problems c, memo)
+              (Prereq.into g c)
           in
-          Hashtbl.replace memo c h;
-          h
+          (h, Code.Map.add c h memo)
   in
   List.fold_left
-    (fun m x -> Code.Map.add (Course.code x) (of_course [] (Course.code x)) m)
+    (fun memo x -> snd (of_course [] memo (Course.code x)))
     Code.Map.empty cs
 
 let explain h =

@@ -8,26 +8,7 @@ type t = {
   head : bool;
 }
 
-let heads =
-  [
-    "all";
-    "any";
-    "not";
-    "level";
-    "department";
-    "is";
-    "group";
-    "listed";
-    "season";
-    "status";
-    "ects";
-    "search";
-    "code";
-    "name";
-  ]
-
-let literals = [ "compulsory"; "in-master" ]
-let forms = List.map (fun h -> "(" ^ h) heads @ literals
+let forms = List.map (fun h -> "(" ^ h) Filter.heads @ Filter.literals
 
 let values (world : World.t) ~plain context =
   let cs = world.initial.courses in
@@ -36,9 +17,9 @@ let values (world : World.t) ~plain context =
   match context with
   | [] when plain -> forms @ codes () @ List.map (fun (x : Course.t) -> x.info.name) cs
   | [] -> forms
-  | [] :: _ -> heads
+  | [] :: _ -> Filter.heads
   | ("all" :: _ | "any" :: _ | [ "not" ]) :: _ -> forms
-  | [ "level" ] :: _ -> [ "BA"; "MA"; "bachelor"; "master" ]
+  | [ "level" ] :: _ -> Filter.level_names
   | [ "is" ] :: _ ->
       List.map (fun (c : Category.t) -> Category.name c.id) world.categories
   | [ "group" ] :: _ ->
@@ -50,10 +31,10 @@ let values (world : World.t) ~plain context =
           | d :: _ :: _ -> Some d
           | _ -> None)
       |> unique
-  | [ "listed" ] :: _ -> [ "bachelor"; "master"; "minor" ]
-  | [ "season" ] :: _ -> [ "autumn"; "spring" ]
-  | [ "status" ] :: _ -> [ "in"; "maybe"; "out"; "taken" ]
-  | [ "ects" ] :: _ -> [ ">="; "<="; "="; ">"; "<" ]
+  | [ "listed" ] :: _ -> Filter.listed_names
+  | [ "season" ] :: _ -> Filter.season_names
+  | [ "status" ] :: _ -> Filter.status_names
+  | [ "ects" ] :: _ -> Filter.comparison_names
   | [ "ects"; _ ] :: _ -> List.map (fun x -> string_of_int (Course.ects x)) cs |> unique
   | ([ "code" ] | [ "search" ]) :: _ -> codes () |> unique
   | [ "name" ] :: _ ->

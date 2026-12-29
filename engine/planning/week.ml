@@ -33,6 +33,8 @@ let hours ?(until = 13) (cs : Course.t list) =
   in
   List.init (last - 8) (fun i -> 8 + i)
 
+type clash_span = { day : Slot.day; start : int; stop : int; codes : Code.t list }
+
 let clashes cs =
   List.concat_map
     (fun d ->
@@ -43,4 +45,16 @@ let clashes cs =
         (hours cs))
     Slot.days
 
-let untimed cs = List.filter (fun (x : Course.t) -> x.info.slots = []) cs
+(* consecutive clash hours with the same courses merged into spans *)
+let clash_spans cs =
+  clashes cs
+  |> List.fold_left
+       (fun acc (day, hr, codes) ->
+         match acc with
+         | s :: rest when s.day = day && s.stop = hr && s.codes = codes ->
+             { s with stop = hr + 1 } :: rest
+         | _ -> { day; start = hr; stop = hr + 1; codes } :: acc)
+       []
+  |> List.rev
+
+let untimed cs = List.filter (fun (x : Course.t) -> Course.counted x && x.info.slots = []) cs

@@ -26,10 +26,10 @@ let chosen = List.filter (fun x -> x.choice <> Out) plan
 
 let status_cell x =
   match x.place with
-  | Taken (_, Passed) -> cell ~tone:Dim "done"
-  | Taken (_, Pending) -> cell "Jan"
-  | Taken (_, Failed) -> cell ~tone:Bad "failed"
-  | Tentative _ -> cell ~tone:Dim "maybe"
+  | Taken (_, Passed) -> cell ~tone:Dim (choice_label x.choice)
+  | Taken (_, Pending) -> cell (choice_label x.choice)
+  | Taken (_, Failed) -> cell ~tone:Bad (choice_label x.choice)
+  | Tentative _ -> cell ~tone:Dim (choice_label x.choice)
   | Planned _ | Candidate -> cell ""
 
 let course_row ?(note = cell "") x =

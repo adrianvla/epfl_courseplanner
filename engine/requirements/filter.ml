@@ -4,6 +4,34 @@ type field = Code | Name | Either
 type status = In | Maybe | Out | Taken
 type comparison = Eq | Lt | Le | Gt | Ge
 
+(* Canonical grammar vocabulary shared by parser, highlighter, completion, and help. *)
+let heads =
+  [
+    "all";
+    "any";
+    "not";
+    "level";
+    "department";
+    "is";
+    "group";
+    "listed";
+    "season";
+    "status";
+    "ects";
+    "search";
+    "code";
+    "name";
+  ]
+
+let literals = [ "compulsory"; "in-master" ]
+let comparisons = [ ("=", Eq); ("<", Lt); ("<=", Le); (">", Gt); (">=", Ge) ]
+let statuses = [ ("in", In); ("maybe", Maybe); ("out", Out); ("taken", Taken) ]
+let comparison_names = List.map fst comparisons
+let status_names = List.map fst statuses
+let level_names = [ "BA"; "MA"; "bachelor"; "master" ]
+let listed_names = [ "bachelor"; "master"; "minor" ]
+let season_names = [ "autumn"; "spring" ]
+
 type t =
   | Search of field * string
   | Department of string

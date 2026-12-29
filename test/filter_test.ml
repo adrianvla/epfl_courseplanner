@@ -66,7 +66,7 @@ let () =
   check (visible preview = visible applied && visible applied <> []) "live preview";
   check (courses applied = courses initial && not (dirty applied)) "plan unchanged";
   let bad = update (draft applied "(not") Filter_apply in
-  check (Option.is_some bad.draft && visible bad = visible applied) "invalid apply";
+  check (Option.is_some (filter_draft bad) && visible bad = visible applied) "invalid apply";
   let empty = draft applied "(any)" in
   check (update empty Filter_cancel = applied) "cancel restores selection and filter";
   let empty = update empty Filter_apply in
@@ -93,7 +93,7 @@ let () =
 
 let () =
   let edit = Filter_editor.update world in
-  let buffer text = (Option.get (draft initial text).draft).editor in
+  let buffer text = (Option.get (filter_draft (draft initial text))).editor in
   let tab e = edit e (Complete 1) in
   let complete text = (tab (buffer text)).text in
   check (complete "(all (level BA) (dep" = "(all (level BA) (department ") "nested head";

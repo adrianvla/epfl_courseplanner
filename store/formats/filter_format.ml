@@ -11,8 +11,8 @@ let level s =
   | "ma" | "master" -> Ok Category.Master
   | _ -> fail s "expected BA (bachelor) or MA (master)"
 
-let comparison = enum [ ("=", Eq); ("<", Lt); ("<=", Le); (">", Gt); (">=", Ge) ]
-let status = enum [ ("in", In); ("maybe", Maybe); ("out", Out); ("taken", Taken) ]
+let comparison = enum Filter.comparisons
+let status = enum Filter.statuses
 
 let rec decode : Filter.t Decode.t = function
   | Sexp.Atom "in-master" -> Ok In_master
