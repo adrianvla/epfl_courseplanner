@@ -220,3 +220,145 @@ let overview (f : Frame.t) w h =
     let render_row ts = I.(axis <|> hcat (List.map (compact_tile f hour_bins) ts)) in
     let body = Canvas.vjoin ~sep:(I.void 0 1) (List.map render_row groups) in
     Canvas.fit w h I.(legend <-> body)
+
+(* ── 3. One semester, full size (`week` layout): every course in every hour on its own
+   line, so clashes read without the marquee. The semester shown is the pinned one
+   (←→ in this pane), else the selected course's, else the first one ahead. ── *)
+let shown_sem (f : Frame.t) =
+  match f.m.week_sem with
+  | Some t -> t
+  | None -> (
+      match Option.bind f.selected Course.slot with
+      | Some t -> t
+      | None -> (
+          match Profile.future f.p with
+          | t :: _ -> t
+          | [] -> f.p.now))
+
+let kind_word = function Slot.Lecture -> "lecture" | Exercises -> "exercises" | Lab -> "lab"
+
+let week (f : Frame.t) w h =
+  let t = shown_sem f in
+  let here = Week.of_semester f.cs t in
+  let name c =
+    match List.find_opt (fun x -> Code.equal (code x) c) here with
+    | Some x -> x.info.name
+    | None -> ""
+  in
+  let hours = Week.hours ~until:day_end here in
+  let label_w = 3 in
+  let col_w = max 6 ((w - label_w) / 5 - 1) in
+  (* entries of a cell in a stable order: earlier start first, then code *)
+  let cell d hr =
+    Week.cell here d hr
+    |> List.sort (fun (a : Week.entry) b ->
+        compare (a.slot.start, Code.to_string a.code) (b.slot.start, Code.to_string b.code))
+  in
+  let title =
+    I.hcat
+      [
+        sem_header f t;
+        Canvas.text Theme.dim
+          (if f.m.week_sem = None then "   ←→ other semesters"
+           else "   ←→ other semesters · a follow selection");
+      ]
+  in
+  let spans = Frame.sem_clash_spans f t in
+  let untimed = Week.untimed here in
+  let foot =
+    (if spans = [] then [ Canvas.text Theme.good "no clashes" ]
+     else List.map (Paint.clash_span f) spans)
+    @
+    match untimed with
+    | [] -> []
+    | l ->
+        [
+          I.hcat
+            [
+              Canvas.text Theme.dim "no timetable: ";
+              Canvas.hjoin ~sep:(Canvas.text Theme.dim ", ")
+                (List.map (fun x -> Paint.code f (code x)) l);
+            ];
+        ]
+  in
+  (* every hour gets the same height, all the screen gives it; a cell with more courses
+     than lines says "+n".
+     Hour boundaries are drawn by underlining each hour's last line, so they cost no
+     lines and never compete with the rows for height. *)
+  let fixed = 3 + 1 + List.length foot + 1 in
+  let n = max 1 (List.length hours) in
+  let row_h = max 1 (max 0 (h - fixed) / n) in
+  let pad s = Canvas.truncate col_w s |> fun s -> s ^ String.make (max 0 (col_w - Canvas.text_width s)) ' ' in
+  let attr_of e = Paint.slot_box_attr f ~conflict:`None e in
+  (* a line of a cell as data (mark, body), so the boundary can be drawn on it later *)
+  let blank = ((Theme.dim, " "), (Theme.dim, pad "")) in
+  (* a cell: exactly [row_h] lines. Its entries share them; each entry's first line
+     names it, the rest are filled in its colour, so a course is a solid block *)
+  let cell_lines d hr =
+    let es = cell d hr in
+    let clash = Week.clash es in
+    let shown, hidden =
+      if List.length es <= row_h then (es, 0)
+      else (List.filteri (fun i _ -> i < row_h - 1) es, List.length es - (row_h - 1))
+    in
+    let k = max 1 (List.length shown) in
+    let budget = if hidden > 0 then row_h - 1 else row_h in
+    let lines_for i = (budget / k) + if i < budget mod k then 1 else 0 in
+    let block i (e : Week.entry) =
+      let a = attr_of e in
+      let text = Printf.sprintf "%s %s · %s" (Code.to_string e.code) (kind_word e.kind) (name e.code) in
+      let mark = if clash then (Theme.clash, "×") else (a, " ") in
+      List.init (lines_for i) (fun j -> (mark, (a, pad (if j = 0 then text else ""))))
+    in
+    let more =
+      if hidden = 0 then []
+      else [ ((Theme.clash, "×"), (Theme.clash, pad (Printf.sprintf "+%d more here" hidden))) ]
+    in
+    let lines =
+      if row_h = 1 && List.length es > 1 then
+        (* one line for several courses: their codes, so the clash is still named *)
+        [
+          ( (Theme.clash, "×"),
+            (Theme.clash, pad (String.concat " × " (List.map (fun (e : Week.entry) -> Code.to_string e.code) es))) );
+        ]
+      else List.concat (List.mapi block shown) @ more
+    in
+    List.filteri (fun i _ -> i < row_h) lines @ List.init (max 0 (row_h - List.length lines)) (fun _ -> blank)
+  in
+  (* a course running on into the next hour keeps its block whole: no line through it *)
+  let continues d hr =
+    let now = cell d hr and next = cell d (hr + 1) in
+    now <> []
+    && List.length now = List.length next
+    && List.for_all (fun (e : Week.entry) -> e.slot.stop > hr + 1) now
+  in
+  let draw ~ruled ((ma, ms), (ba, bs)) =
+    let r a = if ruled then Theme.ruled a else a in
+    I.(Canvas.text (r ma) ms <|> Canvas.text (r ba) bs)
+  in
+  let row ~last hr =
+    let ruled_at i = (not last) && i = row_h - 1 in
+    let label =
+      I.vcat
+        (List.init row_h (fun i ->
+             let s = if i = 0 then Printf.sprintf "%*d" (label_w - 1) hr else String.make (label_w - 1) ' ' in
+             Canvas.text (if ruled_at i then Theme.ruled Theme.dim else Theme.dim) s))
+    in
+    let column d =
+      let through = continues d hr in
+      let bar = List.init row_h (fun i -> Canvas.text (if ruled_at i then Theme.ruled Theme.dim else Theme.dim) "│") in
+      let body = List.mapi (fun i l -> draw ~ruled:(ruled_at i && not through) l) (cell_lines d hr) in
+      [ I.vcat bar; I.vcat body ]
+    in
+    I.hcat (label :: List.concat_map column Slot.days)
+  in
+  let days =
+    I.hcat
+      (I.void (label_w - 1) 1
+      :: List.map
+           (fun d -> I.hsnap ~align:`Left (col_w + 2) (Canvas.text Theme.dim ("  " ^ Slot.day_name d)))
+           Slot.days)
+  in
+  let grid = List.mapi (fun i hr -> row ~last:(i = List.length hours - 1) hr) hours in
+  Canvas.fit w h
+    (I.vcat ((title :: Paint.slot_legend () :: days :: grid) @ (I.void 0 1 :: foot)))

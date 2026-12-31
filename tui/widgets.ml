@@ -8,6 +8,7 @@ let all =
     ("inspector", Constraints.inspector);
     ("detail", Detail.detail);
     ("weeks", Weeks.weeks);
+    ("week", Weeks.week);
   ]
 
 let names = List.map fst all

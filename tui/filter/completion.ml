@@ -53,6 +53,8 @@ let expr_starters =
     "search";
     "every";
     "any";
+    "exam";
+    "share";
   ]
 
 let constraint_starters =
@@ -110,6 +112,11 @@ let candidates_for ?profile (world : World.t) ~constraints prev_tokens =
   | "level" :: _ | "=" :: "level" :: _ -> Filter.level_names
   | "day" :: _ | "=" :: "day" :: _ -> Filter.day_names
   | "slot" :: _ | "=" :: "slot" :: _ -> Filter.slot_kind_names
+  | "exam" :: _ -> List.map fst Assessment.forms
+  | "share" :: _ -> List.map fst Assessment.kinds
+  | k :: "share" :: _ when List.mem_assoc k Assessment.kinds -> Filter.comparison_names
+  | ("=" | "<" | "<=" | ">" | ">=") :: k :: "share" :: _ when List.mem_assoc k Assessment.kinds ->
+      [ "0%"; "25%"; "50%"; "80%"; "100%" ]
   | "max-load" :: _ -> [ "30cr"; "36cr"; "40cr"; "42cr" ]
   | "no-clash" :: _ -> [ "lecture"; "lab"; "exercises"; "not" ] @ expr_starters
   | "prefer" :: _ -> [ "lecture"; "lab"; "exercises"; "block"; "core" ] @ expr_starters

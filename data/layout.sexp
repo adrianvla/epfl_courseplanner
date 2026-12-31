@@ -15,6 +15,11 @@
   (weight 1 weeks)
   (fixed 4 detail)))
 
+(layout week
+ (column
+  (weight 1 week)
+  (fixed 4 detail)))
+
 (layout constraints
  (column
   (weight 1 (row

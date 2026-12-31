@@ -35,6 +35,7 @@ let to_course (categories : Category.t list) (e : t) =
       offer = { Offer.any with seasons = [ e.sem.season ] };
       slots = [];
       page = None;
+      about = Course.no_about;
     }
   in
   Course.make info cat (Took e.sem)

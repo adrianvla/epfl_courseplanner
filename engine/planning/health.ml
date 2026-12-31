@@ -67,4 +67,6 @@ let all (g : Prereq.t) problems (cs : Course.t list) =
 let explain h =
   match h.via with
   | [] -> None
-  | path -> Some ("blocked via " ^ String.concat " ← " (List.map Code.to_string path))
+  | path ->
+      let chain = String.concat " ← " (List.map Code.to_string path) in
+      Some ((if h.level = Broken then "blocked via " else "at risk via ") ^ chain)

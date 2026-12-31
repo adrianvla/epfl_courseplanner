@@ -26,7 +26,10 @@ let equivs = World.effective_equiv_map w state plan
 let problems =
   World.problems ~constraints:state.constraints ~profile:p ~grades ~equivs w plan
     projection
-let health = Health.all w.prereqs problems plan
+let health =
+  Health.all w.prereqs
+    (World.readiness_problems ~grades plan (World.evaluate_constraints w state plan projection))
+    plan
 let chosen = List.filter (fun x -> x.choice <> Out) plan
 
 let status_cell x =

@@ -49,6 +49,8 @@ let field_words =
     "search";
     "code";
     "name";
+    "exam";
+    "share";
   ]
 
 let keywords = op_words @ field_words
@@ -147,6 +149,9 @@ type t =
   | Every_slot of t
   | Any_slot of t
   | Sem_cmp of comparison * target
+  | Exam_form of Assessment.form  (** exam written | oral | semester *)
+  | Share of Assessment.kind * comparison * int
+      (** share final >= 80%: percent of the grade; false when unknown *)
   | All of t list
   | Any of t list
   | Not of t
@@ -346,6 +351,14 @@ let rec matches ?(idx = Code.Map.empty) ?(grades = Code.Map.empty) (p : Profile.
         match (slot x, target_sem p idx tgt) with
         | Some a, Some b -> compare_val op (Sem.index a) (Sem.index b)
         | _ -> false)
+    | Exam_form f -> (
+        match x.info.about.assessment with
+        | Some { exam = Some e; _ } -> e.form = f
+        | _ -> false)
+    | Share (k, op, n) -> (
+        match Option.bind x.info.about.assessment (Assessment.share k) with
+        | Some s -> compare_val op s n
+        | None -> false)
     | All _ | Any _ | Not _ | Every_slot _ | Any_slot _ -> false
   in
   Eval_bool.eval ~quant ~atom f
@@ -445,6 +458,9 @@ let rec to_infix = function
   | Sem_cmp (Gt, tgt) -> "after " ^ target_to_string tgt
   | Sem_cmp (op, tgt) ->
       Printf.sprintf "sem %s %s" (comp_to_string op) (target_to_string tgt)
+  | Exam_form f -> "exam " ^ Assessment.form_name f
+  | Share (k, op, n) ->
+      Printf.sprintf "share %s %s %d%%" (Assessment.kind_name k) (comp_to_string op) n
   | Not f -> "not (" ^ to_infix f ^ ")"
   | All fs -> String.concat " and " (List.map to_infix fs)
   | Any fs -> String.concat " or " (List.map to_infix fs)

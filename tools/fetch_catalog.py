@@ -5,7 +5,8 @@ Reads the study plans listed in data/config.sexp:
     (bachelor|master|minor SECTION "URL")
 Records for every course which study plan(s) and EPFL block/group list it,
 then reads each course page: name, ECTS, seasons, "cours biennal", required
-and recommended prerequisites, and the reference week.
+and recommended prerequisites, the reference week, the summary and content,
+the exam form, and the assessment method (raw text plus its weighted parts).
 
     python3 tools/fetch_catalog.py            # from the project folder
 """
@@ -66,7 +67,7 @@ def section(t, starts, ends):
     for s in starts:
         i = t.find("\n" + s + "\n")
         if i >= 0:
-            rest = t[i + len(s) + 2:]
+            rest = t[i + len(s) + 1:]  # keep the newline, so an empty section ends at once
             j = min([rest.find("\n" + e + "\n") for e in ends if rest.find("\n" + e + "\n") >= 0] + [len(rest)])
             return rest[:j].split("\n")
     return []
@@ -92,7 +93,82 @@ HEADINGS = ["Required courses", "Cours prérequis obligatoires", "Recommended co
             "Ressources", "In the programs", "Dans les plans d'études", "Reference week",
             "Semaine de référence", "Content", "Contenu", "Keywords", "Mots-clés", "Supervision",
             "Encadrement", "Bibliography", "Bibliographie", "Notes/Handbook", "Polycopiés",
-            "Moodle Link", "Lien Moodle", "Videos", "Vidéos", "Prerequisite for", "Préparation pour"]
+            "Moodle Link", "Lien Moodle", "Videos", "Vidéos", "Prerequisite for", "Préparation pour",
+            "Learning Prerequisites", "Prérequis", "Expected student activities",
+            "Activités attendues de la part de l'étudiant", "Office hours", "Assistant.e.s", "Forum",
+            "Dans les plans d'études", "In the programs"]
+
+def prose(lines):
+    """Section lines as one paragraph per line, without the page's buttons."""
+    keep = [l.strip() for l in lines if l.strip() and l.strip() not in ("Show more", "Afficher plus", "Voir plus", "Show less", "Lire la suite", "Read more")]
+    # the page breaks lines inside sentences (links, inline tags): rejoin those
+    out = []
+    for l in keep:
+        # only a long line was wrapped by the page; short ones are list items ("final exam")
+        if out and len(out[-1]) >= 50 and not re.search(r"[.:;!?)]$", out[-1]) and re.match(r"[a-zà-ÿ(,]", l):
+            out[-1] += " " + l
+        else:
+            out.append(l)
+    return "\n".join(out)
+
+# ── assessment: exam form + weighted parts, extracted from the free text ──
+# the first kind whose pattern matches a fragment names it, so specific kinds come first
+KINDS_RE = [
+    ("essay", r"essay|writing assignment|written assignment|report|paper|dissertation|rapport|mémoire|rédaction|literature review"),
+    ("midterm", r"mid-?term|mi-semestre|intermédiaire"),
+    ("presentation", r"presentation|présentation|exposé|poster"),
+    ("oral", r"\boral"),
+    ("project", r"project|projet"),
+    ("final", r"final|exam|examen|écrit|session"),
+    ("lab", r"\blabs?\b|laborato|\btps?\b|travaux pratiques|practical"),
+    ("homework", r"homework|assignment|exercise|exercice|problem set|\bséries?\b|devoir"),
+    ("quiz", r"quiz"),
+    ("participation", r"participation|attendance|présence"),
+]
+PERCENT = r"(\d{1,3})\s*(?:%|percent|pour ?cent)"
+
+def kind_of(fragment):
+    f = fragment.lower()
+    return next((k for k, rx in KINDS_RE if re.search(rx, f)), None)
+
+def exam_form(t):
+    m = re.search(r"Forme de l'examen:\s*\n?\s*(Ecrit|Écrit|Oral|Pendant le semestre)\s*(?:\(session d'(hiver|été)\))?", t)
+    if not m: return None
+    form = {"Ecrit": "written", "Écrit": "written", "Oral": "oral", "Pendant le semestre": "semester"}[m.group(1)]
+    session = {"hiver": "winter", "été": "summer"}.get(m.group(2) or "")
+    return (form, session)
+
+def parts_of(text, exam):
+    """[(kind, weight or None)] from free text such as
+    'two writing assignments (50%), midterm exam (25%), final exam (25%)'."""
+    frags = []
+    for frag in re.split(r"[;\n]|,(?![^()]*\))|\s\+\s", text):
+        # "intermediate (50%) and final (50%)" is two parts
+        many = len(re.findall(PERCENT, frag, re.I)) > 1
+        frags += re.split(r"\s(?:and|et|&)\s", frag) if many else [frag]
+    weighted, mentioned, total = [], [], 0
+    for frag in frags:
+        k = kind_of(frag)
+        ws = [int(w) for w in re.findall(PERCENT, frag, re.I) if int(w) <= 100]
+        if ws:
+            # texts often restate the split ("Rendu final (50%): travail écrit"):
+            # once the parts reach 100%, the rest is commentary
+            if total + sum(ws) > 100: continue
+            weighted.append((k or "other", sum(ws))); total += sum(ws)
+        else:  # no weight: every kind named in it, e.g. "rapport écrit et présentation orale"
+            for sub in re.split(r"\s(?:and|et|&)\s", frag):
+                if kind_of(sub): mentioned.append(kind_of(sub))
+    merged = {}
+    for k, w in weighted: merged[k] = merged.get(k, 0) + w
+    parts = list(merged.items())
+    if total < 100:
+        parts += [(k, None) for k in dict.fromkeys(mentioned) if k not in merged]
+    if not weighted and exam and exam[0] in ("written", "oral"):
+        # "Written exam" in the session and nothing else graded: the exam is the grade
+        rest = [k for k in dict.fromkeys(mentioned) if k not in ("final", "oral")]
+        if not rest:
+            return [("oral" if exam[0] == "oral" else "final", 100)]
+    return parts
 
 def prereqs(t, starts):
     """Each line is one requirement; codes on the same line separated by 'ou'/'or' are alternatives."""
@@ -163,6 +239,18 @@ def main():
         if req: lines.append("  (requires " + " ".join("(" + " ".join(g) + ")" for g in req) + ")")
         if rec: lines.append("  (recommends " + " ".join("(" + " ".join(g) + ")" for g in rec) + ")")
         if slots: lines.append("  (slots " + " ".join(slots) + ")")
+        exam = exam_form(t)
+        assess = prose(section(t, ["Assessment methods", "Méthode d'évaluation"], HEADINGS))
+        if exam:
+            lines.append(f"  (exam {exam[0]}{' ' + exam[1] if exam[1] else ''})")
+        parts = parts_of(assess, exam)
+        if parts:
+            lines.append("  (assessment " + " ".join(f"({k} {w})" if w is not None else f"({k})" for k, w in parts) + ")")
+        if assess: lines.append(f"  (assessment-text {q(assess)})")
+        summary = prose(section(t, ["Summary", "Résumé"], HEADINGS))
+        content = prose(section(t, ["Content", "Contenu"], HEADINGS))
+        if summary: lines.append(f"  (summary {q(summary)})")
+        if content: lines.append(f"  (content {q(content)})")
         lines[-1] += f"\n  (page {slug}))"
         out.append("\n".join(lines))
         if n % 25 == 0: print(f"{n}/{len(slugs)} {code}", file=sys.stderr)

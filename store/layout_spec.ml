@@ -13,6 +13,7 @@ let default_widgets =
     "inspector";
     "detail";
     "weeks";
+    "week";
   ]
 
 let rec widgets = function

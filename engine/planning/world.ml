@@ -114,3 +114,15 @@ let problems ?constraints ?profile ?(grades = Code.Map.empty) ?(equivs = Code.Ma
       @ List.concat_map (fun (ev : Plan_constraint.eval) -> ev.problems) evals
 
 let interest w (st : Edit.state) c = Rating.effective w.prereqs st.ratings c
+
+(* what makes a course unready to take: a failed exam, a missing prerequisite, a semester
+   that doesn't offer it. Only these flow along the prerequisite graph; a timetable or degree
+   preference ("lecture -> start >= 10h") is about the plan, not about what a course unlocks *)
+let readiness_problems ~grades cs (evals : Plan_constraint.eval list) =
+  Check.failing_grades grades cs
+  @ List.concat_map
+      (fun (ev : Plan_constraint.eval) ->
+        match ev.rule.spec with
+        | Plan_constraint.Prereqs_met | Recommended_met | Offered -> ev.problems
+        | _ -> [])
+      evals

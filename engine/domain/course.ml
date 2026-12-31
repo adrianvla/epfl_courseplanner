@@ -18,6 +18,15 @@ type plan_ref = {
   block : string;  (** EPFL study-plan heading, e.g. "Bloc A", "Proped Bloc 1" *)
 }
 
+(* what the course book says about a course, beyond scheduling *)
+type about = {
+  summary : string;
+  content : string;
+  assessment : Assessment.t option;
+}
+
+let no_about = { summary = ""; content = ""; assessment = None }
+
 type info = {
   code : Code.t;
   name : string;
@@ -27,6 +36,7 @@ type info = {
   offer : Offer.t;
   slots : Slot.t list;
   page : string option;
+  about : about;
 }
 
 type t = { info : info; counts : Category.t; choice : choice; place : place }

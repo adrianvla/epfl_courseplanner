@@ -112,7 +112,7 @@ let of_model (m : App.model) =
     idx;
     projection;
     problems;
-    health = Health.all w.prereqs problems cs;
+    health = Health.all w.prereqs (World.readiness_problems ~grades cs constraints) cs;
     grouped;
     visible = List.concat_map snd grouped;
     selected;

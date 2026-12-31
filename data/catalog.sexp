@@ -5,38 +5,123 @@
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Physique/Bio\" (.)"))
   (slots (mon 15 17 lecture) (mon 17 18 exercises) (thu 9 11 lecture) (thu 11 12 exercises))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "Written exam (no open book).")
+  (summary "Introduction to Life Sciences provides snapshots of representative fields in modern biology, many of which nowadays heavily rely on computational methods.")
+  (content "The goal of this course is to learn concepts and the vocabulary of biologists in fundamental fields at an introductory level. Rather than teaching bioinformatics, the course aims to spark curiosity about living systems and challenges in the life sciences where computer scientists are needed to develop solutions. Specific topics will include:
+Central dogma of molecular biology
+Tree of life
+Single cell organisms
+Cell biology
+Cell cycle
+Genetics
+Genome regulation
+Tissues and organs
+Cell signaling
+Developmental biology and stem cells
+Protein technologies
+Immunology
+Cancer")
   (page introduction-to-life-sciences-for-ic-BIO-109))
 (course (code BIO-443) (name "Fundamentals of biophotonics") (ects 3)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (mon 10 12 lecture) (mon 12 13 exercises))
+  (exam semester summer)
+  (assessment-text "During the semester")
+  (summary "This module serves as an introduction to the area of biophotonics. The approach is multidisciplinary .The course is mainly knowledge-based but students will benefit from the skills learned by carrying out problem  solving and by completing the assignment.")
+  (content "We will focus on aspects following biophotonics aspects: light -  biological matter interactions, optical spectroscopies and their  applications, lasers in biology and medicine, photobiology, optical  imagery, optical biosensors, light as a therapeutic tool, micro-array  technology, laser tweezers and emerging biophotonic technologies")
   (page fundamentals-of-biophotonics-BIO-443))
 (course (code BIO-449) (name "Understanding statistics and experimental design") (ects 4)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (mon 14 16 lecture) (mon 16 18 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "written exam")
+  (summary "This course is neither an introduction to the mathematics of statistics nor an introduction to a statistics program such as R. The aim of the course is to understand statistics from its experimental design and to avoid common pitfalls of statistical reasoning. There is space to discuss ongoing work.")
+  (content "Sensitivity and Bias
+Statistical Power
+Bayes Theorem and Odds Ratio
+What the t-test measures
+Classical statistical tests
+Experimental design
+Fraud and misconduct of statistics")
   (page understanding-statistics-and-experimental-design-BIO-449))
 (course (code BIO-480) (name "Neuroscience: from molecular mechanisms to disease") (ects 5)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 1") (minor NX "Mineur : Neuro-X"))
   (slots (mon 13 15 lecture) (mon 15 16 exercises) (fri 10 11 lecture) (fri 11 12 exercises))
+  (exam written winter)
+  (assessment (essay))
+  (assessment-text "Written exam. 3 hours duration. Will contain short essay-style questions.")
+  (summary "The goal of the course is to guide students through the essential aspects of molecular neuroscience and neurodegenerative diseases. The student will gain the ability to dissect the molecular basis of disease in the nervous system in order to begin to understand and identify therapeutic strategies.")
+  (content "Anatomical and functional organization of the brain
+Unique biology of neurons
+Unique biology of glial cells
+Generation, survival and integration of nerve cells
+Neuropharmacology
+Aging
+Alzheimer's disease
+Parkinson's disease
+Motor neuron diseases
+Protein aggregation in neurodegenerative disease
+Animal models of disease and translational neuroscience
+Neuroepigenetics")
   (page neuroscience-from-molecular-mechanisms-to-disease-BIO-480))
 (course (code BIO-482) (name "Neuroscience: cellular and circuit mechanisms") (ects 5)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 1") (minor NX "Mineur : Neuro-X"))
   (slots (wed 13 16 lecture) (fri 13 15 exercises))
+  (exam semester winter)
+  (assessment (final 75) (project 25))
+  (assessment-text "Written exam in Week 9 of the semester covering the online lecture material (75% of final grade).
+Miniproject submitted by the last Friday of the semester (25% of final grade).")
+  (summary "This course focuses on the biophysical mechanisms of mammalian brain function. We will describe how neurons communicate through synaptic transmission in order to process sensory information ultimately leading to motor behavior.")
+  (content "The brain processes information through  the concerted activity of  many neurons, which communicate with each  other through synapses  organised in highly dynamic networks. The first  goal of this course is  to gain a detailed understanding of the structure  and function of the  fundamental building blocks of the brain, its  synapses and neurons. In  considering this goal, we will also examine  some basic methods  including cellular electrophysiology and optical  imaging. This will  enable the student to critically evaluate how neurons  are studied. The  second goal is to learn how synaptic input is  integrated and processed  in single neurons based on the active and  passive properties of axons  and dendrites. Students will assemble their  knowledge of synapses and  neurons into a coherent picture of neuronal  network function, with  specific emphasis on the interactions of  excitatory glutamatergic and  inhibitory GABAergic neurons, plasticity  and neuromodulation. The third  goal, will be to place neuronal networks  in the context of how they  contribute to associative learning and  sensory processing ultimately  leading to behavioural decisions and motor  output. These topics will be  examined during Week 9 of the semester in a written exam.
+In the  second part of the semester, students will carry out a miniproject  analysing a neurophysiological dataset. Students can work together in small groups (1-5 students) and must submit their  miniproject report by the last Friday of the semester.
+We will  cover the following specific topics: Passive neuronal membrane  properties; Excitability; Synaptic  transmission; Glutamatergic  synapses; GABAergic synapses; Dendritic  integration; Synaptic  plasticity; In vivo recordings; Sensorimotor integration; Sensory  perception; Learning")
   (page neuroscience-cellular-and-circuit-mechanisms-BIO-482))
 (course (code BIO-483) (name "Neuroscience: behavior and cognition") (ects 5)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 1") (minor NX "Mineur : Neuro-X"))
   (recommends (BIO-480) (BIO-482))
   (slots (mon 14 16 lecture) (tue 13 14 lecture) (tue 14 16 exercises))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "Written exam")
+  (summary "The goal is to guide students into the essential topics of Behavioral and Cognitive Neuroscience. The challenge for the student in this course is to integrate the diverse knowledge acquired from those levels of analysis into a more or less coherent understanding of brain structure and function.")
+  (content "Pathways into the visual brain
+Perception and encoding
+Attention and selective perception
+Perception and consciousness
+Understanding statistics
+Stress and emotion
+Learning and memory
+Neurobiological mechanisms of memory
+Emotional influences on cognitive functions
+Psychiatric disorders
+Structural and functional cortical neuroanatomy
+Somatosensory perception and parietal cortex in human and non-human primates
+Multisensory perception and parietal and premotor cortex in human and non-human primates
+Perception and representation of visual space in the right hemisphere
+Selected neurological disorders and human brain imaging
+Bodily self-consciousness")
   (page neuroscience-behavior-and-cognition-BIO-483))
 (course (code BIO-493) (name "Scientific project design in integrative neurosciences") (ects 4)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (recommends (BIO-482))
   (slots (wed 8 9 lecture) (wed 9 10 exercises))
+  (exam semester winter)
+  (assessment (essay) (presentation))
+  (assessment-text "Each group of students should jointly write a 20-page report.
+Each individual student should give a 10-minute oral presentation followed by 5 minutes of discussion.")
+  (summary "In this course, students will investigate causal neuronal network mechanisms underlying sensory-guided decision-making in mice. Students will analyse published data to develop integrative neuroscience research projects including the design of new experiments to test specific falsifiable predictions.")
+  (content "Neurons function in highly-distributed brain-wide networks which process sensory information and guide flexible goal-directed behavior across diverse timescales according to animal needs in different contexts. New technologies provide increasingly high-resolution measurements of the activity of many individual neurons measured simultaneously across different brain regions offering unprecedented opportunities for investigating neuronal network dynamics. High-density multichannel silicon probes for electrophysiological measurement of extracellular potentials can provide access to the action potential firing times of hundreds of neurons measured simultaneously with millisecond precision during quantified mouse behavior in sensory decision-making tasks. Such data begin to offer the first insights into how dynamic brain-wide neuronal computations might underlie simple cognitive functions, and in this course, we will explore two such data sets. We will first discuss relevant literature, and then re-analyse the underlying data to reproduce and extend key published findings. Guided through discussions in class, students will then develop hypotheses for causal neuronal mechanisms underlying specific aspects of the data. Finally, students will design new experiments, models, simulations, and analyses to test specific falsifiable hypotheses.
+Students will work together in small groups to write a joint ~20 page report to be handed in by the end of the semester, which will count for two-thirds of the final grade. Each individual student will also give a ~15 minute oral presentation during the semester, which will count for one-third of the final grade.
+A further key goal of this course is to stimulate independent student thinking and to enhance problem solving capabilities. In addition, the course provides an important component of working together with other students as a team. Learning to organize team work and to recognize strengths of team members is therefore also a critical component of the project success.")
   (page scientific-project-design-in-integrative-neurosciences-BIO-493))
 (course (code BIO-499) (name "Neural circuits of motivated behaviors") (ects 4)
   (levels master minor) (seasons spring)
@@ -44,41 +129,136 @@
   (requires (BIO-311) (BIO-482))
   (recommends (BIO-377))
   (slots (mon 16 18 exercises) (thu 10 12 lecture))
+  (exam written summer)
+  (assessment (project 30) (final 70))
+  (assessment-text "Project work in the second half of the semester (30%), and Written exam in exam period (70%)")
+  (summary "Motivated behaviors fulfil the basic physiological needs of animals and enable their safety. In this course, you will learn about the neuronal circuits that process internal states, detect dangers in the environment, and organize appropriate behavioral responses.")
+  (content "Experimental approaches to study the structure and function of neuronal circuits in the mouse model
+The nociceptive system: brain centers involved in the negative affective value of pain
+Learned defensive behaviors: Associative learning (hippocampus, prefrontal cortex, amygdala and midbrain)
+Innate defensive behavior driven by visual and olfactory sensory cues
+Monitoring of internal body states by the brain: Regulation of energy state (feeding behavior; hypothalamus)
+Instrumental learning and the mechanisms of addiction (midbrain dopamine system, cortex, striatum)
+Neural mechanisms of social behaviors: sociability, social memory, parenting, and aggression (hypothalamus, extended amygdala)")
   (page neural-circuits-of-motivated-behaviors-BIO-499))
 (course (code BIO-508) (name "Ethics for life sciences engineers") (ects 4)
   (levels master) (seasons spring)
   (plans (master NX "Groupe 4"))
   (slots (thu 14 16 exercises) (thu 16 18 lecture))
+  (exam semester summer)
+  (assessment-text "Students will submit two ethical analyses of life science engineering case studies.
+There will be feedback provided on the first submission to allow students to improve their analysis for the second submission.")
+  (summary "The decisions that life science engineers make can have profound impacts on other people, on society, and on the environment.  It is important, therefore, to be aware of the potential effects of decisions, and to have a set of ethical principles and analytical tools to make good ethical decisions.")
+  (content "Ethical decision making:
+rational choice, emotional insight, intuitive ethics
+Normative ethical theories:
+Consequentialism, Deontology, Virtue, Care Ethics, Confucianism, Ubuntu
+Ethical decision making tools:
+codes of ethics; research ethics review committees; life-cycle analysis; participatory design; value sensitive design; risk and user impact analysis; multi-criteria analysis; perspectival analysis.
+Case studies & Contexts of application:
+informed consent with vulnerable populations; privacy  and AI with biological information; use of animals in research;  life cycle of organic material used in life science engineering; gender biases in life sciences research")
   (page ethics-for-life-sciences-engineers-BIO-508))
 (course (code BIOENG-310) (name "Neuroscience foundations for engineers") (ects 6)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Physique/Bio\" (.)"))
   (slots (mon 8 11 exercises) (tue 9 12 lecture))
+  (exam written summer)
+  (assessment (final) (homework) (presentation) (participation))
+  (assessment-text "final exam
+computational exercise
+presentation exercise
+Mandatory participation in all.")
+  (summary "This overview course bridges computational expertise with neuroscience fundamentals, aimed at fostering interdisciplinary communication and collaboration for engineering-based neuroscience programs.")
+  (content "All content will combine experimental data and findings with computational models.
+Introduction to cellular and molecular biology
+Introduction to neuroscience
+Neural communication
+Individual neurons and small neural populations
+Sensory systems and perception I - Vision
+Sensory systems and perception II -Audition, Somatosensation
+Learning: Neuroplasticity and Molecular Mechanisms of Learning
+Motor Control I - Systems
+Motor Control II - Molecular
+Cognitive Neuroscience I - Sytems
+Cognitive Neuroscience II - Molecular
+Molecular Genetics in Neuroscience
+Neuropharmacology and Drug Design")
   (page neuroscience-foundations-for-engineers-BIOENG-310))
 (course (code BIOENG-445) (name "Biomedical optics") (ects 3)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (mon 8 10 lecture) (thu 9 10 exercises))
+  (exam oral winter)
+  (assessment (oral) (presentation) (homework))
+  (assessment-text "Oral exam (1/2) + presentation (3/8) + exercices (1/8).")
+  (summary "This course addresses the principles governing the interactions between light and biological tissue, their optical properties and basic concepts of radiometry. Illustrative diagnostic and therapeutic applications of light in medicine and photobiology will also be described.")
+  (content "Introduction
+Brief history
+Introduction to general optics and tissue optics
+Radiometry and Photometry
+Light dosimetry
+Light-tissues interactions
+Introduction to molecular spectroscopy
+Photosensitizers
+Principles and techniques
+Absorption, fluorescence and vibrational spectroscopies and imaging.
+Time-resolved spectroscopy and imaging.
+Light sources, detectors and optical systems.
+Applications
+Analytical  techniques, oxymetry, optical biosensors, Photodetection of early  cancers with exogenous and endogenous dyes, Angiography, Phototherapy  and Photodynamic therapy, optical coherence tomography.")
   (page biomedical-optics-BIOENG-445))
 (course (code BIOENG-451) (name "Scientific literature analysis in neurobiology") (ects 4)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (wed 8 9 lecture) (wed 9 10 exercises))
+  (exam semester winter)
+  (assessment (essay) (participation) (project))
+  (assessment-text "Evaluation of the quality of the written summary and assessment reports. In course assessment of the oral presentations, participation in discussions and final project.")
+  (summary "The goal of this course is to learn to analyze a scientific paper critically, question if the data support the conclusions, and produce constructive referee reports in written or oral form. The papers considered will give an overview of the field of developmental neurobiology.")
   (page scientific-literature-analysis-in-neurobiology-BIOENG-451))
 (course (code BIOENG-456) (name "Controlling behavior in animals and robots") (ects 5)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (not-given-in 2026)
+  (exam semester summer)
+  (assessment-text "Continued assessment during the semester.")
+  (summary "Students will acquire an integrative view on biological and artificial algorithms for controlling autonomous behaviors. Students will synthesize and apply this knowledge in oral presentations and computational exercises.")
+  (content "During the first half of the course, each topic will be introduced by preparatory primary scientific literature readings that are expanded upon during lecture and followed by (i) a presentation and discussion of these papers by student groups and (ii) guided Python-based modeling exercises that are designed to test and consolidate knowledge. The last half of the course is a group mini-project working on analyzing new data. Lecture/presentation topics include:
+Defining behavior
+The body and behavior
+Taxis behaviors
+Neural networks
+Internal states
+Hierarchical control")
   (page controlling-behavior-in-animals-and-robots-BIOENG-456))
 (course (code COM-102) (name "Advanced information, computation, communication II") (ects 7)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Proped Bloc 3 (Propédeutique)") (bachelor IN "Proped Bloc 3 (Propédeutique)"))
   (slots (tue 15 17 lecture) (wed 13 15 lecture) (wed 15 17 exercises))
+  (exam written summer)
+  (assessment (other 10) (final 90))
+  (assessment-text "Continuous evaluations 10% and final exam 90%")
+  (summary "Text, sound, and images are examples of information sources stored in our computers and/or communicated over the Internet. How do we measure, compress, and protect the informatin they contain?")
+  (content "I. How to measure information. Source modeling and probability. Entropy. Source coding and compression. Entropy to analyze algorithms.
+II. Cryptography and information security. Modular arithmetic, modern algebra and number theory. The Chinese remainder theorem and RSA.
+III. Protecting information. Channel modeling. A few finite fields. Vector spaces. Hamming distance. Linear codes. Reed-Solomon codes.")
   (page advanced-information-computation-communication-ii-COM-102))
 (course (code COM-202) (name "Signal processing") (ects 8)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Bloc A") (bachelor IN "Groupe \"Options\""))
   (slots (tue 10 12 lecture) (wed 15 17 lecture) (wed 17 19 exercises) (fri 8 10 lab))
+  (exam written summer)
+  (assessment (final) (lab) (homework))
+  (assessment-text "The final grade will be almost fully determined by the final exam, with a small grade component based on compilation of weekly laboratory and homework assignments.")
+  (summary "Signal processing theory and applications: discrete and continuous time signals; Fourier analysis, DFT, DTFT,
+CTFT, FFT, STFT; linear time invariant systems; filter design and adaptive filtering; sampling; interpolation and quantization; image processing, data communication and control systems.")
+  (content "Signal processing is an engineering discipline that studies how to analyze, modify, and transmit information using mathematical models, practical devices, and numerical algorithms.
+The class will cover the following topics:
+1. Basic discrete- and continuous-time signals and systems: signal classes and operations on signals, signals as vectors in a vector space
+2. Fourier Analysis: properties of Fourier transforms, DFT, DTFT, CTFT; practical Fourier analysis (FFT, STFT)
+3. LTI systems: properties and composition, convolution, application of Fourier analysis to LTI System, Laplace and z-Transforms.
+4. Analog vs Digital: sampling, interpolation and quantization.
+5. Applications: adaptive filtering; image processing, data communication and control systems.")
   (page signal-processing-COM-202))
 (course (code COM-300) (name "Modèles stochastiques pour les communications") (ects 6)
   (levels bachelor) (seasons autumn)
@@ -86,38 +266,134 @@
   (requires (MATH-111) (MATH-101) (MATH-106) (MATH-203d) (MATH-232) (COM-202 MICRO-310a MICRO-310b EE-205))
   (recommends (MATH-207d))
   (slots (tue 10 12 lecture) (tue 12 13 exercises) (fri 13 15 lecture) (fri 15 16 exercises))
+  (exam written winter)
+  (assessment (midterm) (final))
+  (assessment-text "Examen intermédiaire pendant le semestre
+Examen final en session.")
+  (summary "L'objectif de ce cours est la maitrise des outils des processus stochastiques utiles pour un ingénieur travaillant dans les domaines des systèmes de communication, de la science des données et de  l'informatique.")
+  (content "Rappels de probabilité: axiomes de probabilité, variable aléatoire et vecteur aléatoire.
+Quelques inégalités utiles.
+Convergence d'une suite de variables aléatoires.
+Processus stochastiques à temps continu et à temps discret : analyse du second ordre (stationarité, ergodisme, densité spectrale, relations de Wiener-Khintchine, réponse d'un système linéaire invariant à des entrées aléatoires, processus gaussien, processus ARMA, filtres de Wiener). Exemples d'application à des cas simples de détection optimale ou de traitement d'image.
+Processus de Poisson et bruit impulsif de Poisson. Exemple d'application aux transmissions sur fibres optiques.
+Chaînes de Markov à temps discret. Classification des états, chaînes ergodiques: comportement asymptotique, chaînes absorbantes: temps d'atteinte, marches aléatoires simples, processus de branchement. Exemples d'application à l'analyse d'un algorithme ou d'un système informatique distribué.
+Chaînes de Markov à temps continu. Classification des états, chaînes ergodiques: comportement asymptotique. Processus de naissance et de mort à l'état transitoire et stationnaire. Exemples d'application à l'analyse de files d'attente simples: définition, loi de Little, files M/M/1... M/M/s/K, M/G/1.")
   (page modeles-stochastiques-pour-les-communications-COM-300))
 (course (code COM-301) (name "Computer security and privacy") (ects 6)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Bloc C") (bachelor IN "Bloc C"))
   (recommends (CS-233) (CS-202))
   (slots (tue 15 16 exercises) (tue 16 17 lab) (thu 9 12 lecture))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Continuous control and final exam")
+  (summary "This is an introductory course to computer security and privacy. Its goal is to provide students with means to reason about security and privacy problems, and provide them with tools to confront them.")
+  (content "The goal of this course is to introduce students to security   engineering. The course will help students to think as an adversary so   that they can analyse systems and establish security policies. We will   cover a number of common security mechanisms at all layers, and learn   their properties and limitations.
+Core topics:
+Security design principles
+Access control
+Authentication mechanisms
+Applied cryptography
+Sotware and Network security
+Privacy")
   (page computer-security-and-privacy-COM-301))
 (course (code COM-302) (name "Principles of digital communications") (ects 6)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Bloc C") (bachelor IN "Groupe \"Options\""))
   (slots (wed 13 16 lecture) (fri 13 14 lecture) (fri 14 15 exercises) (fri 15 16 lab))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "With continuous control")
+  (summary "This course is on the foundations of digital communication. The focus is on the transmission problem (rather than being on source coding).")
+  (content "Optimal receiver for vector channels
+Optimal receiver for waveform (AWGN) channels
+Various signaling schemes and their performance
+Efficient signaling via finite-state machines
+Efficient decoding via Viterbi algorithm
+Communicating over bandlimited AWGN channels
+Nyquist Criterion
+Communicating over passband AWGN channels")
   (page principles-of-digital-communications-COM-302))
 (course (code COM-304) (name "Intelligent systems: communications & AI") (ects 8)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Groupe \"Projets\"") (bachelor IN "Groupe \"Options\""))
   (recommends (COM-102) (COM-202))
   (slots (tue 15 17 lecture) (tue 17 18 lab) (thu 8 13 lab) (fri 8 13 lab))
+  (exam semester summer)
+  (assessment (homework) (project) (presentation) (essay))
+  (assessment-text "Individual activites: including homeworks, notebookes, and invidual progress.
+Team project activities: including project proposals, presentations, and final report.")
+  (summary "The course teaches the development of systems that solve real-world challenges in signal processing, foundation models, and AI. Students will work in teams, construct their ideas, and either program available hardware prototypes or build their hardware or software system.")
+  (content "The course will involve learning both technical and project management  skills which are essential in developing, designing, and prototyping  practical systems where the underlying challenges fall in on or multiple  areas with a focus on signal processing , and
+AI
+, in particular multimodal
+foundation models
+.
+The  primary goal of this course is to give students hands-on experience  with solving real-world challenges by working in teams to program  different platforms and ultimately build their own projects.  The overall structure of the course will consist of a introductory  lectures at the beginning to introduce the project and research areas in  wireless radar sensing, computer vision, and foundational  models. The students will have time to go through the  background material needed for the course and get familiar with the tools and platforms. Students will then organize into groups  of 3 or 4 and propose and develop their project with the aid of the course staff.
+This class has two types of lectures.
+(1)  In person lectures at the beginning of the semester. After which the  lecture time will be used as office hours to help students with their  projects.
+(2) Online lectures on background material.
+The class will support a hardware platform which students can work with for the wireless sensing.
+Millimeter Wave TI AWR1443BOOST Radars")
   (page intelligent-systems-communications-ai-COM-304))
 (course (code COM-307) (name "Projet de recherche optionnel en Syscom I") (ects 8)
   (levels bachelor) (seasons autumn spring)
   (plans (bachelor SC "Groupe \"Options\""))
+  (exam semester winter)
+  (assessment (essay) (presentation))
+  (assessment-text "Automne : le rapport écrit doit être soumis au laboratoire au plus tard le vendredi de la seconde semaine après la fin des enseignements.
+Printemps : le rapport écrit doit être soumis au laboratoire au plus tard le vendredi de la première semaine après la fin des enseignements.
+La présentation orale est organisée par le laboratoire.")
+  (summary "Travaux de recherche individuelle à effectuer pendant le semestre selon les directives d'une professeure ou d'un professeur ou d'une assistante ou d'un assistant.")
+  (content "Sujet de travail à choisir parmi les domaines proposés sur le site web :
+Projets par laboratoire")
   (page projet-de-recherche-optionnel-en-syscom-i-COM-307))
 (course (code COM-308) (name "Internet analytics") (ects 6)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (requires (COM-300))
   (slots (mon 15 17 lecture) (thu 16 18 lab) (thu 18 19 exercises))
+  (exam written summer)
+  (assessment (project 35) (final 65))
+  (assessment-text "Project 35%, final exam 65%")
+  (summary "Internet analytics is the collection, modeling, and analysis of user data in large-scale online services, such as social networking, e-commerce, search, and advertisement. This class explores a number of the key functions of such online services that have become ubiquitous over the past decade.")
+  (content "The class seeks a balance between foundational but relatively basic  material in algorithms, statistics, graph theory and related fields,  with real-world applications inspired by the current practice of  internet and cloud services.
+Specifically, we look at social &  information networks, recommender systems, clustering and community  detection, search/retrieval/topic models,              dimensionality  reduction, stream computing, and online ad auctions. Together, these  provide a good coverage of the main uses for data mining and analytics  applications in social networking, e-commerce, social media, etc.
+The  course is combination of theoretical materials and  weekly laboratory  sessions, where we explore several large-scale  datasets from the real  world. For this, you will work with a dedicated infrastructure based on  Hadoop & Apache Spark.")
   (page internet-analytics-COM-308))
 (course (code COM-309) (name "Introduction to quantum information processing") (ects 5)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (slots (wed 14 16 lecture) (thu 15 16 lecture) (thu 16 17 exercises))
+  (exam written winter)
+  (assessment (midterm) (project) (final))
+  (assessment-text "midterm
+miniproject
+Final written exam")
+  (summary "Information is processed in physical devices. In the quantum regime the concept of classical bit is replaced by the quantum bit. We introduce quantum principles, and then quantum communications, key distribution, quantum entropy, and spin dynamics. No prior knowledge of quantum physics is required.")
+  (content "Introduction a la mecanique quantique des systemes discrets.
+- Interference experiments: double slit, Mach-Zehnder, polarization of photons experiments.
+- Complex numbers, linear algebra recap, tensor product
+- Quantum principles: states, unitary evolution, measurement, composite systems
+- Notion of quantum bits, entanglement, no-cloning
+- Bloch sphere
+Cryptographie, Communications et Corrélations
+- Secret key generation: BB84  and B92 protocols
+- Entanglement: EPR  pairs
+- Bell/CSCH inequalityl. Ekert protocol for a secret key generation
+- Teleportaion, dense coding, distillation.
+Density matrices and Von Neumann entropy
+- mixed states and entropy
+- bipartite systems and entanglement entropy
+- non-signalling and teleportation revisited
+- basic inequalities of quantum information theory and comparison to classical
+Spin and its dynamics
+-
+Stern-Gerlach experiment, spin 1/2
+- Dynamics of spin in magnetic fields, Rabi oscillations
+- Heisenberg hamiltonian
+- Manipulations of the spin and elementary  quantum gates
+- Introduction to the Jaynes-Cummings Model (time permitting)")
   (page introduction-to-quantum-information-processing-COM-309))
 (course (code COM-401) (name "Cryptography and security") (ects 8)
   (levels master) (seasons autumn)
@@ -125,42 +401,184 @@
   (requires (MATH-310) (MATH-232) (CS-250))
   (recommends (COM-301))
   (slots (wed 8 10 lecture) (thu 10 12 lecture) (fri 9 11 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Mandatory continuous evaluation.
+Final exam averaged (same weight) with the contiuous evaluation, but with final grade between final_exam-1 and final_exam+1.")
+  (summary "This course introduces the basics of cryptography. We review several types of cryptographic primitives, when it is safe to use them and how to select the appropriate security parameters. We detail how they work and sketch how they can be implemented.")
+  (content "Ancient cryptography
+: Vigenère, Enigma, Kerckhoffs principle, Vernam cipher, Shannon theory
+Diffie-Hellman cryptography
+: algebra, Diffie-Hellman, ElGamal, DSA
+RSA cryptography
+: number theory, primality, RSA, factoring
+Elliptic curve cryptography
+: elliptic curves over a finite field, ECDH, ECIES, ECDSA, pairing
+Symmetric encryption
+: block ciphers, stream ciphers, exhaustive search
+Integrity and authentication
+: hashing, MAC, AES-CCM, AES-GCM, birthday paradox
+Public-key cryptography
+: key lengths, Fujisaki-Okamoto, hybrid encryption, post-quantum cryptography
+Trust establishment
+: password-based cryptography, secure communication, trust setups
+Case studies
+: TLS, WiFI, bitcoin, EMV, Signal, mobile telephony, Bluetooth, biometric passport")
   (page cryptography-and-security-COM-401))
 (course (code COM-404) (name "Information theory and coding") (ects 8)
   (levels master) (seasons autumn)
   (plans (master IN "Domaine \"Information & Communication Theory\" (ICT)") (master SC "Groupe 1"))
   (slots (mon 11 13 lecture) (tue 13 15 lecture) (tue 15 17 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "With continuous control")
+  (summary "The mathematical principles of communication that govern the compression and transmission of data and the design of efficient methods of doing so.")
+  (content "1.	Mathematical definition of information and the study of its properties.
+2.	Source coding: efficient representation of message sources.
+3.	Communication channels and their capacity.
+4.	Coding for reliable communication over noisy channels.
+5.	Multi-user communications: multi access and broadcast channels.
+6. Lossy source coding : approximate representation of message sources.
+7. Information Theory and statistics")
   (page information-theory-and-coding-COM-404))
 (course (code COM-405) (name "Mobile networks") (ects 8)
   (levels master) (seasons autumn)
   (plans (master IN "Domaine \"Operating Systems and Networks\" (OSNET)") (master SC "Groupe 1"))
   (recommends (CS-202) (COM-302))
   (slots (tue 13 16 lecture) (thu 16 18 exercises) (fri 9 11 lab))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Continuous assessment + Final Exam.")
+  (summary "This course provides a detailed description of the organization and operating principles of mobile and wireless communication networks, as well as the use of wireless signals for sensing and imaging.")
+  (content "The course includes weekly lectures on the below topics, weekly exercise sessions used to help students with the homework problems, weekly lab sessions used to help students on the programming assignments, and hands on tutorials done in class during lecture time.
+A.
+There will be homeworks.
+B.
+There will be lab assignments on OFDM, MIMO, Wireless Localization, and Wireless Imaging.
+C.
+The three hands on tutorials will allow students to program hardware and will cover:
+How to build your own 5G base station and private 5G Network
+How to use wirelss signals for sensing and imaging in non-line-of-sight.
+WIFI & Cellular Security (Tentative.)
+E.
+There will be a final exam similar to the homework questions. (Sample exams will be provided)
+F.
+Covered Topics (Tentative):
+Introduction to wireless networks
+Wireless PHY Layer Techniques
+MAC (Medium Access Control) Layer Protocols
+Wi-Fi & Bluetooth
+Cellular networks (3G, 4G, 5G).
+Internet of Things (IoT) Networks and Technologies.
+Multi-Hop Networks, Mesh Networks, and Sensor Networks
+Routing in Wireless Networks
+Network Coding
+Cross Layer Networking
+Multipath TCP
+Satellite Networks
+Wireless Localization
+Wireless Sensing
+Wireless Imaging
+Wireless Security & Privacy")
   (page mobile-networks-COM-405))
 (course (code COM-406) (name "Foundations of Data Science") (ects 8)
   (levels master) (seasons autumn)
   (plans (master IN "Domaine \"Information & Communication Theory\" (ICT)"))
   (requires (COM-300))
   (slots (tue 11 13 lecture) (tue 13 15 exercises) (thu 8 10 lecture))
+  (exam oral winter)
+  (assessment (homework 10) (midterm 30) (final 60))
+  (assessment-text "Oral final exam during the exam session.
+Homework Problem Sets during the semester.
+Homework 10%
+Midterm 30%
+Final exam 60%")
+  (summary "We discuss a set of topics that are important for the understanding of modern data science but that are typically not taught in an introduction ML course. In particular we discuss fundamentals ideas and techniques that come from probability, information theory as well as signal processing.")
+  (content "This class presents basic concepts of Information Theory and Signal Processing and their relevance to emerging problems in Data Science and Machine Learning.
+A tentative list of topics covered is :
+1. Information Measures
+2. Signal Representations
+3. Detection and Estimation
+4. Multi-arm Bandits
+5. Distribution Estimation, Property Testing, and Property Estimation
+6. Exponential Families
+7. Compression and Dimensionality Reduction
+8. Information Measures and Geeralization Error")
   (page foundations-of-data-science-COM-406))
 (course (code COM-407) (name "Advanced networks") (ects 8)
   (levels master) (seasons autumn)
   (plans (master IN "Domaine \"Operating Systems and Networks\" (OSNET)") (master SC "Groupe 1"))
   (slots (thu 12 14 lecture) (fri 11 13 exercises) (fri 13 15 exercises))
+  (exam written winter)
+  (assessment (final) (lab))
+  (assessment-text "Theory grade = final exam
+Practice grade = average of labs
+Final grade = weighted average of theory and practice grades.
+A research exercise at each lab may add a bonus of at most 0.5 points in 1-6 scale to the practice grade.")
+  (summary "This advanced course in computer networks offers an in-depth exploration of how the Internet is designed and operates. Students dive into the architecture of the Internet and gain hands-on understanding of the key protocols that power it.")
+  (content "In the lectures, students will learn and understand the main ideas underlying Internet architecture, as well as the various ways computer networks are built and operated today.
+In the labs, they will gain hands-on experience using Mininet and Zebra (to exercise practical configurations and study IP, OSPF, TCP congestion control, and BGP behavior), along with other tools like Wireshark (to monitor and analyze network traffic). Additionally, students will apply socket programming for both unicast and multicast communications using Python.
+In particular, the topics covered are:
+Layer 2:
+CDMA in the context of Wi-Fi, Switched (full-duplex) Ethernet and STP, VLANs.
+Layer 2.5:
+ARP, NDP.
+Layer 3:
+Differences between: IPv4 and IPv6 configuration mechanisms (focusing on DHCP and SLAAC), Unicast and multicast (with emphasis on BIER), Routing principles (such as Longest-prefix match, Source and segment routing, SDN flow-based routing, Policy routing (with a focus on OSPF and BGP));
+Tunneling: VPN, MPLS, VLANs over IP (similar to Cisco TRILL);
+NAT: Traditional operation, full-cone and symmetric NATs.
+Layer 4:
+The self-clocking nature of TCP, Theory of congestion control, Fairness, Congestion control algorithms (Reno, Cubic, DCTCP, BBR), QUIC (if time allows for it).
+Application Layer:
+DNS, Application-layer gateways and proxies (e.g., HTTP, ARP).
+Important Note:
+The above-mentioned topics are tentative and will be explored at different depths. In class participation is strongly recommended---there is a strong correlation between students who participate in class and those who get a good grade.")
   (page advanced-networks-COM-407))
 (course (code COM-416) (name "Research project in communication systems II") (ects 12)
   (levels master) (seasons autumn spring)
   (plans (master SC "Bloc \"Projets et SHS\""))
+  (exam semester winter)
+  (assessment (essay) (presentation))
+  (assessment-text "Autumn : The written report must be submitted to the laboratory no later than the Friday of the second week after the end of classes.
+Spring : The written report must be submitted to the laboratory no later thant the Friday of the first week after the end of classes.
+The oral presentation is organized by the laboratory.")
+  (summary "Individual research during the semester under the guidance of a professor or an assistant.")
+  (content "Subject to be chosen among the themes proposed on the web site :
+Projects by laboratory")
   (page research-project-in-communication-systems-ii-COM-416))
 (course (code COM-417) (name "Advanced probability and applications") (ects 8)
   (levels master) (seasons spring)
   (plans (master IN "Domaine \"Information & Communication Theory\" (ICT)") (master SC "Groupe 1"))
   (slots (mon 8 10 lecture) (tue 9 11 lecture) (thu 8 10 exercises))
+  (exam written summer)
+  (assessment (other 50) (final 50))
+  (assessment-text "continuous assessment 50%
+final exam 50%")
+  (summary "In this course, various aspects of probability theory are considered. The first part covers the main theorems in the field (law of large numbers, central limit theorem), while the second part focuses on the theory of martingales and concentration inequalities.")
+  (content "- sigma-fields, random variables
+- probability measures, distributions
+- probability couplings
+- independence, convolution
+- expectation, characteristic function
+- random vectors and Gaussian random vectors
+- inequalities, convergences of sequences of random variables
+- laws of large numbers, applications and extensions
+- convergence in distribution, central limit theorem and applications
+- moments and Carleman's theorem
+- concentration inequalities
+- conditional expectation
+- martingales, stopping times
+- martingale convergence theorems")
   (page advanced-probability-and-applications-COM-417))
 (course (code COM-418) (name "Computers and music") (ects 6)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (not-given-in 2026)
+  (exam semester summer)
+  (assessment (project))
+  (assessment-text "Mini-projects and/or final exam")
+  (summary "In this class we will explore some of the fundamental ways in which the pervasiveness of digital devices has completely revolutionized the world of music in the last 40 years, both from the point of view of production and recording, and from the point of view of listening and distribution.")
+  (content "review of digital signal processing: discrete-time signals, spectral analysis, digital filters audio measurement standards; A/D and D/A converters; oversampling; sigma-delta audio compression; the MP3 standard digital synthesizers: oscillators, FM synthesis, samplers fundamentals of time-frequency analysis; pitch shifting; time stretching; vocoder music production; equalization, compression, reverb notions of balancing and mastering; the MIDI and VST standards nonlinear system modeling deep learning in audio processing")
   (page computers-and-music-COM-418))
 (course (code COM-440) (name "Introduction to quantum cryptography") (ects 6)
   (levels master) (seasons autumn)
@@ -168,6 +586,21 @@
   (requires (CS-308 COM-309 PHYS-541 PHYS-550))
   (recommends (COM-401))
   (slots (tue 10 12 lecture) (thu 13 14 lecture) (thu 14 15 exercises))
+  (exam oral winter)
+  (assessment (midterm) (presentation) (oral))
+  (assessment-text "Written midterm, based on solving mathematical problems
+Presentation of project and oral examination")
+  (summary "In this course we discover some cryptographic tasks for which quantum information provides a decisive advantage. In each case we model the task and define security precisely, and then develop the mathematical techniques required to show security.")
+  (content "It has been known since the 1980s that the use of quantum information could enable certain cryptographic tasks, such as quantum money or quantum key distribution, that are impossible classically without making computational assumptions.
+Quantum money: Wiesner's scheme and attacks on it
+The quantum one-time pad
+Entanglement and non-local games
+Quantum key distribution: the BB'84 protocol
+Ekert's protocol and device independence
+Two-party cryptography: bit commitment, oblivious transfer, coin-flipping
+The noisy storage model
+Quantum encryption
+Delegated computation")
   (page introduction-to-quantum-cryptography-COM-440))
 (course (code COM-480) (name "Data visualization") (ects 6)
   (levels master) (seasons spring)
@@ -175,17 +608,82 @@
   (requires (CS-250) (CS-401))
   (recommends (CS-486) (CS-214))
   (slots (fri 8 10 lecture) (fri 15 17 lab))
+  (exam semester summer)
+  (assessment (project 50) (homework 50))
+  (assessment-text "The assessment will be based both on a team project (50% of the grade) and a final written exam comprising a quiz, a theoretical question on the course content and a programming exercise using d3.js (50% of the grade).")
+  (summary "Understanding why and how to present complex data interactively in an effective manner has become a crucial skill for any data scientist. In this course, you will learn how to design, judge, build and present your own interactive data visualizations.")
+  (content "Tentative course schedule
+Week 1:
+Introduction to Data visualization Web development
+Week 2:
+Javascript
+Week 3:
+More Javascript
+Week 4:
+Data Data driven documents (D3.js)
+Week 5:
+Interaction, filtering, aggregation (UI /UX). Advanced D3 / javascript libs
+Week 6:
+Perception, cognition, color Marks and channels
+Week 7:
+Designing visualizations (UI/UX) Project introduction Dos and don’ts for data-viz
+Week 8:
+Maps (theory) Maps (practice)
+Week 9:
+Text visualization
+Week 10:
+Graphs
+Week 11:
+Tabular data viz Music viz
+Week 12:
+Introduction to scientific visualisation
+Week 13:
+Storytelling with data / data journalism Creative coding
+Week 14:
+Wrap-Up")
   (page data-visualization-COM-480))
 (course (code COM-490) (name "Large-scale data science for real-world data") (ects 6)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options"))
   (slots (wed 13 16 lab))
+  (exam semester summer)
+  (assessment (project))
+  (assessment-text "Continuous group assessments during the semester
+Final group project")
+  (summary "This hands-on course covers tools and methods used by data scientists, from researching solutions to scaling prototypes on Spark clusters. Students engage with the full data engineering and data science pipeline, from data acquisition to extracting insights, applied to real-world problems.")
+  (content "1. Crash Course in Python for Data Science
+Use essential Python libraries for data manipulation, visualization, and introductory machine learning; get hands-on with development environments, collaborate via version control tools, work with interactive notebooks, and build workflows using real-world datasets.
+2. Distributed Data Wrangling at Scale
+Understand distributed data processing platforms spanning multiple servers and storage systems; build and optimize data lakes using efficient storage formats; perform large-scale Extract-Transform-Load (ETL) workflows; and explore and transform massive datasets for batch processing.
+3. Distributed Processing with Spark
+Apply advanced data engineering techniques using Spark; process and transform large datasets; train machine learning models in distributed pipelines; and optimize performance through efficient execution strategies.
+4. Real-Time Big Data Processing
+Learn real-time and event-driven processing concepts; design scalable streaming pipelines integrated with batch systems; and perform live inference on streaming data under dynamic conditions.
+5. Final Project (Assignment) - Integration and Application
+Design a comprehensive data science solution combining batch and streaming workflows; integrate methods from previous modules; apply best practices for scalable processing and deployment; and demonstrate full-cycle implementation on a real-world-inspired problem.")
   (page large-scale-data-science-for-real-world-data-COM-490))
 (course (code COM-501) (name "Advanced cryptography") (ects 6)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (requires (COM-401))
   (slots (thu 10 12 lecture) (fri 13 15 exercises))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "Mandatory continuous evaluation.
+Final exam averaged (same weight) with the contiuous evaluation, but with final grade between final_exam-1 and final_exam+1.")
+  (summary "This course reviews some failure cases in public-key cryptography. It introduces some cryptanalysis techniques. It also presents fundamentals in cryptography such as interactive proofs. Finally, it presents some techniques to validate the security of cryptographic primitives.")
+  (content "The cryptograhic zoo
+: definitions, cryptographic primitives, math, algorithms, complexity
+Cryptographic security models:
+security notions for encryption and authentication, game reduction techniques, RSA and Diffie-Hellman security notions
+Public-key cryptanalysis:
+side channels, low RSA exponents, discrete logarithm, ElGamal signature
+Interactive proofs:
+interactive systems, zero-knowledge, Sigma-protocols, Schnorr and Fiat-Shamir protocols
+Symmetric-key cryptanalysis:
+differential and linear cryptanalysis, hypothesis testing, decorrelation
+Proof techniques:
+random oracles, leftover-hash lemma, Fujisaki-Okamoto transform, generic group model")
   (page advanced-cryptography-COM-501))
 (course (code COM-502) (name "Dynamical system theory for engineers") (ects 6)
   (levels master minor) (seasons spring)
@@ -194,16 +692,51 @@
   (requires (MATH-111) (MATH-101 MATH-106 MATH-203) (EE-205 MICRO-310 MICRO-311) (MATH-232 MATH-231 MATH-234b MATH-234c))
   (recommends (MATH-207))
   (slots (wed 8 11 lecture) (wed 11 12 exercises))
+  (exam written summer)
+  (assessment (midterm 20) (final 80))
+  (assessment-text "Mid-term 20%
+Final exam 80%")
+  (summary "Linear and nonlinear dynamical systems are found in all fields of science and engineering. After a short review of linear system theory, the class will explain and develop the main tools for the qualitative analysis of nonlinear systems, both in discrete-time and continuous-time.")
+  (content "Introduction:
+Dynamics of linear and non linear systems. Definitions; Unicity of a solution; Limit Sets, Attractors.
+Linear Systems:
+Solutions; Stability of autonomous systems, Geometrical analysis, connection with frequency domain analysis.
+Nonlinear Systems:
+Solutions; Examples.
+Large-scale notions of stability
+: Lyapunov functions. Hamiltonian systems, gradient systems.
+Small-scale notions of stability
+: Linearization; stability and basin of attraction of an equilibrium point, stability of periodic solutions, Floquet Multipliers. Graphical methods for the analysis of low-dimensional systems.
+Structural stability,
+Bifurcation theory.
+Introduction to chaotic systems
+: Lyapunov exponents, computation using ergodic theory, period doubling route to chaos, topological conjugacy.
+Time permitting: chosen advanced topic (e.g, a topic in stochastic approximation, mean-field approach, optimization, network dynamics, ...).
+The class is methodology-driven. It may present some limited examples of applications, but it is not application-driven.")
   (page dynamical-system-theory-for-engineers-COM-502))
 (course (code COM-506) (name "Seminar on applied cryptography") (ects 3)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (requires (COM-301) (COM-401))
   (slots (mon 8 10 lecture))
+  (exam semester summer)
+  (assessment (participation))
+  (assessment-text "Lecture and attendance to others' lectures")
+  (summary "This seminar introduces the participants to the current trends, problems, and methods in the area of communication security.")
+  (content "We will look at today's mot popular security protocols and new kinds of protocols, techniques, and problems that will play an emerging role in the future. Also, the seminar will cover methods to model and analyze such security protocols.
+This course will be held as a seminar, in which the students actively participate. The talks will be assigned in the first meeting to teams of students, and each team will have to give a 30 minutes talk, react to other students' questions, and write a 3-4 pages summary of their talk.")
   (page seminar-on-applied-cryptography-COM-506))
 (course (code COM-507) (name "Optional research project in communication Systems") (ects 8)
   (levels master) (seasons autumn spring)
   (plans (master SC "Groupe 2 : Options"))
+  (exam semester winter)
+  (assessment (essay) (presentation))
+  (assessment-text "Autumn : The written report must be submitted to the laboratory no later than the Friday of the second week after the end of the classes.
+Spring : The written report must be submitted to the laboratory no later thant the Friday of the first week after the end of the classes.
+The oral presentation is organized by the laboratory.")
+  (summary "Individual research during the semester under the guidance of a professor or an assistant.")
+  (content "Supervisor and subject to be chosen among the themes proposed on the web site :
+Projects by laboratory")
   (page optional-research-project-in-communication-systems-COM-507))
 (course (code COM-512) (name "Networks out of control") (ects 6)
   (levels master) (seasons spring)
@@ -211,6 +744,15 @@
   (not-given-in 2026)
   (biennial (not-given-in 2026))
   (requires (COM-300))
+  (exam written summer)
+  (assessment (homework) (project) (final))
+  (assessment-text "Homeworks
+Mini-project
+Final exam")
+  (summary "The goal of this class is to acquire mathematical tools and engineering insight about networks whose structure is random, as well as learning and control techniques applicable to such network data.")
+  (content "Random graph models: Erdös-Renyi graphs, random regular graphs, random geometric graphs, small worlds, stochastic block model, power-laws and scale-free graphs.
+Learning graphs from data: centrality metrics, embeddings, network alignment, network motifs.
+Processes on graphs: bond/site percolation, bootstrap percolation, epidemics, navigation.")
   (page networks-out-of-control-COM-512))
 (course (code COM-516) (name "Markov chains and algorithmic applications") (ects 6)
   (levels master) (seasons autumn)
@@ -218,86 +760,337 @@
   (not-given-in 2026)
   (biennial (not-given-in 2026))
   (recommends (COM-300))
+  (exam written winter)
+  (assessment (midterm) (project) (final))
+  (assessment-text "midterm
+mini-project
+final exam")
+  (summary "The study of random walks finds many applications in computer science and communications. The goal of the course is to get familiar with the theory of random walks, and to get an overview of some applications of this theory to problems of interest in communications, computer and network science.")
+  (content "Part 1: Markov chains (~6 weeks):
+- basic properties: irreducibility, periodicity, recurrence/transience, stationary and limiting distributions,
+- ergodic theorem: coupling method
+- detailed balance
+- convergence rate to the equilibrium, spectral gap, mixing times
+- cutoff phenomenon
+Part 2: Sampling (~6 weeks)
+- classical methods, importance and rejection sampling
+- Markov Chain Monte Carlo methods, Metropolis-Hastings algorithm, Glauber dynamics, Gibbs sampling
+- applications: function minimization, coloring problem, satisfiability problems, Ising models
+- coupling from the past and exact simulation")
   (page markov-chains-and-algorithmic-applications-COM-516))
 (course (code COM-597) (name "Engineering internship credited with Master project (master in Communication Systems)") (ects 0)
   (levels master) (seasons autumn spring)
   (plans (master SC "Projet de Master"))
+  (exam semester winter)
+  (assessment (project))
+  (assessment-text "- Short internships (8 weeks) : electronical evaluation at the end of the internship
+- Long internships (6 months) : electronical evaluation at the end of the internship
+- Master's project in the industry : see the master's project course book")
+  (summary "The engineering internship is part of the curriculum for master's students. They join companies in Switzerland or abroad for an internship which takes place in a field of activity where the skills of the future engineer are highlighted.")
+  (content "Internships represent an important experience for students, allowing them to achieve the following goals:
+- Immerse themselves in the professional world
+- Highlight the importance of teamwork
+- Consider the imperatives of a company in its processes
+- Put into practice the knowledge acquired from the study plan
+The following three forms of internship are possible as part of the master's study plan :
+- 8 weeks internship during the summer only
+- 6 months (long) internship. The student is on leave for one semester
+- Master's project in industry (25 weeks)")
   (page engineering-internship-credited-with-master-project-master-in-communication-systems-COM-597))
 (course (code COM-599) (name "Master project in Communication Systems") (ects 30)
   (levels master) (seasons autumn spring)
   (plans (master SC "Projet de Master"))
+  (exam oral winter)
+  (assessment (essay) (presentation))
+  (assessment-text "Written report and oral presentation")
+  (summary "The student carries out an academic or industrial master's project. The student will use the required skills and knowledge to accomplish an independent Master in Communication Systems.")
+  (content "The Master's project gives the student the opportunity to carry out theoretical and practical work of academic or industrial scope registered in a broad field of knowledge of the engineer in Communication Systems acquired during his years of study. Each project is carried out under the supervision of a professor from the Computer and Communication School.")
   (page master-project-in-communication-systems-COM-599))
 (course (code CS-101) (name "Advanced information, computation, communication I") (ects 7)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Proped Bloc 3 (Propédeutique)") (bachelor IN "Proped Bloc 3 (Propédeutique)"))
   (slots (tue 8 10 lecture) (wed 15 17 lecture) (fri 10 12 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Final exam, along with some continuous evaluation.")
+  (summary "Discrete mathematics is a discipline with applications to almost all areas of study. It provides a set of indispensable tools to computer science in particular. This course reviews (familiar) topics as diverse as mathematical reasoning, combinatorics, discrete structures & algorithmic thinking.")
+  (content "I. Mathematical reasoning: propositional logic, propositional functions, quantifiers, rules of inference; this includes very basic logic circuits.
+II. Sets and counting: cardinalities, inclusion/exclusion principle, sequences and summations.
+III. Algorithms and complexity: basic algorithms, computational complexity, big-O notation and variants, countability.
+IV. Number representations such as binary and hexadecimal and (postponed to 2nd semester) basic number theory: modular arithmetic, integer division, prime numbers, hash functions, pseudorandom number generation; applications.
+V. Induction and recursion: mathematical induction, recursive definitions and algorithms.
+VI. Basic combinatorial analysis: permutations, binomial theorem, counting using recursions.
+VII. Basic probability: events, independence, random variables, Bayes' theorem.
+VIII. Structure of sets: relations, equivalence relations, power set.
+Note that topics are tentative and will be explored at different depths. Material discussed in previous years is an indication of what may be covered but not a guarantee. In class participation is strongly recommended!")
   (page advanced-information-computation-communication-i-CS-101))
 (course (code CS-107) (name "Introduction à la programmation") (ects 5)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Proped Bloc 2 (Propédeutique)") (bachelor IN "Proped Bloc 2 (Propédeutique)"))
   (slots (wed 13 14 lecture) (wed 14 15 lecture) (fri 13 15 exercises) (fri 15 16 lab))
+  (exam semester winter)
+  (assessment (final) (project))
+  (assessment-text "1. Examen écrit individuel
+2. Mini-projet 1 auto-évalué (non noté)
+3. Mini-projet 2
+Les mini-projets se font à deux.")
+  (summary "Ce cours aborde les concepts fondamentaux de la programmation et de la programmation orientée objet (langage JAVA). Il permet également de se familisarier avec un environnement de développement informatique (par défaut sous Unix).")
+  (content "Prise en main d'un environnement de  programmation (éditeur, compilateur, ...).
+Initiation à la programmation (langage JAVA) : variables, expressions, structures de contrôle, modularisation, entrées-sorties
+Introduction à la programmation objet (langage JAVA) : objets, classes, méthodes, abstraction,  encapsulation, héritage, polymorphisme
+Pratique de concepts algorithmques fondamentaux  (récursion, recherche, tri etc.).")
   (page introduction-a-la-programmation-CS-107))
 (course (code CS-108) (name "Pratique de la programmation orientée-objet") (ects 9)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Proped Bloc 2 (Propédeutique)") (bachelor IN "Proped Bloc 2 (Propédeutique)"))
   (requires (CS-107))
   (slots (tue 8 10 lab) (tue 10 12 lecture) (fri 10 12 exercises) (fri 13 17 lab))
+  (exam semester summer)
+  (assessment (project) (final))
+  (assessment-text "Durant le semestre : projet et examen(s).")
+  (summary "Les étudiants perfectionnent leurs connaissances en Java et les mettent en pratique en réalisant un projet de taille conséquente. Ils apprennent à utiliser et à mettre en œuvre les principaux types de collections (listes, ensembles, tables associatives), et examinent quelques patrons de conception.")
+  (content "Approfondissement des connaissances du langage Java, en particulier de la généricité (polymorphisme paramétrique), des classes imbriquées et anonymes et des lambdas.
+Introduction à différents aspects de la bibliothèque standard Java : collections, entrées-sorties, interfaces utilisateur graphiques, etc.
+Etude des mises en œuvre des collections par chaînage, arbres binaires de recherche ou hachage.
+Introduction aux patrons de conception (
+design patterns
+) et examen des plus importants (
+Decorator
+,
+Composite
+,
+Builder
+, etc.).
+Examen de l'utilisation judicieuse de l'héritage et de l'immuabilité.
+Réalisation d'un projet de programmation conséquent en Java.")
   (page pratique-de-la-programmation-orientee-objet-CS-108))
 (course (code CS-173) (name "Fundamentals of digital systems") (ects 7)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Proped Bloc 3 (Propédeutique)") (bachelor IN "Proped Bloc 3 (Propédeutique)"))
   (slots (mon 13 16 lecture) (thu 13 17 exercises))
+  (exam written summer)
+  (assessment (midterm) (final))
+  (assessment-text "Midterm exam (written)
+Final exam in the exam session (written)")
+  (summary "Welcome to the introductory course in digital design and computer architecture. In this course, we will embark on a journey into the world of digital systems, exploring the fundamental principles and concepts that underpin modern computing technology.")
+  (content "Part I: Number Systems
+Digital systems are built from circuits that process binary digits (zeros and ones). This part of the course aims to show how familiar numeric quantities can be represented and manipulated in a digital system. We will describe binary number systems and show how addition and subtraction are performed.
+Part II: Digital Logic and Design with Verilog
+Binary logic circuits have the dominant role in digital technology. We will discover logic gates and expressions, combinational and sequential logic elements, and build state machines. We will design and simulate logic circuits in
+Logisim-Evolution
+and
+Verilog
+hardware description language.
+Part III: Intro to Computer Architecture
+We will discover the fundamental building blocks of computers and how they are organized. On one side, we will study a basic processor architecture and the
+RISC-V
+open-standard
+ISA
+. On the other, we will discuss the future of computing and the role of domain-specific architectures.")
   (page fundamentals-of-digital-systems-CS-173))
 (course (code CS-200) (name "Computer architecture") (ects 8)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Bloc B"))
   (requires (CS-173))
   (slots (mon 13 15 exercises) (wed 10 12 lecture) (wed 13 15 lab) (fri 10 12 lecture))
+  (exam written winter)
+  (assessment (lab) (midterm) (final))
+  (assessment-text "Lab assignments
+Midterm exam
+Written exam")
+  (summary "This course completes the overview of computer architecture started on the first year (CS-173 DSD).")
+  (content "Complex digital systems in Verilog
+Basic components of a computer
+Instruction Set Architectures (RISC-V)
+Memory Hierarchy
+IOs and Exceptions
+Instruction Level Parallelism
+Multiprocessors and Cache Coherence")
   (page computer-architecture-CS-200))
 (course (code CS-202) (name "Computer systems") (ects 8)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Bloc B") (bachelor IN "Bloc B"))
   (requires (CS-107) (CS-108) (CS-173))
   (slots (mon 9 11 lecture) (mon 13 15 exercises) (wed 9 11 lecture) (wed 13 15 lab))
+  (exam written summer)
+  (assessment (homework) (midterm) (final) (quiz))
+  (assessment-text "Programming assignments
+Midterm and final exam
+Quizzes")
+  (summary "This course will teach operating systems and networks in an integrated fashion,emphasising the fundamental concepts and techniques that make their interaction possible/practical. Core lectures will be coupled with C programming lectures and assignments for hands-on experience.")
+  (content "We will communicate these concepts and techniques through examples at different layers of the stack and draw connections/parallels between different aspects of computing systems.
+The role of the Operating System
+File systems
+Virtual memory
+Efficient resource management
+Networked applications
+The Internet
+Transport layer
+Network layer
+Link layer
+Data-centers and cloud systems")
   (page computer-systems-CS-202))
 (course (code CS-213) (name "Human-computer interaction") (ects 5)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (slots (thu 13 15 lecture) (fri 13 15 lab))
+  (exam written summer)
+  (assessment (project 50) (final 50))
+  (assessment-text "Projects (50%)
+Written exam (50%)")
+  (summary "This course introduces core ideas and methods in the interdisciplinary field of Human-Computer Interaction (HCI). We will explore how we can design human-centered systems that are useful, usable, and beneficial to people in real-world contexts.")
+  (content "Note :
+Coursework includes lectures, hands-on course projects, and class discussions and presentations.
+Course introduction
+Introduction and overview of Human-Computer Interaction (HCI)
+Project components
+Understanding
+real-world contexts of use and stakeholder needs
+Framing
+problems and potential solutions, and stress-testing these framings
+Exploring
+design spaces through sketching and prototyping, including \"matchmaking\" between stakeholder needs and technical capabilities
+Evaluating
+potential design solutions with potential users and other relevant stakeholders
+Thematic focus
+Core concepts and theories in HCI
+User research
+Design and prototyping
+Evaluation methods
+HCI and AI
+Diverse disciplinary approaches and levels of analysis in HCI
+Conclusion
+Summary of key concepts & review of previous exams")
   (page human-computer-interaction-CS-213))
 (course (code CS-214) (name "Software construction") (ects 8)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Bloc A"))
   (recommends (CS-107) (CS-108))
   (slots (mon 10 12 lecture) (wed 15 16 lecture) (wed 16 18 exercises) (wed 18 19 lab) (fri 16 18 lab))
+  (exam written winter)
+  (assessment (quiz) (final) (homework))
+  (assessment-text "In-class quizzes and exams during the semester
+Final exam during the exam session
+Take-home assignments")
+  (summary "Learn how to design and implement reliable, maintainable, and efficient software using a mix of programming skills (declarative style, higher-order functions, inductive types, parallelism) and fundamental software construction concepts (reusability, abstraction, encapsulation, composition, proofs)")
+  (content "Sample topics:
+Functional programming:
+Functional programming paradigm
+Recursion
+Evaluation strategies, lazy evaluation, substitution model
+Modularity, data abstraction, representation independence
+Subtyping, inheritance, type classes
+Polymorphism, variance
+Structural induction
+Stateless parallelism, map-reduce, associative operations
+Effects: state, exceptions
+Documentation, tests, specification
+Interpreters and program semantics
+Software engineering:
+Specifications: Documentation, requirements, properties
+Verification: Debugging, tests, monitoring, property-based testing, proofs
+Modularity: Code evolution and refactoring
+Collaboration: Version control, changelogs")
   (page software-construction-CS-214))
 (course (code CS-233) (name "Introduction to machine learning") (ects 6)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Bloc B") (bachelor IN "Groupe \"Options\""))
   (slots (tue 8 10 lecture) (tue 17 19 exercises) (fri 15 17 lab))
+  (exam written summer)
+  (assessment (essay) (lab) (final))
+  (assessment-text "Self-assessment via the solutions of the pen-and-paper exercises and coding labs
+Final exam")
+  (summary "Machine learning and data analysis are becoming increasingly central in many sciences and applications. In this course, fundamental principles and methods of machine learning will be introduced, analyzed and practically implemented.")
+  (content "Introduction: General concepts, data representation, basic optimization.
+Linear methods: Linear regression, least-square classification, logistic regression, linear SVMs.
+Nonlinear methods: Polynomial regression, kernel methods, K nearest neighbors
+Deep learning: Multi-layer perceptron, CNNs.
+Unsupervised learning: Dimensionality reduction, clustering.")
   (page introduction-to-machine-learning-CS-233))
 (course (code CS-234) (name "Technologies for democratic society") (ects 5)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (slots (mon 15 17 lecture) (mon 17 18 exercises) (thu 8 10 lab))
+  (exam written winter)
+  (assessment (homework) (quiz) (participation) (essay) (final))
+  (assessment-text "Students will be assessed through regular exercises and mini-quizzes,  participation in \"peer review\" activities, a small project in the second  half of the semester on which the students must report, and a written  final exam.  Grading will be based substantially on demonstrated active  participation in the deliberative course exercises, in addition to  learning and understanding of the course content itself.")
+  (summary "This course will offer students a broad but hands-on introduction to technologies of human self-organization.")
+  (content "The course will present students with a view of self-organization  technologies set in a long-term historical perspective, extending from  their roots in ancients principles of democracy and governance, up to  recent high-tech innovation such as social networking, e-voting,  blockchains, and delegative democracy. The course will cover the many  fundamental organization challenges these technologies attempt to  address, such as :
+Coordination : do participants communicate in person, electronically, or by passing secret notes ?
+Membership : who has the right to participate as a member or citizen ? Can membership be faked ?
+Equity or fairness : how much power or weight does each participant have ? Can weight be hacked ?
+Filtering : how to separate signal from noise, real expertise from appealing bluster ?
+Scalability : does the self-organizing technology work for only 10 members, or 100? 1000 ? 1 M ? 1 B ?
+Integrity : how does self-organizing technology prevent hacking or tampering by malicious parties ?
+Self-determination : does the technology protect freedoms such as expression and association ?
+Privacy : what acts of participation does the technology keep private, and what are considered public?
+Representation : is participation direct or representative ? How are representatives chosen ?
+Accountability : how are participants and/or representatives kept accountable for their actions ?
+Transparency : does the technology allow participants to verify that it is operating correctly ? How ?
+Incentives : how does the technology encourage or incentivize people to use it, for good or ill ?
+Psychology : how does the technology interplay with the unique properties of the human mind ?")
   (page technologies-for-democratic-society-CS-234))
 (course (code CS-250) (name "Algorithms I") (ects 8)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Bloc A") (bachelor IN "Bloc A"))
   (recommends (CS-101))
   (slots (tue 13 15 lecture) (wed 11 13 lecture) (fri 10 12 exercises))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "Continous assessment with final exam.")
+  (summary "The students learn the theory and practice of basic concepts and techniques in algorithms. The course covers mathematical induction, techniques for analyzing algorithms, elementary data structures, major algorithmic paradigms such as dynamic programming, sorting and searching, and graph algorithms.")
+  (content "The content includes but is not liimited to the following:
+Mathematical Induction
+Mathematical background, Euler's formula for trees.
+Analysis of Algorithms
+O-notation, time and space complexity, recurrence relations, probabilistic analysis.
+Data structures
+Arrays, linkes lists, trees, heaps, hashing, graphs.
+Design of algorithms by induction
+Divide-and-conquer algorithms, dynamic programming.
+Greedy Algorithms
+Spanning tree and shortest path algorithms.
+Sorting and searching
+merge sort, bucket sort, quicksort, heapsort, binary search.
+Graphs algorithms and data structures
+Graphs traversals, shortes path, spanning trees, transitive closures, decompositions, matching, network flows.")
   (page algorithms-i-CS-250))
 (course (code CS-251) (name "Theory of computation") (ects 6)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Bloc C"))
   (requires (CS-101) (CS-250))
   (slots (mon 13 15 exercises) (tue 15 17 lecture))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "Written exam and continous control")
+  (summary "This course constitutes an introduction to theory of computation. It discusses the basic theoretical models of computing (finite automata, Turing machine), as well as, provides a solid and mathematically precise understanding of their fundamental capabilities and limitations.")
+  (content "Basic models of computation (finite automata, Turing machine)
+Elements of computability theory (undecidability, reducibility)
+Introduction to time complexity theory (P, NP and theory of NP-completeness)")
   (page theory-of-computation-CS-251))
 (course (code CS-290) (name "Responsible software") (ects 5)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (requires (CS-107))
   (slots (mon 15 17 lecture) (tue 10 12 exercises))
+  (exam written winter)
+  (assessment (other 30) (final 70))
+  (assessment-text "Continuous assessment during the semester: 30%
+Final exam during the exam session: 70%")
+  (summary "Software's growing importance increases engineers' responsibility to integrate ethical concerns in the design and development process. This course teaches students concrete strategies for responsible software engineering, focusing on identifying ethical issues and mitigating risks to minimize harms.")
+  (content "The course combines a) knowledge about a range of ethical challenges related to software, and b) pragmatic tools/strategies that students can use in practice to identify and work on ethical risks in the domain of software.
+The course will use cases inspired or based on real-world examples to review a range of ethical challenges related to software, including the following themes and questions:
+Safety: How to anticipate potential harmful impacts resulting from the normal and abnormal use of software at the scale of the individuals, groups or society? What types of mechanisms can be used to protect users from harmful impacts and what are their limits?
+Fairness: What is bias in software? What are its sources and what types of impacts can it have? How to identify and mitigate fairness issues?
+Sustainability: What influences the environmental impact of software in terms of energy consumption, CO2 emission and use of resources? How to estimate and limit this impact?
+Transparency and Autonomy: What issues arise from a lack of transparency in software, and how can methods help users understand software functions and limits? How does software design affect user control and which factors contribute to user empowerment or disempowerment?
+Through the course activities, students will get to learn and practice concrete strategies for a responsible approach to software design and development including:
+Stakeholder analysis
+Values elicitation
+Impact anticipation
+Risk assessment
+Decision-making
+Note: Other concerns, such as security and privacy, are not directly addressed in this course since they are already covered in other courses in the curriculum. However they may be involved in the cases used in the course.")
   (page responsible-software-CS-290))
 (course (code CS-300) (name "Data-intensive systems") (ects 6)
   (levels bachelor) (seasons spring)
@@ -305,6 +1098,19 @@
   (requires (CS-202))
   (recommends (CS-200))
   (slots (mon 11 13 lecture) (wed 16 17 exercises) (wed 17 19 lab))
+  (exam written summer)
+  (assessment (project 100))
+  (assessment-text "The final grade is based entirely (100%) on the final written exam.The final exam will assess both the theoretical and practical aspects of the course. Questions similar in nature to the work carried out in the course projects/labs may account for up to the weighting previously allocated to the projects/labs in past editions of the course.The projects/labs themselves are not graded and do not contribute directly to the final grade.")
+  (summary "This course covers the data management system design concepts using a hands-on approach.")
+  (content "We will cover database architecture, data models, query optimization and planning, query engine and system programming, and storage systems. As our field is evolving rapidly, the list below is not exhaustive and will be adapted to reflect current technology trends.
+Entity-relationship and relational model
+Relational Algebra, Calculus, and SQL
+Memory and storage hierarchy
+Sorting and Indexing
+Query operators and optimization
+Basic synchronization mechanisms: locking and latching, task coordination
+Transaction management and concurrency control
+Note that the topics listed are tentative and may be covered at different levels of depth. Material discussed in previous editions of the course provides an indication of what may be covered, but does not constitute a guarantee, as data-intensive systems, technologies, and practices continue to evolve rapidly. Active participation in class and completion of the course projects/labs are strongly recommended.")
   (page data-intensive-systems-CS-300))
 (course (code CS-302) (name "Parallelism and concurrency in software") (ects 6)
   (levels bachelor) (seasons spring)
@@ -312,6 +1118,24 @@
   (requires (CS-200) (CS-214))
   (recommends (CS-202))
   (slots (tue 10 12 lecture) (thu 10 11 lecture) (thu 11 12 exercises) (fri 10 12 lab))
+  (exam semester summer)
+  (assessment (project 30) (midterm 30) (final 40))
+  (assessment-text "30% projects
+30% midterm
+40% final")
+  (summary "From sensors and smartphones to the world's largest datacenters and supercomputers, parallelism & concurrency are now fundamental to modern computing. Understanding when and how to use these technqiues is essential for constructing scalable, high-performance, and efficients applications.")
+  (content "The goal of this course is to provide a deep understanding of the  fundamental principles and trade-offs involved in constructing efficient  parallel or concurrent software. Accordingly, the following topics are covered in the course:
+Principles of parallel programming
+Shared-memory parallel programming
+Distributed-memory parallel programming
+Memory consistency models
+Synchronization techniques
+Concurrency techniques
+Asynchronous programming using coroutines
+Microservices and RPC
+Introduction to GPUs
+GPU programming using CUDA
+Note that the topics are tentative and will be explored at different depths. In-class participatin is strongly recommended.")
   (page parallelism-and-concurrency-in-software-CS-302))
 (course (code CS-303) (name "Principles of online decision-making") (ects 6)
   (levels bachelor) (seasons autumn)
@@ -319,33 +1143,116 @@
   (requires (CS-233))
   (recommends (COM-102) (COM-300))
   (slots (wed 16 18 lecture) (thu 13 14 exercises) (thu 14 15 lab))
+  (exam written winter)
+  (assessment (essay) (final))
+  (assessment-text "Lab reports
+Final exam")
+  (summary "This course provides a mathematical treatment of online decision-making. It covers bandits (multi-armed, contextual, structured), Markov Decision Processes (MDPs), and related topics. Key concepts include exploration-exploitation, UCB, Thompson sampling, and tools to derive regret bounds.")
+  (content "Decision-making problems in active and reinforcement learning
+Online learning and prediction
+Multi-armed bandits model
+Upper-confidence bound (UCB) and Thompson sampling
+Contextual bandits
+Reinforcement learning model
+Markov Decision Processes (MDP)
+General decision-making and regret bounds
+Large state space and function approximation")
   (page principles-of-online-decision-making-CS-303))
 (course (code CS-304) (name "Projet de recherche optionnel en Informatique I") (ects 8)
   (levels bachelor) (seasons autumn spring)
   (plans (bachelor IN "Groupe \"Options\""))
+  (exam semester winter)
+  (assessment (essay) (presentation))
+  (assessment-text "Automne : Le rapport écrit doit être soumis au laboratoire au plus tard le vendredi de la seconde semaine après la fin des enseignements.
+Printemps : Le rapport écrit doit être soumis au laboratoire au plus tard le vendredi de la première semaine après la fin des enseignements.
+La présentation orale est organisée par le laboratoire.")
+  (summary "Travaux de recherche individuelle à effectuer pendant le semestre, selon les directives d'une professeure ou d'un professeur ou d'une assistante ou d'un assistant.")
+  (content "Sujet de travail à choisir parmi les domaines proposés sur le site web :
+Projets par laboratoires")
   (page projet-de-recherche-optionnel-en-informatique-i-CS-304))
 (course (code CS-308) (name "Introduction to quantum computation") (ects 5)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (slots (wed 8 11 lecture) (wed 11 12 exercises))
+  (exam written summer)
+  (assessment (midterm) (project) (final))
+  (assessment-text "Midterm
+Mini project on simulators and/or NISQ devices (qiskit, pennylane, qbraid)
+Written final exam")
+  (summary "The course introduces the paradigm of quantum computating in an axiomatic way. We introduce the notions of quantum bits, gates, and circuits. We introduce themost important quantum algorithms. We also touch upon error-correcting codes. This course is independent of COM-309.")
+  (content "Introduction to quantum computation
+- Classical circuit model, reversible computation.
+- Quantum bits, Hilbert space of N qubits, unitary transformations, measurement postulate.
+- Quantum circuit model, universal sets of gates.
+- Deutsch and Josza's problem and algorithm.
+Basic algorithms
+- Hidden subgroup problem and Simon's algorithm
+- Mathematical parenthesis: factoring integers and period of arithmetic functions. Notions on continued fraction expansions.
+- Quantum Fourier transform and the period finding algorithm
+- Shor's factoring algorithm.
+- Grover's search algorithm.
+Error correcting codes
+- Models of noise and errors.
+- Shor and Steane error correcting codes.
+- Stabilizer codes.
+- Calderbank-Shor-Steane construction.")
   (page introduction-to-quantum-computation-CS-308))
 (course (code CS-311) (name "The software enterprise - from ideas to products") (ects 8)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Projets\""))
   (requires (CS-214) (CS-202))
   (slots (mon 10 12 lecture) (fri 10 12 lecture))
+  (exam semester winter)
+  (assessment (final) (project))
+  (assessment-text "Throughout the semester (continuous control)
+Final grade based on both team and individual performance, including exam(s) and project
+Deliverables include an implemented software product")
+  (summary "The course teaches the journey that software development teams take from nascent ideas to products that solve real problems for real people, in an era where the engineer's craft increasingly centers on specifying, directing, reviewing, and validating the work of AI agents.")
+  (content "Students work in teams to specify, design, implement, test, and deliver a substantial software product, with a strong emphasis on modern software-engineering workflows, responsible use of AI, and native Android development. The skills they acquire in this course will enable students to build and ship effective software products, either within an existing organization or as founders of their own startups.
+The course is project-intensive: students should expect to spend a significant part of each week coordinating with teammates, implementing features, reviewing code, testing, debugging, and preparing deliverables.
+We will cover the following topics in lectures:
+Agentic software development
+Requirements and specifications
+Validation, testing, and debugging
+Behavior-driven and test-driven development
+DevOps (version control, project management, issue tracking, continuous integration)
+Agile development processes
+Product architecture
+Cloud-platform and mobile-platform architectures
+Product management
+Security, privacy, and data protection")
   (page the-software-enterprise-from-ideas-to-products-CS-311))
 (course (code CS-320) (name "Computer language processing") (ects 6)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (recommends (MATH-260a) (CS-251) (CS-214) (CS-200))
   (slots (wed 13 15 lecture) (fri 13 15 exercises) (fri 15 17 lab))
+  (exam semester summer)
+  (assessment-text "During the semester.")
+  (summary "We teach the fundamental aspects of provably correct analysis and interpretation of computer languages, including the techniques to build compilers and to demonstrate correctness of key compiler phases. The course may require presence in many weeks due to in-class examinations.")
+  (content "For more accurate description see course web page. Non-exhaustive sample of topics, some of which may be covered:
+1. Overview, source languages and run-time models
+2. Review of formal languages
+3. Lexical analysis
+4. Syntactic analysis (parsing)
+5. Name analysis
+6. Type checking
+7. Code generation
+8. Correctness of compilers")
   (page computer-language-processing-CS-320))
 (course (code CS-328) (name "Numerical methods for visual computing and ML") (ects 4)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (requires (MATH-101) (MATH-111))
   (slots (thu 10 12 lecture) (thu 16 18 exercises))
+  (exam written winter)
+  (assessment (project 10) (final 90))
+  (assessment-text "1. Continuous assessment during the semester via project assignments (10%)
+2. Final exam (90%)")
+  (summary "Visual computing and artificial intelligence rely on numerical algorithms to process large amounts of information such as images, shapes, and 3D volumes. This course familiarizes students with essential numerical tools for solving practical problems in this area.")
+  (content "This course provides a first introduction to the field of numerical analysis with a focus on applications in the areas of visual computing and artificial intelligence. Using examples from graphics, deep neural networks, computer vision, and computational photography, students will gain hands-on experience with a range of essential numerical algorithms.
+The course will begin with a review of floating point arithmetic and error propagation in numerical computations. Following this, we will study and experiment with several techniques that solve systems of linear and non-linear equations and perform dimensionality reduction. Since many interesting problems cannot be solved exactly, numerical optimization techniques constitute the second major topic of this course. We will take an extensive look at automatic differentiation, the mechanism underlying popular deep learning frameworks such as PyTorch and Tensorflow.  The course concludes with a review of numerical methods that introduce randomness to solve problems that would otherwise be intractable.
+Students will have the opportunity to gain practical experience with the discussed methods using programming assignments based on Scientific Python.")
   (page numerical-methods-for-visual-computing-and-ml-CS-328))
 (course (code CS-341) (name "Computer graphics") (ects 6)
   (levels bachelor) (seasons spring)
@@ -353,35 +1260,117 @@
   (biennial (given-in 2026) )
   (recommends (CS-328))
   (slots (wed 16 18 lecture) (thu 15 17 lab) (thu 17 18 exercises))
+  (exam written summer)
+  (assessment (homework) (project) (final))
+  (assessment-text "Programming homeworks and group project
+Final written examination")
+  (summary "The students study and apply fundamental concepts and algorithms of computer graphics for rendering, geometry synthesis, and animation. They design and implement their own interactive graphics programs.")
+  (content "This course provides an introduction to the field of Computer Graphics. We will cover elementary rendering algorithms such as rasterization and raytracing, examine mathematical concepts and algorithms for geometric modeling, and then study concepts and algorithms for computer animation. Students will experiment with modern graphics programming and build small interactive demos. Complemented by some theoretical exercises, these programming tasks lead to a graphics software project, where small teams of students design and implement a complete graphics application.")
   (page computer-graphics-CS-341))
 (course (code CS-358a) (name "Making intelligent things A") (ects 8)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Projets\"") (bachelor IN "Groupe \"Projets\""))
   (recommends (CS-101) (CS-173))
   (slots (tue 17 19 lab) (wed 11 14 exercises))
+  (exam semester winter)
+  (assessment (project 98) (quiz 2))
+  (assessment-text "20% individual project grade (phase 2)
+78% Team project grade (phase 3)
+2% Quiz")
+  (summary "The course aims at teaching the prototyping of intelligent physical artifacts. It aims to solve real-world challenges by a combination of microcontroller programming, electronics, and computer -aided design and manufacturing. Student teams choose their own challeng in consultation with the teachers.")
+  (content "The course will teach students essential skills in designing and prototyping intelligent physical artifacts, including microcontroller (such as Arduino and Raspberry PI) programming, practical electronics, and computer-aided design and manufacturing, using modern prototyping methods such as 3D printing and CNC milling.
+The course will leverage and refine students' skillsets in computational thinking and in building advanced software artifacts, and aims to open new horizons for them by allowing them to explore new ways of connecting the learning outcomes of other IC courses with the physical world. A substantial emphasis will be put on engineering low-level (microcontroller-based) systems software.
+The course will be structured into three phases - a first consisting of tutorials and crash courses on essential skill sets such as practical electronics and 3d printing; a second in which students individually build a precisely specified small intelligent thing under close guidance by the teaching staff; and a third - the main project phase - in which teams of students propose, design, and implement their own project.
+Students will have access to a workshops and digital fabrication technologies such as laser cutters, CNC milling machines, and 3D printers through EPFL's Discovery Learning Labs. We will define a suitable format allowing all student teams to exchange insights and present progress throughout the semester; at the end of the semester there will be a public event to showcase the results of the projects.")
   (page making-intelligent-things-a-CS-358-A))
 (course (code CS-358b) (name "Making intelligent things B") (ects 8)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Groupe \"Projets\"") (bachelor IN "Groupe \"Projets\""))
   (recommends (CS-101) (CS-173))
   (slots (tue 17 19 lab) (thu 12 16 lab))
+  (exam semester summer)
+  (assessment (project 98) (quiz 2))
+  (assessment-text "20% individual project grade (phase 2)
+78% Team project grade (phase 3)
+2% Quiz")
+  (summary "The course aims at teaching the prototyping of intelligent physical artifacts. It aims to solve real-world challenges by a combination of microcontroller programming, electronics, and computer -aided design and manufacturing. Student teams choose their own challeng in consultation with the teachers.")
+  (content "The course will teach students essential skills in designing and  prototyping intelligent physical artifacts, including microcontroller  (such as Arduino and Raspberry PI) programming, practical electronics,  and computer-aided design and manufacturing, using modern prototyping  methods such as 3D printing and CNC milling.
+The course will  leverage and refine students' skillsets in computational thinking and in  building advanced software artifacts, and aims to open new horizons for  them by allowing them to explore new ways of connecting the learning  outcomes of other IC courses with the physical world. A substantial  emphasis will be put on engineering low-level (microcontroller-based)  systems software.
+The course will be structured into three phases -  a first consisting of tutorials and crash courses on essential skill  sets such as practical electronics and 3d printing; a second in which  students individually build a precisely specified small intelligent  thing under close guidance by the teaching staff; and a third - the main  project phase - in which teams of students propose, design, and  implement their own project.
+Students will have access to a  workshops and digital fabrication technologies such as laser cutters,  CNC milling machines, and 3D printers through EPFL's Discovery Learning  Labs. We will define a suitable format allowing all student teams to  exchange insights and present progress throughout the semester; at the  end of the semester there will be a public event to showcase the results  of the projects.")
   (page making-intelligent-things-b-CS-358-B))
 (course (code CS-401) (name "Applied data analysis") (ects 8)
   (levels master minor) (seasons autumn)
   (plans (master IN "Domaine \"Data management & Information Retrieval\" (DMIR)") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (recommends (CS-423) (CS-433))
   (slots (wed 8 10 lecture) (fri 15 17 lab))
+  (exam written winter)
+  (assessment (homework) (project) (final))
+  (assessment-text "- Homework
+- Project
+- Final exam")
+  (summary "This course teaches the basic techniques, methodologies, and practical skills required to draw meaningful insights from a variety of data, with the help of common software tools from the data science world (pandas, scikit-learn, etc.)")
+  (content "Thanks to modern software tools that allow to easily process and analyze data at scale, we are now able to extract invaluable insights from the vast amount of data generated daily. As a result, both the business and scientific world are undergoing a revolution which is fueled by one of the most sought after job profiles: the data scientist.
+This course covers the fundamental steps of the data science pipeline:
+Data   wrangling
+Data acqusition (scraping, crawling, parsing, etc.)
+Data manipulation, array programming, dataframes
+The many sources of data problems (and how to fix them): missing data,   incorrect data, inconsistent representations
+Data quality testing with crowdsourcing
+Data interpretation
+Statistics in practice (distribution fitting, statistical significance,   etc.)
+Working with \"found data\" (design of observational studies, regression analysis)
+Machine learning in practice (supervised and unsupervised, feature engineering, evaluation, etc.)
+Text mining: preprocessing steps, vector space model, topic models
+Social network analysis (properties of real networks, working graph data, etc.)
+Data visualization
+Introduction to different plot types (1, 2, and 3 variables), layout   best practices, network and geographical data
+Visualization to diagnose data problems, scaling visualization to large   datasets, visualizing uncertain data
+Reporting
+Results reporting, infographics
+How to publish reproducible results
+The students will embark on a semester-long project, split in teams of 3-4 students. In the project, students propose and execute analyses of a real-world dataset, which will require creativity and the application of the tools encountered in the course. The outcome of this team effort will be a project portfolio that will be made public (and   available as open source).
+At   the end of the semester, students will take a 3-hour final exam in a   classroom with their own computer, where they will be asked to complete a data   analysis pipeline (both with code and extensive comments) on a dataset they   have never worked with before.")
   (page applied-data-analysis-CS-401))
 (course (code CS-411) (name "Digital education") (ects 6)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (slots (tue 8 10 lab) (tue 10 12 lecture))
+  (exam written winter)
+  (assessment (project) (final))
+  (assessment-text "Project + exam
+50 / 50")
+  (summary "This course addresses the relationship between specific technological features and the learners' cognitive processes. It also covers the methods and results of empirical studies: do student actually learn due to technologies? This iteration will also have a focus on AI for teaching and learning.")
+  (content "Learning theories and learning processes
+Types of learning technlogies
+Instructional design: methods, patterns and principles
+Effectiveness of learning technologies
+Methods for empirical research
+AI/Generative AI in education")
   (page digital-education-CS-411))
 (course (code CS-412) (name "Software security") (ects 8)
   (levels master) (seasons spring)
   (plans (master IN "Domaine \"Security & Privacy\" (SP)") (master SC "Groupe 2 : Options"))
   (requires (COM-301))
   (slots (tue 12 15 lecture) (thu 15 17 exercises) (thu 17 18 lab))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "The grade will be determined through a final exam.")
+  (summary "This course focuses on software security fundamentals, secure coding guidelines and principles, and advanced software security concepts. Students learn to assess and understand threats, learn how to design and implement secure software systems, and get hands-on experience with security pitfalls.")
+  (content "Software running on current systems is exploited by attackers despite many deployed defence mechanisms and best practices for developing new software. In this course students will learn about current security threats, attack vectors, and defence mechanisms on current systems. The students will work with real world problems and technical challenges of security mechanisms (both in the design and implementation of programming languages, compilers, and runtime systems).
+Secure 	software lifecycle: design, implementation, testing, and deployment
+Basic 	software security principles
+Reverse 	engineering : understanding code
+Security 	policies: Memory and Type safety
+Software 	bugs and undefined behavior
+Attack 	vectors: from flaw to compromise
+Runtime 	defense: mitigations
+Software 	testing: fuzzing and sanitization
+Focus 	topic: Web security
+Focus 	topic: Mobile security
+Focus topic: AI security
+Note that topics are tentative and will be explored at different depths. Material discussed in previous years is an indication of what may be covered but not a guarantee as software security is a fast moving target.
+In class participation is strongly recommended.")
   (page software-security-CS-412))
 (course (code CS-420) (name "Advanced compiler construction") (ects 6)
   (levels master) (seasons spring)
@@ -389,18 +1378,63 @@
   (requires (CS-320))
   (recommends (CS-320))
   (slots (thu 15 17 lecture) (thu 17 19 lab))
+  (exam semester summer)
+  (assessment (project) (final))
+  (assessment-text "Continuous control (mini-project and final exam)")
+  (summary "Students learn several implementation techniques for modern functional and object-oriented programming languages. They put some of them into practice by developing key parts of a compiler and run time system for a simple functional programming language.")
+  (content "Part 1: implementation of high-level concepts
+functional languages: closures, continuations, tail call elimination, object-oriented languages: object layout, method dispatch, membership test.
+Part 2: optimizations
+compiler intermediate representations (RTL, SSA, CPS), inlining and simple optimizations, register allocation.
+Part 3: run time support
+interpreters and virtual machines,
+memory management (including garbage collection).")
   (page advanced-compiler-construction-CS-420))
 (course (code CS-421) (name "Machine learning for behavioral data") (ects 6)
   (levels master minor) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (recommends (CS-433) (CS-233))
   (slots (tue 13 15 lecture) (tue 15 17 lab))
+  (exam written summer)
+  (assessment (project 50) (final 50))
+  (assessment-text "- Project work (50%)
+- Final exam (50%)")
+  (summary "Computer environments such as educational games, interactive simulations, and web services provide large amounts of data, which can be analyzed and serve as a basis for adaptation. This course will cover the core methods of user modeling and personalization, with a focus on educational data.")
+  (content "The users of computer environments such as intelligent tutoring  systems, interactive games, and web services are often very  heterogeneous and therefore it is important to adapt to their specific  needs and preferences.
+This course will cover the core methods of  adaptation and personalization, with a focus on educational data.  Specifically we will discuss approaches to the task of accurately  modeling and predicting human behavior within a computer environment.  Furthermore, we we will also discuss data mining techniques with the  goal to gain insights into human behavior. We will cover the theories  and methodologies underlying the current approaches and then also look  into the most recent developments in the field.
+Cycle of adaptation : representation, prediction, intervention (e.g. recommendation)
+Data Processing and Interpretation (missing data, feature transformations, distribution fitting)
+Performance evaluation (cross-validation, error measures, statistical significance, overfitting)
+Representation & Prediction (probabilistic graphical models,  recurrent neural networks, logistic models, clustering-classification  approaches)
+Recommendation (collaborative filtering, content-based recommendations, multi-armed bandits)
+Ethics in ML/AI (fairness, explainability)")
   (page machine-learning-for-behavioral-data-CS-421))
 (course (code CS-428) (name "Interactive theorem proving") (ects 8)
   (levels master) (seasons spring)
   (plans (master IN "Domaine \"Programming Language & Formal Methods\" (PLFM)") (master SC "Groupe 2 : Options"))
   (recommends (CS-320) (CS-425) (CS-550))
   (slots (tue 8 10 lecture) (tue 10 11 exercises) (thu 13 15 lab))
+  (exam semester summer)
+  (assessment (homework) (final) (quiz) (project))
+  (assessment-text "Take-home programming and verification assignments
+In-class exams and quizzes
+Formal verification projects")
+  (summary "A hands-on introduction to interactive theorem proving, computer-checked mathematics, compiler verification, proofs as programs, dependent types, and proof automation.
+Come learn how to write computer-checked proofs and certified bug-free code!")
+  (content "Sample topics:
+Intro to interactive theorem proving (Rocq, logic, higher-order functions, tactics)
+Functional programming (inductive types and fixpoints)
+Structural induction (data structures and verified algorithms)
+Interpreter-based program semantics (intro to compiler verification)
+Inductive relations (predicates, rule induction)
+Automation and tactics I (bottom-up reasoning and logic programming)
+Operational program semantics (small-and big-step semantics)
+Program logics (hoare triples)
+Automation and tactics II (top-down reasoning)
+Type systems (Simply-typed lambda calculus)
+Dependent types and equality proofs
+Automation and tactics III (proofs by reflection)
+Real-world theorem proving (various topics)")
   (page interactive-theorem-proving-CS-428))
 (course (code CS-433) (name "Machine learning") (ects 8)
   (levels master minor) (seasons autumn)
@@ -408,72 +1442,257 @@
   (requires (MATH-232) (CS-250))
   (recommends (CS-233))
   (slots (tue 16 18 lecture) (wed 10 12 lecture) (thu 14 16 exercises))
+  (exam written winter)
+  (assessment (final) (project))
+  (assessment-text "Written final exam
+Continuous control (Course projects)")
+  (summary "Machine learning methods are becoming increasingly central in many sciences and applications. In this course, fundamental principles and methods of machine learning and AI will be introduced, analyzed and practically implemented.")
+  (content "Basic regression and classification concepts and methods: Linear models, overfitting, linear regression, Ridge regression, logistic regression, k-NN,
+SVMs and kernel methods
+Fundamental concepts: cost-functions and optimization, cross-validation and bias-variance trade-off, curse of dimensionality.
+Neural Networks: Representation power, backpropagation, activation functions, CNN, transformer models, regularization, data augmentation, dropout
+Unsupervised learning: k-means clustering, gaussian mixture models and the EM algorithm. Basics of self-supervised learning
+Dimensionality reduction: PCA and matrix factorization, word embeddings
+Advanced methods: Adversarial learning,
+Generative adversarial networks, LLMs")
   (page machine-learning-CS-433))
 (course (code CS-438) (name "Decentralized systems engineering") (ects 8)
   (levels master) (seasons autumn)
   (plans (master IN "Domaine \"Distributed Computing\" (DC)") (master SC "Groupe 2 : Options"))
   (requires (CS-202) (COM-301))
   (slots (mon 10 12 lecture) (thu 8 10 exercises))
+  (exam written winter)
+  (assessment (homework) (final))
+  (assessment-text "Programming assignment grading (evaluating function, performance, correctness and implementation quality)
+Written exam")
+  (summary "A decentralized system is one that works when no single party is in charge or fully trusted. This course teaches decentralized systems principles while guiding students through the engineering of their own decentralized system featuring messaging, file sharing, encryption, and blockchain concepts.")
+  (content "Addressing, Forwarding, Routing. Peer-to-peer communication.
+Information gossip. UseNet: technical, security, and social lessons. Randomized rumor-mongering and anti-entropy algorithms.
+Trust and Reputation. Authorities, trust networks. Sybil attacks and defenses.
+Naming and search. Request flooding. Hierarchical directories,  landmark routing. Self-certifying identities. Distributed hash  tables.
+Distributed consensus, distributed ledgers (blockchains), and cryptocurrencies.
+Anonymous Communication. Onion routing, mix networks. Dining  cryptographers. Voting, verifiable shuffles, homomorphic encryption.  Anonymous disruption.
+Fireproofing Alexandria: Decentralized Storage. Replication. Parity, erasure coding. Renewal. Digital preservation.
+Content Distribution. Opportunistic caching (FreeNet). Content  integrity: hash trees, hash file systems. Convergent encryption.  Swarming downloads: BitTorrent. Free-riding, incentives.
+Gaining perspective. Spam, malicious content. Review/moderation and  reputation systems. Leveraging social networks (Peerspective).  Balancing local and global viewpoints.
+Decentralized Collaboration. Network file systems, version management. Consistency.
+Consistency Models. Disconnected operation, eventual consistency, conflict resolution.
+Distributed Consensus. Paxos. Accountability (PeerReview). Byzantine fault tolerance.
+Mobile Code. Smart contract systems.  Privacy: trusted computing,  fully homomorphic encryption. Decentralized virtual organizations.
+Securing Decentralized Systems: threat modelling, use of threshold cryptosystems.
+Going into production: Quality assurance, chaos engineering and operations.")
   (page decentralized-systems-engineering-CS-438))
 (course (code CS-439) (name "Optimization for machine learning") (ects 8)
   (levels master minor) (seasons spring)
   (plans (master IN "Domaine \"Artificial Intelligence & Machine Leaning\" (AIML)") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (recommends (CS-433))
   (slots (fri 13 15 lecture) (fri 15 17 exercises) (fri 17 18 lab))
+  (exam written summer)
+  (assessment (project) (final))
+  (assessment-text "Continuous control (course project)
+Final Exam")
+  (summary "This course teaches an overview of modern optimization methods, for applications in machine learning and data science. In particular, scalability of algorithms to large datasets will be discussed in theory and in implementation.")
+  (content "This course teaches an overview of modern optimization methods, for applications in machine learning and data science. In particular, scalability of algorithms to large datasets will be discussed in theory and in implementation.
+Fundamental Contents:
+Convexity, Gradient Methods, Proximal algorithms, Stochastic and Online Variants of mentioned methods, Coordinate Descent Methods, Subgradient Methods, Non-Convex Optimization, Frank-Wolfe, Accelerated Methods, Primal-Dual context and certificates, Lagrange and Fenchel Duality, Second-Order Methods, Quasi-Newton Methods, Gradient-Free and Zero-Order Optimization.
+Advanced Contents:
+Non-Convex Optimization: Convergence to Critical Points, Saddle-Point methods, Alternating minimization for matrix and tensor factorizations
+Parallel and Distributed Optimization Algorithms, Synchronous and Asynchronous Communication
+Lower Bounds
+On the practical side, a graded
+group project
+allows to explore and investigate the real-world performance aspects of the algorithms and variants discussed in the course.")
   (page optimization-for-machine-learning-CS-439))
 (course (code CS-440) (name "Advanced computer graphics") (ects 8)
   (levels master minor) (seasons spring)
   (plans (master IN "Domaine \"Computer Graphics\" (CG)") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (tue 16 18 lecture) (thu 15 16 exercises) (thu 16 17 lab))
+  (exam semester summer)
+  (assessment (project) (essay) (quiz))
+  (assessment-text "Grading is based on:
+- Grades given during the semester
+- The final project and associated report
+The first component may include (but is not limited to): coding and written assignments, quizzes, 1:1 interviews. The specific grading scheme changes from year to year and is presented in the first lecture of the semester.")
+  (summary "This course covers advanced 3D graphics techniques for realistic image synthesis. Students will learn how light interacts with objects in our world, and how to recreate these phenomena in a computer simulation to create synthetic images that are indistinguishable from photographs.")
+  (content "This is a project-based course: students will initially receive a basic software package that lacks most rendering-related functionality.
+Over the course of the semester, we will discuss a variety of concepts and tools including the basic physical quantities, how light interacts with surfaces, and how to solve the resulting mathematical problem numerically to create realistic images. Advanced topics include participating media, material models for sub-surface light transport, and Markov Chain Monte Carlo Methods.
+Each major topic is accompanied by an assignment so that students can implement solution algorithms and obtain practical experience with these techniques within their own software framework.
+Towards the end of the course, students will realize a self-directed final project that extends their rendering software with additional features of their own choosing. The objective of the final project is to create a single image of both technical and artistic merit that is entered into a rendering competition and judged by an independent panel of computer graphics experts.")
   (page advanced-computer-graphics-CS-440))
 (course (code CS-442) (name "Computer vision") (ects 6)
   (levels master minor) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (mon 13 15 lecture) (tue 10 12 exercises))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "Final exam")
+  (summary "Computer Vision aims at modeling the world from digital images acquired using video or infrared cameras, and other imaging sensors.
+We will focus on images acquired using digital cameras. We will introduce basic processing techniques and discuss their field of applicability.")
+  (content "I
+ntroduction
+History of Computer Vision
+Human vs Machine Vision
+Image formation
+Extracting 2D Features
+Contours
+Texture
+Regions
+3D Shape Recovery
+From one single image
+From multiple images")
   (page computer-vision-CS-442))
 (course (code CS-448) (name "Sublinear algorithms") (ects 6)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (slots (mon 13 15 lecture) (mon 15 16 exercises))
+  (exam semester summer)
+  (assessment (homework) (final))
+  (assessment-text "Homeworks
+Final")
+  (summary "In this course we will define rigorous mathematical models for computing on large datasets, cover main algorithmic techniques that have been developed for sublinear (e.g. faster than linear time) data processing. We will also discuss limitations inherent to computing with constrained resources.")
+  (content "The tentative list of topics is :
+Streaming
+: given a large dataset as a stream, how can we approximate its basic properties using a very small memory footprint? Examples that we will cover include statistical problems such as estimating the number of distinc elements in a stream of data items, finding heavy hitters, frequency moments, as well as kernel density estimation and approximating attention in the transformer architecture.
+Sketching
+: what can we learn about the input from a few carefully designed measurements (i.e. a 'sketch') of the input, or just a few samples of hte input? We will cover several results in sparse recovery and property testing that answer this question for a range of fundamental problems;
+Sublinear runtime
+: which problems admit solutions thatrun faster than it takes to read the entire input? We will cover sublinear time algorithms for graph processing problems, nearest neighbor search and sparse recovery;
+Communication
+: how can we design algorithms that have low communication requirements? We will discuss graph sketching, a recently developed approach for designing low communication algorithms for processing dynamically changing graphs, as well as other techniques.")
   (page sublinear-algorithms-CS-448))
 (course (code CS-450) (name "Algorithms II") (ects 8)
   (levels master) (seasons autumn)
   (plans (master IN "Domaine \"Algorithms & Theoretical Computer Science\" (ATCS)") (master SC "Groupe 1"))
   (slots (mon 13 15 lecture) (mon 15 17 exercises) (fri 13 15 lecture) (fri 15 16 exercises))
+  (exam written winter)
+  (assessment (homework) (midterm) (final))
+  (assessment-text "- homework
+- midterm
+- final exam")
+  (summary "A first graduate course in algorithms, this course assumes minimal background, but moves rapidly. The objective is to learn the main techniques of algorithm analysis and design, while building a repertory of basic algorithmic solutions to problems in many domains.")
+  (content "Algorithm analysis techniques: worst-case and amortized, average-case,  randomized, competitive, approximation. Basic algorithm design  techniques: greedy, iterative, incremental, divide-and-conquer, dynamic  programming, randomization, linear programming.  Examples from graph  theory, linear algebra, geometry, operations research, and finance.")
   (page algorithms-ii-CS-450))
 (course (code CS-451) (name "Distributed algorithms") (ects 8)
   (levels master) (seasons autumn)
   (plans (master IN "Domaine \"Distributed Computing\" (DC)") (master SC "Groupe 1"))
   (slots (mon 13 15 lecture) (mon 15 16 exercises) (tue 8 11 lab))
+  (exam written winter)
+  (assessment (final) (project))
+  (assessment-text "Final exam (theory)
+Project (practice)")
+  (summary "Computing is nowadays distributed over several machines, in a local IP-like network, a cloud or  a P2P network.  Failures are common and computations need to proceed despite partial failures of machines or communication links. This course will study the foundations of reliable distributed computing.")
+  (content "Reliable broadcast
+Causal Broadcast
+Total Order Broadcast
+Consensus
+Non-Blocking Atomic Commit
+Group Membership, View Synchrony
+Terminating Reliable Broadcast
+Shared Memory in Message Passing Systems
+Byzantine Fault Tolerance
+Self Stabilization
+Population protocols   (models of mobile networks)
+Bitcoin, Blockchain
+Distributed Machine Learning
+Gossip")
   (page distributed-algorithms-CS-451))
 (course (code CS-453) (name "Concurrent computing") (ects 6)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (slots (mon 8 10 lecture) (tue 13 14 exercises) (tue 14 16 lab))
+  (exam written winter)
+  (assessment (final) (project))
+  (assessment-text "Final exam (theory) and project (practice)")
+  (summary "With the advent of modern architectures, it becomes crucial to master the underlying algorithmics of concurrency. The objective of this course is to study the foundations of concurrent algorithms and in particular the techniques that enable the construction of robust such algorithms.")
+  (content "Model of a parallel system
+Multicore and multiprocessors architecture
+Processes and objects
+Safety and liveness
+Parallel programming
+Automatic parallelism
+Mutual exclusion and locks
+Non-blocking data structures
+Register Implementations
+Safe, regular and atomic registers
+Counters General and limited operations
+Atomic counters and snapshots
+Hierarchy of objects
+The FLP impossibility
+The consensus number
+Universal constructions
+Transactional memories
+Transactional algorithms
+Opacity and obstruction-freedom
+Anonymous computing
+Fault-tolerant shared-memory computing")
   (page concurrent-computing-CS-453))
 (course (code CS-455) (name "Topics in theoretical computer science") (ects 6)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (recommends (CS-250 MATH-232))
   (slots (fri 9 12 lecture) (fri 12 13 exercises))
+  (exam semester winter)
+  (assessment-text "Continuous control")
+  (summary "The students gain an in-depth knowledge of several current and emerging areas of theoretical computer science. The course familiarizes them with advanced techniques, and develops an understanding of fundamental questions that underlie some of the key problems of modern computer science.")
+  (content "This course develops a broad toolbox of techniques for designing and analysing algorithms for difficult combinatorial optimization problems. Rather than treating each technique in isolation, the course studies them through a common running example, set cover, making it possible to compare different algorithmic ideas, analyses, and guarantees within a clean and unified framework. Students will learn not only how these methods work, but also how to recognize when they are useful and how to transfer them to more complex problems.
+Topics may include greedy algorithms and charging arguments; local search and non-oblivious potential functions; linear-programming relaxations and integrality gaps; deterministic and randomized rounding, including threshold rounding and exponential-clock techniques; structural integrality results, such as total unimodularity and methods based on VC dimension; linear-programming duality; dual fitting, primal-dual algorithms, and complementary slackness; multiplicative-weights methods; and online algorithms in adversarial and random-order models.
+The course will also cover approximation-preserving reductions and hardness of approximation. In particular, we will introduce the PCP theorem and explain how PCP-based reductions are used to prove limits on the approximation guarantees achievable by polynomial-time algorithms.
+The emphasis is on the main ideas underlying each technique, on rigorous approximation and competitive guarantees, and on understanding the relationships between apparently different algorithmic approaches. Set cover serves as the principal running example, but the techniques are intended as reusable tools for a much wider range of optimization problems. The planned material follows the organization of the developing course monograph, including combinatorial algorithms, LP rounding, duality, online algorithms, and hardness of approximation.")
   (page topics-in-theoretical-computer-science-CS-455))
 (course (code CS-457) (name "Geometric computing") (ects 8)
   (levels master) (seasons autumn)
   (plans (master IN "Domaine \"Computer Graphics\" (CG)") (master SC "Groupe 2 : Options"))
   (recommends (CS-328))
   (slots (mon 15 16 exercises) (mon 16 17 lab) (fri 9 12 lecture))
+  (exam written winter)
+  (assessment (homework) (quiz) (final))
+  (assessment-text "homeworks, quizzes, final exam")
+  (summary "This course will cover mathematical concepts and efficient numerical methods for geometric computing. We will explore the beauty of geometry and develop algorithms to simulate and optimize 2D and 3D geometric models with an emphasis towards computational design for digital fabrication.")
+  (content "- Discrete geometric models for curves and surfaces
+- Notions of differential geometry
+- Forward and inverse design optimization methods
+- Shape Optimization
+- Overview of modern digital fabrication technology")
   (page geometric-computing-CS-457))
 (course (code CS-459) (name "Foundations of probabilistic proofs") (ects 6)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (not-given-in 2026)
   (recommends (CS-250) (CS-251))
+  (exam semester winter)
+  (assessment (participation) (homework) (project))
+  (assessment-text "- Class participation
+- Homeworks
+- Exam or project")
+  (summary "Probabilistic proof systems (eg PCPs and IPs) have had a tremendous impact on theoretical computer science, as well as on real-world secure systems. They underlie delegation of computation protocols and hardness of approximation. This course covers the foundations of probabilistic proof systems.")
+  (content "Proofs are at the foundations of mathematics, and verifying the correctness of a mathematical proof is a fundamental computational task. (The P versus NP problem, which deals precisely with the complexity of proof verification, is one of the most important open problems in all of mathematics.) The complexity-theoretic study of proof verification has led to new notions of mathematical proofs, such as Interactive Proofs, Probabilistically Checkable Proofs, and others.
+Probabilistic proofs are a powerful tool for proving hardness of approximation results, and are an essential building block to achieve delegation of computation (protocols that enable super fast verification of long computations, such as SNARKs). Via these applications, probabilistic proofs have had a tremendous impact on theoretical computer science and, more recently, are playing an exciting role in applied cryptography, computer security, and blockchain technology (e.g., they help secure billions of dollars in transactionds per day).
+This course provides an introduction to probabilistic proofs and the beautiful mathematics underlying them.
+Covered topics include arithmetization, the sumcheck protocol, zero knowledge, doubly-efficient interactive proofs, linearity testing, low-degree testing, proof composition, succinct verification, and more.
+This courses assumes basic familiarity with algorithms (asymptotic notation and analysis of algorithms), complexity theory (computation models and simple complexity classes), and some algebra (finite fields and their properties).")
   (page foundations-of-probabilistic-proofs-CS-459))
 (course (code CS-460) (name "Systems for data management and data science") (ects 8)
   (levels master) (seasons spring)
   (plans (master IN "Domaine \"Data management & Information Retrieval\" (DMIR)") (master SC "Groupe 2 : Options"))
   (requires (CS-107) (CS-214) (CS-300) (CS-202))
   (slots (mon 14 16 lecture) (mon 16 18 exercises) (tue 11 13 lab))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "The final grade is based entirely (100%) on the final written exam.
+The final exam will assess both the theoretical and practical aspects of the course. Questions similar in nature to the work carried out in the course projects/labs may account for up to the weighting previously allocated to the projects/labs in past editions of the course. The projects/labs themselves are not graded and do not contribute directly to the final grade.")
+  (summary "This is a course for students who want to understand modern large-scale data analysis systems and database systems. The course covers fundamental principles for understanding and building systems for managing and analyzing large amounts of data. It covers a wide range of topics and technologies.")
+  (content "Topics include large-scale data systems design and implementation, and specifically :
+Distributed data management systems
+Data management : locality, accesses, partitioning, replication
+Modern storage hierarchies
+Query optimization, database tuning
+Transaction management
+Data structures : File systems, Key-value stores, DBMS
+Consistency models
+Large-scale data analytics infrastructures
+Parallel Processing
+Data stream and graph processing
+Note that the topics listed are tentative and may be covered at different levels of depth. Material discussed in previous editions of the course provides an indication of what may be covered, but does not constitute a guarantee, as systems for systems for data management and data science, technologies, and practices continue to evolve rapidly. Active participation in class and completion of the course projects/labs are strongly recommended.")
   (page systems-for-data-management-and-data-science-CS-460))
 (course (code CS-461) (name "Foundation models and generative AI") (ects 6)
   (levels master) (seasons spring)
@@ -481,12 +1700,57 @@
   (not-given-in 2026)
   (requires (CS-233 CS-433))
   (recommends (EE-559) (CS-503) (CS-552))
+  (exam written summer)
+  (assessment (final 70) (homework 30))
+  (assessment-text "Exam (70%)
+Homeworks (30%)")
+  (summary "This course covers the principles, architectures, and applications of foundation models and generative AI, including generative methods, tokenization, multi-modal learning, adaptation, prompting, and their use in reasoning, decision-making, and scientific domains.")
+  (content "This course introduces the principles, methods, and applications of foundation models and generative AI, i.e., two areas that increasingly shape the frontiers of machine learning. Foundation models are large-scale models pretrained on broad and diverse data, capable of adapting to a wide range of downstream tasks across modalities. While not all foundation models are generative, many leverage generative modeling techniques, such as autoregressive prediction, variational inference, diffusion processes, and flow-based transformations, to learn expressive representations and enable open-ended generation.
+The course begins with the core generative model families, covering their objectives, mathematical foundations, and applications in language, vision, and scientific domains. It then transitions to the design and scaling of foundation models, focusing on tokenization across modalities, architectural choices, and training strategies. Students will explore multi-modal learning, prompting, adaptation (e.g. fine-tuning, test-time training), and the role of reinforcement learning in aligning model behavior with desired outcomes.
+Throughout, the course highlights how foundation models and generative AI increasingly intersect, particularly in the development of world models, where learned generative representations support simulation, planning, and decision-making.
+Through lectures, assignments, and hands-on exercises, students will gain both theoretical and practical understanding of the foundations, capabilities, and frontiers of generative and foundation models, and their growing impact across scientific and engineering domains.")
   (page foundation-models-and-generative-ai-CS-461))
 (course (code CS-462) (name "Programming language foundations") (ects 8)
   (levels master) (seasons autumn)
   (plans (master IN "Domaine \"Programming Language & Formal Methods\" (PLFM)"))
   (recommends (CS-214) (CS-320))
   (slots (mon 10 12 lecture) (mon 17 19 lab) (wed 13 14 lecture) (wed 14 16 exercises))
+  (exam written winter)
+  (assessment (homework 20) (project 20) (final 60))
+  (assessment-text "Programming assignments (20%)
+Course project (20%)
+Final exam (60%)")
+  (summary "This course provides an introduction to the theory of programming languages, with an emphasis on language design and formal semantics.")
+  (content "Students will learn how to formalize common programming constructs using operational, denotational, and axiomatic models; to prove properties about programs using language-based reasoning tools; and to apply these ideas in the design of a new domain-specific language.
+Note that the list of topics is tentative and different topics will be explored at different levels of detail. In class participation is strongly recommended.
+Introduction and Mathematical Preliminaries
+Coures overview and motivation; sets, relations, functions, induction, etc.
+Operational Semantics
+Large and small-step semantics; evaluation rules; proofs by induction.
+Denotational Semantics
+Relational models; fixpoints; relationship to operational semantics
+Axiomatic Semantics
+Partial and total correctness; Hoare logic; soundness and relative completeness
+Imperative Features
+Pointers and heaps; separation logic
+Lambda Calculus
+Syntax and semantics; substitution; encodings; fixed-point combinators
+Type Systems
+Typing rules; type soundness; normalization
+Polymorphism
+System F; type inference; relational parametricity
+Continuations
+Continuation-passing style; exceptions and control operators; compilation
+Effects
+Monads, effect handlers
+Relational Reasoning
+Program equivalence; algebraic methods; relational logics
+Concurrency
+Interleaving semantics; message-passing; bisimulation
+Domain-Specific Languages
+Case studes from selected domains (e.g., databases, graphics, networking, etc.)
+Victory Lap
+Project presentations; research in programming languages")
   (page programming-language-foundations-CS-462))
 (course (code CS-463) (name "Hardware-software co-design") (ects 6)
   (levels master) (seasons spring)
@@ -494,71 +1758,317 @@
   (requires (CS-173) (CS-200) (CS-320) (CS-214))
   (recommends (CS-470) (CS-420))
   (slots (tue 15 17 lecture) (tue 17 19 lab) (wed 9 11 lab))
+  (exam semester summer)
+  (assessment (homework) (essay) (presentation))
+  (assessment-text "Homework, written report (final project), presentation (final project)")
+  (summary "This course offers a deep dive into the architecture and programming of modern computing systems, moving beyond general-purpose CPUs to explore how hardware and software are co-designed for maximum efficiency.")
+  (content "Note :
+This is a hands-on, implementation-focused class where students will transition from theoretical performance modeling to programming specilized hardware.
+Serveral of the course block will be based on the textbook \"Efficient Processing of Deep Neural Networks (Synthesis Lectures on Computer Architecture)\" by Vivienne Sze & al.
+Tentative syllabus (up to reordering; a subset of bullet points within each block might be selected from year to year)
+Block 0 : Principles of Hardware-Software codesign :
+Speed of light, Roofline analysis, Arithmetic intensity
+Little's law
+Taxonomy of parallelisms
+Custom datatypes (dynamic range, precision, quantitative benefits of quantization)
+Block 1 : GPU
+Architecture (multi-level parallelism and integrated accelerators)
+GPU pseudo-ISAS (PTX)
+Compilation challenges
+Divergence
+Explicit management of memory hierarchy
+Practical GPU programming
+Kernel fusion (FlashAttention)
+Static dataflow graphs on a GPU
+Block 2 : Systolic Architectures
+Systolically computable functions (theory), space-time mapping
+GEMM : Input, Weight, Output stationary dataflows
+Architecture (0-D + 1-D + 2-D systolic units + data orchestrators)
+Kernel fusion on systolic architectures
+Low-level programming for a TPU-like machine
+Block 3 : Spatial architectures
+BSP paradigm
+Programming around the NoC
+Hypergraph partitioning
+Block 4 : Sparsity
+Sparse matrix multipliction, graph analytics, recommendation systems
+Metadata representation
+Memory amplification and sort reduce
+Historical dataflow machines and modern reincarnation
+Block 5 : Compilation challenges and techniques
+Domain space exploration : space of loop nest reordering \"Algorithm vs Mapping\"
+MILP for DSL compilers
+Simple DSL \"JIT\"s
+Egraphs
+Decoupled languages (Halide)
+Tiling languages (Triton, tilelang, cuTILE
+MLIR
+Note that topics are tentative and will be explored at different depths. In class participation is strongly recommended.")
   (page hardware-software-co-design-CS-463))
 (course (code CS-464) (name "Human-centered security and privacy") (ects 4)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options"))
   (slots (wed 9 11 lecture) (wed 14 16 exercises))
+  (exam written summer)
+  (assessment (quiz) (final))
+  (assessment-text "In-class quizzes
+Graded written exam")
+  (summary "Safeguarding security, privacy, and online safety are critical sociotechnical challenges that require integrating computing and social science. This course introduces fundamentals of human-centered computer security and privacy while drawing on novel research about emerging threats to online safety.")
+  (content "This course will investigate computer security and privacy from a human-centered perspective. Students will learn about core security and privacy technologies, societal and ethical challenges in online safety, and how to effectively study people's attitudes, opinions, and behaviors.
+Weeks 1-2: defintions of security, privacy, usability
+Weeks 3-5: usable authentification, privacy and online advertising; running and evaluating user studes
+Weeks 6-8: equity and inclusion in S&P; societal and ethical challenges in research
+Weeks 9-11: safety on social media, online threats; tools, interventions, and eduction
+Weeks 12-14: Emerging technologies, including smart devices, VR/MR, AI
+Note that topics are tentative and will be explored at different depths. In class participation is strongly recommended.")
   (page human-centered-security-and-privacy-CS-464))
 (course (code CS-470) (name "Advanced computer architecture") (ects 8)
   (levels master) (seasons spring)
   (plans (master IN "Domaine \"Computer Architecture & Integrated Systems\" (CAIS)") (master SC "Groupe 2 : Options"))
   (requires (CS-200))
   (slots (wed 13 16 lecture) (thu 11 13 lab))
+  (exam written summer)
+  (assessment (homework) (final))
+  (assessment-text "Homeworks
+Final exam")
+  (summary "This course explores techniques for exploiting instruction-level parallelism both statically and dynamically. It also addresses the generation of hardware accelerators from programming languages and investigates security issues related to microarchitectural features, including side-channel attacks.")
+  (content "Pushing processor performance to its limits:
+Principles of Instruction Level Parallelism (ILP)
+Register renaming techniques
+Prediction and speculation
+Simultaneous multithreading
+VLIW and compiler techniques for ILP
+Dynamic binary translation
+Domain specific architectures and accelerators:
+Specificities of embedded vs. general computing processors
+High-Level Synthesis and accelerators
+Hardware security:
+Information leakage through the microarchitecture
+Trusted Execution Environments
+Physical side-channel attacks")
   (page advanced-computer-architecture-CS-470))
 (course (code CS-471) (name "Advanced multiprocessor architecture") (ects 8)
   (levels master) (seasons autumn)
   (plans (master IN "Domaine \"Computer Architecture & Integrated Systems\" (CAIS)") (master SC "Groupe 2 : Options"))
   (slots (tue 10 12 lecture) (thu 10 12 lecture))
+  (exam semester winter)
+  (assessment (essay 20) (project 30) (midterm 20) (final 30))
+  (assessment-text "Homework (paper reviewing and write-up): 20%
+Research project (in group): 30%
+Midterm exam: 20%
+Final exam: 30%")
+  (summary "Multiprocessors are basic building blocks for all computer systems. This course covers the architecture and organization of modern multiprocessors, prevalent accelerators (e.g., GPU, TPU), and datacenters. It includes a research project on multiprocessors and post-Moore era datacenters.")
+  (content "Methodology, Metrics, and Evaluation
+Parallel Software Construction
+Cache Coherence
+Memory Ordering
+Manycore Caches
+GPUs and Multithreading
+Interconnects
+DRAM Caches
+Cloud Applications and Workloads
+Cloud-Native Servers
+Cloud-Native CPUs
+Cloud-Native Accelerators
+AI Accelerators
+Near-memory Computing
+Cloud-Native Memory
+Cloud-Native Network
+Sustainable Datacenter Architectures")
   (page advanced-multiprocessor-architecture-CS-471))
 (course (code CS-472) (name "Design technologies for integrated systems") (ects 4)
   (levels master minor) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (tue 8 10 lecture) (thu 10 12 lab))
+  (exam semester winter)
+  (assessment (project 30) (midterm 30) (final 40))
+  (assessment-text "Project 30%
+Midterm 30%
+Final 40%")
+  (summary "Hardware compilation is the process of transforming specialized hardware description languages into circuit descriptions, which are iteratively refined, detailed and optimized.  The course  presents algorithms, tools and methods for hardware compilation and logic synthesis.")
+  (content "The course will present the most outstanding features of hardware  compilation, as well as the techniques for optimizing logic  representations and networks. The course gives a novel, uptodate view of  digital circuit design. Practical sessions and the projecct will teach students the use  of current design tools. The course will give first an overview of synthesis flows for digital circuits and then delve into synthesis and optimization algorithms. Topics will include:1)	Modeling languages and specification  formalisms;2)	High-level synthesis and optimization methods (scheduling,  binding, data-path and control synthesis);3)	Representation and  optimization of combinational logic functions (encoding problems, binary  decision diagrams);4)	Representation and optimization of multiple-level  networks (algebraic and Boolean methods, \"don't care\" set computation,  timing verification and optimization);5)	Modeling and optimization of  sequential functions and networks (retiming);6)	Semicustom libraries and  library binding.")
   (page design-technologies-for-integrated-systems-CS-472))
 (course (code CS-473) (name "System programming for Systems-on-chip") (ects 6)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (recommends (CS-200))
   (slots (tue 12 14 lecture) (tue 14 16 exercises))
+  (exam semester winter)
+  (assessment (essay 50) (final 50))
+  (assessment-text "Lab reports : 50%
+Final written exam : 50%")
+  (summary "To efficiently program embedded systems an understanding of their architectures is required. After following this course students will be able to take an existing SoC, understand its architecture, and efficiently program it.")
+  (content "Hardware elements found in embedded systems:
+Flash, tightly couples memories, SDRAM, DDR.
+IO-interfaces and protocols (RS232, I2C, I2S, SPI).
+Bus architectures.
+Architecture imposed restrictions:
+Memory map and memory holes.
+Cached and non-cached regions.
+Interrupt latencies, bus latencies, task-switch latencies.
+Software techniques:
+BIOS/firmware
+DMA and computation/data-transfer overlaps
+Hot-spot detection and hardware/software profiling")
   (page system-programming-for-systems-on-chip-CS-473))
 (course (code CS-476) (name "Embedded system design") (ects 6)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
-  (requires (CS-200))
   (recommends (CS-200))
   (slots (tue 11 13 lecture) (tue 13 15 lab))
+  (exam semester summer)
+  (assessment (essay 50) (project 50))
+  (assessment-text "Lab reports : 50%
+Final mini-project : 50%")
+  (summary "Hardware-software co-design is a well known concept in embedded system design.It is also a concept required in designing FPGA-accelerators in data-centers.This course teaches how to transform algorithms in smart hardware-software solutions.")
+  (content "High-level architectures:
+FIFO's, LIFO's, ring-buffers, and ping-pong buffers.
+FSM-D (finite state machine data-path) structures.
+Stream processing.
+Acceleration methods:
+Custom instruction set extensions.
+Hardware accelerators
+Compiler optimizations.
+Implementation methods:
+Hardware-software co-design.
+Timing closure.
+Virtual prototyping.
+Bare metal versus usage of an RTOS.")
   (page embedded-system-design-CS-476))
 (course (code CS-477) (name "Advanced operating systems") (ects 6)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (requires (CS-200) (CS-202 COM-208 CS-323) (CS-214 CS-210) (CS-300 CS-322))
   (slots (tue 13 15 lecture) (tue 15 16 exercises) (wed 14 16 lab))
+  (exam semester winter)
+  (assessment (lab) (project) (quiz))
+  (assessment-text "Labs
+Project
+Quiz")
+  (summary "This course teaches the design and implementation of modern operating systems through the lens of the Linux kernel. Using an extensive hands-on approach, students study how classical OS principles are realized in a production kernel and explore new design ideas proposed over the past two decades.")
+  (content "OS architecture: kernel design space, isolation, and the system call interface
+Kernel data structures and debugging
+Concurrency and synchronization: locking, lock-free data structures, and multicore scalability
+Process management and scheduling
+Interrupts and kernel execution contexts
+Memory management: address spaces, virtual memory, and memory allocation
+Storage: VFS, page cache, file systems, and the block layer
+Virtualization
+OS security: data security, integrity, and authentication
+Note that topics are tentative and will be explored at different depths. Material discussed in previous years is an indication of what may be covered, but not a guarantee, as operating systems remain a fast-moving target. In-class participation is strongly recommended.")
   (page advanced-operating-systems-CS-477))
 (course (code CS-479) (name "Brain-style learning in neural networks") (ects 6)
   (levels master minor) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (tue 11 13 lecture) (tue 14 15 exercises) (tue 15 16 lab))
+  (exam oral summer)
+  (assessment (oral) (essay))
+  (assessment-text "Oral exam plus miniproject. If more than 32 students participate, the oral exam is replaced by a written exam. The oral exam consists of paper presentation (12 min) followed by questions to the paper and contents of class (12 min).")
+  (summary "Full title : Brain-style learning in Neural Networks: Learning algorithms of the brain. Biological brains show powerful learning without BackProp, how? By a smart combination of Reinforcement Learning and Self-supervised learning with local learning rules at the connections (synapses).")
+  (content "- Why BackProp is biologically not plausible. Two-factor and three-factor rules in biology and neuromorphic hardware (Synaptic Plasticity/Biology)
+- Three-factor rules for reward-based learning (Reinforcement Learning 1)
+- Policy gradient (Reinforcement Learning 3)
+- Actor-critic networks (Reinforcement Learning 4)
+- Reinforcement learning in the brain (Reinforcement Learning 5)
+- Hebbian two-factor rules and Independent Component Analysis (Self-supervised Learning 1)
+- Two-factor rules for clustering and competitive learning (Self-supervised Learning 2)
+- Learning of representations in multi-layer networks (Self-supervised Learning 3)
+- Learning to find a goal: a bio-plausible model with place cells and rewards (Applications 1)
+- Learning by suprise and novelty: exploration and changing environments (Application 2)
+- Surprise and novelty in changing environments (Application 3)
+- Neuromorphic hardware and in-memory computing (Application 4)")
   (page brain-style-learning-in-neural-networks-CS-479))
 (course (code CS-486) (name "Interaction design") (ects 6)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (not-given-in 2026)
+  (exam semester summer)
+  (assessment (homework) (project))
+  (assessment-text "Open-book exercises (done in class, open notes, open book) - individual performance
+Individual engagement in group activities such as user interviews - individual performance
+Project - group performance")
+  (summary "This course focuses on goal-directed design and interaction design, two subjects treated in depth in the Cooper book (see reference below). To practice these two methods, we propose a design challenge, which is further divided into mini-projects evenly spaced throughout the semester.")
+  (content "Design methods for HCI
+What is HCI: its aims and goals
+Design thinking
+Goal-directed Design
+Mental model and different types of users
+Qualitative research and user interviews
+User modeling: persona and empathy diagram
+Scenarios, requirements and framework design
+Visual design
+Information Visualization design
+Basic prototyping methods for HCI
+Storyboarding
+Context scenario
+Interactive prototype
+Video prototype
+Human computer interaction evaluation methods
+Cognitive walkthrough
+Heuristic evaluation
+Evaluation with users")
   (page interaction-design-CS-486))
 (course (code CS-489) (name "Experience design") (ects 6)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (slots (fri 13 15 lecture) (fri 15 19 lab))
+  (exam semester winter)
+  (assessment (project) (oral))
+  (assessment-text "Grading will be based upon the quality of the projects in the  preliminary workshops, intermediary reviews and in the final  review. Projects will be reviewed and assessed based on their  conceptual strength, the coherence of their translation into prototypes,  their narrative clarity and experiential power, and the persuasiveness  of their communication, both orally and through the presented artifacts.")
+  (summary "As we move towards an AI economy, the success of new products, systems and services depend increasingly on the excellence of personal experience. This course introduces students to the notion and practice of experience design following a hands-on, studio-based approach.")
+  (content "Experience design in practice encompasses the collection, analysis  and design of users experiences based on a deep understanding of the  context concerned. We will examine these processes using a series of  mini-workshops, to rapidly iterate on multiple design experience  options. The goal is to create a meaningful, interactive, data-driven  (and possibly AI-assisted) digital interface and physical prototypes for  new experiences.
+We explore questions at the intersection of  physical and digital architecture through an experience design approach,  involving: (1) a mapping of the social dynamics surrounding an  experience; (2) a critical analysis of the geographical and temporal  flows (experience journeys); and (3) a detailed evaluation of the  experience touch points. Based on this experience diagnosis, we propose  alternative designs of experience blueprints that combine physical and  digital touch points which in turn will constitute the elements of  future typologies.
+Our particular focus will be on information  intensive typologies in the contemporary city, such as museums,  libraries, airports, banks, boutiques, governments, universities, hospitals and homes.  Each year, we will investigate a different typology. Digital interfaces  and augmented artifacts will be considered as possible alternatives to  reconfigure the senses of perception, redistribute time, and  reorchestrate the configuration of social, emotional and spatial  experiences.
+The seminar will combine students from both IC and ENAC to work together in a real interdisciplinary process.")
   (page experience-design-CS-489))
 (course (code CS-498) (name "Research project in Computer Science II") (ects 12)
   (levels master) (seasons autumn spring)
   (plans (master IN "Bloc \"Projets et SHS\""))
+  (exam semester winter)
+  (assessment (essay) (presentation))
+  (assessment-text "Autumn : The written report must be submitted to the laboratory no later than the Friday of the second week after the end of the classes.
+Spring : The written report must be submitted to the laboratory no later than the Friday of the first week after the end of the classes.
+The oral presentation is organized by the laboratory.")
+  (summary "Individual research during the semester under the guidance of a professor or an assistant.")
+  (content "Subject to be chosen among the themes proposed on the web site :
+Projects by laboratory")
   (page research-project-in-computer-science-ii-CS-498))
 (course (code CS-500) (name "AI product management") (ects 6)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (requires (CS-233) (CS-433))
   (slots (thu 14 15 lecture) (thu 15 16 exercises) (thu 16 17 lecture) (thu 17 18 exercises))
+  (exam semester winter)
+  (assessment (other 100))
+  (assessment-text "Continuous evaluation of case reports, proejcts, individual and group presentations, class discussions, during the semester. More precisely :
+25%
+Weekly in-class work and engagement
+45%
+Class assignments, presentations, projects, and case reports
+30%
+Final (final report and presentation and understanding of the case)")
+  (summary "The course focuses on the development of real-word AI products. It is intended for students who have acquired a theoretical background in AI/ML and are interested in applying that toward developing AI products.")
+  (content "AI is set to transform several industry sectors, and there is high demand for AI product managers. AI Product Management (AIPM) is a complex role that requires an understanding of both AI and product management. This course will enable students to identify opportunities for developing new AI products, understand when they should use AI in an existing product, manage the development of AI products, and launch and deliver AI products successfully. The lectures will introduce general product management to the students, and the guest lectures, by leading figures in AI industries, explain how the general product management skills are applied to the development and delivery of AI products.
+Module 1: Introduction to AI Product Management (AIPM)
+The rise of AIPM: what is it and why are AI product managers becoming essential?
+Core challenges: What makes AIPM uniquely complex?
+Success in AIPM: What defines a successful AI product/project?
+Module 2: AI Product Discovery
+Identify the problem clearly: Understand customer needs, user profiles, value proposition, and competitor landscape.
+Address critical risks early: Analyze and test risks related to value, usability, feasibility, and viability.
+Build and test the right MVP: Identify the problem, prioritize assumptions, set success criteria, choose MVP type, deliver, and iterate.
+Refining AI Product Strategy: Use insights from discovery to re-shape the vision, startegy, define the roadmap, and document the product journey (PRD).
+Module 3: AI Product Development
+Master agile and iterative development
+Align design, testing, and development of AI systems
+Manage data readiness and feasibility
+Foster team dynamics and ethical development practices
+Communicate effectively with stakeholders
+Module 4: AI Product Delivery
+Planning and executing a successful AI product launch
+Market AI capabilities effectively
+Ensure monitoring, user adoption, and continuous improvement
+Address governance, trust, and responsible AI")
   (page ai-product-management-CS-500))
 (course (code CS-502) (name "Deep learning in biomedicine") (ects 6)
   (levels master minor) (seasons spring)
@@ -566,6 +2076,13 @@
   (requires (CS-433))
   (recommends (CS-233))
   (slots (tue 9 11 lecture) (fri 8 10 exercises) (fri 10 11 lab))
+  (exam semester summer)
+  (assessment (quiz) (project) (final))
+  (assessment-text "In-class quizzes during the semester
+Project
+Final exam")
+  (summary "Deep learning offers potential to transform biomedical research. In this course, we will cover recent deep learning methods and learn how to apply these methods to problems in biomedical domain.")
+  (content "The goal of this course is to cover recent deep learning methods and demonstrate how they can be applied to biomedical data. The course will cover ongoing advances in deep learning research for different input data types (e.g., convolutional neural networks for images, graph convolutional neural networks for graph-structured data, transformers for sequence data). We will start with a standard supervised learning setting and then cover ongoing developments in unsupervised learning, transfer learning and building foundation models. Here, we will discuss specific challenges in adapting these paradigms to different varieties of biomedical data (e.g., genomics, transcriptomics, proteomics, medical image processing). Additionally, we will cover LLM-based agentic systems that can interact with data to automate biomedical research. We will cover and discuss recent papers from the literature that apply these methods to problems in biomedicine. Note that topics are tentative and will be explored at different depths. Material discussed in previous years is an indication of what may be covered but not a guarantee as the AI field is moving fast. In class participation is strongly recommended.")
   (page deep-learning-in-biomedicine-CS-502))
 (course (code CS-503) (name "Visual intelligence") (ects 6)
   (levels master minor) (seasons spring)
@@ -573,6 +2090,22 @@
   (requires (CS-233 CS-433) (CS-456 EE-559))
   (recommends (CS-442))
   (slots (tue 13 14 exercises) (tue 14 15 lab) (wed 14 16 lecture))
+  (exam semester summer)
+  (assessment (project 60) (homework 40))
+  (assessment-text "Project (60%) [distributed over the project proposal, milestone reports, final report and presentation]
+Homeworks (40%)")
+  (summary "This course covers both classic concepts and recent advances in computer vision and machine learning â with a primary focus on embodied intelligence and multimodal learning.")
+  (content "Perception is the capability of inferring the properties of  the external world merely from a sensed signal, for example, the light reflected off objects. This is done beautifully well by simple (e.g., mosquitoes) or  complex (e.g., humans) biological organisms. They can see and understand the complex environment around them and act accordingly -- all done in an efficient and astonishingly robust way. Despite remarkable progress in replicating this capability in machines, a large gap between current systems and sophisticated perceptual capabilities, such as those exhibited by  animals, remains.
+The goal of this course is to discuss what is possible today in this context in computer vision and artificial intelligence and what is not
+.  We will overview the basic concepts and recent advances in computer vision, multimodal learning, active perception, and machine learning more generally. For inspiration regarding the  missing capabilities and how to approach them, we will turn to visual  perception in biological organisms.
+The course includes lectures, homework, and projects. There will be a heavy emphasis on the projects and hands-on experience
+.  The homework tasks will focus on key tools and concepts in ML,  for example, Transformers, LLMs, and multimodal foundation models.
+The course project will be centered around designing, implementing, and testing a solution to a (preferably  open) problem pertinent to visual perception. The students are  encouraged to work in groups, propose a project that interests them, and  pursue ambitious yet feasible goals. The course staff will provide  support throughout the semester on the projects. In the lectures, the  students will learn about the principles of computer vision and  multimodal learning, their current limits, and visual perception in  humans and animals, which will help with formulating their course  projects. In particular, the lectures will discuss the following:
+An overview of basic computer vision concepts: classification,  detection, grouping, image transformations, optical flow, 3D from X,  etc., and recent neural network architectures, such as Transformers.
+Psychology/physiology of the visual system.
+Multimodal leanring and multimodal foundation models.
+Perception-action loop: active perception and embodied vision.
+The course interests master's/PhD students interested  in research in computer vision, machine learning, and perceptual  robotics, as well as senior undergraduate students interested in  understanding state of the art in these topics.")
   (page visual-intelligence-CS-503))
 (course (code CS-510) (name "Topics in software security") (ects 3)
   (levels master) (seasons autumn)
@@ -581,6 +2114,17 @@
   (biennial (not-given-in 2026))
   (requires (COM-301) (CS-323))
   (recommends (COM-402) (CS-412))
+  (exam semester winter)
+  (assessment (presentation) (participation))
+  (assessment-text "Presentation
+Summary/review
+Class participation")
+  (summary "Memory corruption and type safety flaws dominate the threat landscape. We will approach current research from three dimensions: sanitization (finding flaws through runtime monitors); fuzzing (testing software automatically); and mitigation (protecting software at runtime).")
+  (content "Unsafe languages like C/C++ are widely used for their great promise of performance. Unfortunately, these languages are prone to a large set of different types of memory and type errors that allow the exploitation of several attack vectors such as code reuse, privilege escalation, or information leaks.
+On a high level memory and type safety (and type safety) would solve all these problems. Safe languages can (somewhat) cheaply enforce these properties.
+Unfortunately, these guarantees come at a high cost if retrofitted onto existing languages.
+When working with unsafe languages, three fundamental approaches exist to protect against software flaws: formal verification (proving the absence of bugs), software testing (finding bugs), and mitigation (protecting against the exploitation of bugs). In this seminar, we will primarily focus on the latter two approaches. Formal verification, while giving strong guarantees, struggles to scale to large software.
+This seminar explores three areas: the understanding of attack vectors,approaches to software testing, and mitigation strategies. First you need to understand what kind of software flaws exist in low level software and how those flaws can be exploited.")
   (page topics-in-software-security-CS-510))
 (course (code CS-522) (name "Principles of computer systems") (ects 8)
   (levels master) (seasons autumn)
@@ -588,6 +2132,23 @@
   (requires (CS-202) (CS-300) (CS-302))
   (recommends (CS-470) (CS-471) (CS-477) (COM-407) (CS-438) (CS-453) (CS-420))
   (slots (tue 11 13 lecture) (fri 11 13 lecture))
+  (exam semester winter)
+  (assessment (final))
+  (assessment-text "During the semester (continuous control)
+Final grade is based on specific assignments and quizzes/exam(s)")
+  (summary "This advanced graduate course teaches the key design principles underlying successful computer and communication systems, and shows how to solve real problems with ideas, techniques, and algorithms from operating systems, networks, databases, programming languages, and computer architecture.")
+  (content "A modern computer system spans many layers: applications, libraries, operating systems, networks, and hardware devices. Building a good system entails making the right trade-offs (e.g., between performance, durability, and correctness) and understanding emergent behaviors. Great system designers make these trade-offs in a principled fashion, whereas average ones make them by trial-and-error. In this course, we develop a principled framework for computer system design, covering the following topics:
+Modularity and abstraction
+Names
+Layers
+Indirection and virtualization
+Redundancy and fault tolerance
+Replication and consistency
+Laziness and speculation
+Locality and caching
+Hardware/software co-design
+Client/server architectures
+Transactional building blocks")
   (page principles-of-computer-systems-CS-522))
 (course (code CS-523) (name "Advanced topics on privacy enhancing technologies") (ects 8)
   (levels master) (seasons spring)
@@ -595,73 +2156,275 @@
   (requires (COM-301) (COM-402))
   (recommends (COM-401))
   (slots (thu 8 11 lecture) (fri 10 11 exercises) (fri 11 13 lab))
+  (exam written summer)
+  (assessment (project) (midterm) (final))
+  (assessment-text "Projects
+Midterm
+Final exam")
+  (summary "This advanced course will provide students with the knowledge to tackle the design of privacy-preserving ICT systems. Students will learn about existing technologies to prect privacy, and how to evaluate the protection they provide.")
+  (content "The course will cover the following topics :
+- Privacy definitions and concepts
+-  Privacy-preserving cryptographics solutions : anonymous credentials,  zero-knowledge proofs, secure multi-party computation, homomorphic  encryption, Private information retrieval (PIR), Oblivious RAM (ORAM)
+- Anonymization and data hiding : generalization, differential privacy, etc
+- Machine learning and privacy
+- Protection of metadata : anonymous communications systems, location privacy, censorpship resistance
+- Online tracking and countermeasures
+- Privacy engineering : design and evaluation (evaluation metrics and notions)
+- Legal aspects of privacy")
   (page advanced-topics-on-privacy-enhancing-technologies-CS-523))
 (course (code CS-524) (name "Computational complexity") (ects 6)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (recommends (CS-251) (CS-250))
   (slots (thu 15 17 lecture) (thu 17 19 exercises))
+  (exam semester winter)
+  (assessment (homework) (final))
+  (assessment-text "Three homeworks and final exam")
+  (summary "In computational complexity we study the computational resources needed to solve problems and understand the relation between different types of computation.
+This course advances the students knowledge of computational complexity, and develop an understanding of fundamental open questions.")
+  (content "Complexity classes (time, space, nondeterminism)
+Space complexity (Logspace, L vs NL)
+Boolean circuits and nonuniform computation
+Power of randomness
+Lower bounds for concrete models of computation: Decision trees, communication protocols, propositional proofs.")
   (page computational-complexity-CS-524))
 (course (code CS-526) (name "Learning theory") (ects 6)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (not-given-in 2026)
   (recommends (CS-250))
+  (exam written summer)
+  (assessment (final) (homework))
+  (assessment-text "Final exam and graded homeworks")
+  (summary "Machine learning and data analysis are becoming increasingly central in many sciences and applications. This course concentrates on the theoretical underpinnings of machine learning.")
+  (content "Basics : statistical learning framework, Probably Approximately  Correct (PAC) learning, learning with a finite number of classes,  Vapnik-Chervonenkis (VC).
+Bias-variance tradeoff and modern double descent phenomena.
+Stochastic gradient descent, modern aspects: mean field approach, neural tangent kernel.
+Diffusion methods.
+Tensor decompositions and factorization, Jenrich's tehorem, Alternating least squares, Tucker decompositions. Applications: e.g. Learning mixture models, topic modeling.")
   (page learning-theory-CS-526))
 (course (code CS-550) (name "Formal verification") (ects 8)
   (levels master) (seasons autumn)
   (plans (master IN "Domaine \"Programming Language & Formal Methods\" (PLFM)") (master SC "Groupe 2 : Options"))
   (recommends (CS-320))
   (slots (thu 15 17 lecture) (thu 17 19 exercises) (fri 13 15 lab))
+  (exam semester winter)
+  (assessment (final))
+  (assessment-text "The grade is based on the the exams carried out during the semester.")
+  (summary "We introduce formal verification as an approach for developing highly reliable systems. Formal verification finds proofs that computer systems work under all relevant scenarios. We will learn how to use formal verification tools and explain the theory and the practice behind them.")
+  (content "Tools used may include some of these: Stainless ( https://github.com/epfl-lara/stainless ), Lisa ( https://github.com/epfl-lara/lisa ) and Lean ( https://lean-lang.org/ ). Examinations may take place throughout the weeks during the entire semester, which may require substantial presence to pass the course.
+Topics may include (among others) some of the following:
+Methodology of Formal   Verification
+Review of Sets, Relations, Propositional and First-Order Logic
+Completeness and Semi-Decidability  for First-Order Logic Proof Systems
+State Machines. Transition Formulas. Traces. Strongest Postconditions and Weakest Preconditions.
+Hoare Logic. Inductive Invariants. Well-Founded Relations and Termination Measures
+Interactive Theorem Provers (Proof Assistants) such as Lisa and Lean
+SAT Solvers and Bounded Model Checking
+Loop Invariants. Hoare Logic. Statically Checked Function Contracts. Relational Semantics and Fixed-Point Semantics
+Symbolic Execution. Satisfiability Modulo Theories
+Abstract Interpretation")
   (page formal-verification-CS-550))
 (course (code CS-552) (name "Modern natural language processing") (ects 8)
   (levels master) (seasons spring)
   (plans (master IN "Domaine \"Natural Language Processing\" (NLP)") (master SC "Groupe 2 : Options"))
   (recommends (CS-233a CS-233b) (CS-433))
   (slots (wed 11 13 lecture) (wed 13 14 exercises) (thu 13 14 lecture) (thu 14 16 lab))
+  (exam written summer)
+  (assessment (midterm 30) (project 30) (final 40))
+  (assessment-text "Midterm : 30%
+Final Project : 30%
+Final Exam : 40%")
+  (summary "Natural language processing is ubiquitous in modern intelligent technologies, serving as a foundation for language translators, virtual assistants, search engines, and many more. In this course, students will learn algorithmic tools for tackling problems in modern NLP.")
+  (content "This course includes lectures, exercises, a midterm exam, and a project. In lectures, we will cover the foundations of modern methods for natural language processing, such as word embeddings, recurrent neural networks, transformers, pretraining. We will also cover issues with these state-of-the-art approaches (such as robustness, interpretability, sensitivity), identify their failure modes in different applications, and discuss analysis and mitigation techniques for these issues.
+In the midterm, students will be evaluated on their ability to apply methods learned in class on closed-form problems developed by the course staff. In their project, students will be expected to apply techniques learned in lecture to a problem of the course staff's choosing. They will formulate the problem, propose a suitable evaluation to measure their progress, train a model to solve the task, and provide analysis of the strengths and weaknesses of their method.
+This course is of interest to MS / PhD student interested in modern methods and issues in natural language processing, both from a research and applied perspective.")
   (page modern-natural-language-processing-CS-552))
 (course (code CS-595) (name "Internship credited with Master Project (master in Computer Science)") (ects 0)
   (levels master) (seasons autumn spring)
   (plans (master IN "Projet de Master"))
+  (exam semester winter)
+  (assessment (project))
+  (assessment-text "- Short internship (8 weeks) : electronical evaluation at the end of the internship
+- Long internship (6 months) : electronical evaluation at the end of the internship
+- Master's project in the industry : see the master's project course book")
+  (summary "The engineering internship is an integral part of the curriculum for master's  students. They join companies in Switzerland or abroad to carry out an internship or their master's project in a field of activity where the skils of the future engineer are highlighted.")
+  (content "Internships are an important experience for students enabling them to achieve the following goals :
+- Immerse themselves in the professional world
+- Highlight the importance of teamwork
+- Considere the imperatives of a company in its processes
+- Put into practice the knowledge acquired from the study plan
+3 types of internships are available within the Master’s program:
+- 8 weeks internship during the summer only
+- 6 months (long) internship : The student is on leave for one semester
+- Master’s project in the industry (25 weeks)")
   (page internship-credited-with-master-project-master-in-computer-science-CS-595))
 (course (code CS-596) (name "Optional research project in computer science II") (ects 8)
   (levels master) (seasons autumn spring)
   (plans (master IN "Groupe 2 : Options"))
+  (exam semester winter)
+  (assessment (essay) (presentation))
+  (assessment-text "Automn : The written report must be submitted to the laboratory no later than the Friday of the second week after the end of classes.
+Spring : The written report must be submitted to the laboratory no later than the Friday of the first week after the end of classes.
+The oral presentation is organized by the laboratory.")
+  (summary "Individual research during the semester under the guidance of a professor or an assistant.")
+  (content "Supervisor and subject to be chosen among the themes proposed on the web site :
+Projects by laboratory")
   (page optional-research-project-in-computer-science-ii-CS-596))
 (course (code CS-599) (name "Master project in Computer Science") (ects 30)
   (levels master) (seasons autumn spring)
   (plans (master IN "Projet de Master"))
+  (exam oral winter)
+  (assessment (essay) (presentation))
+  (assessment-text "Written report and oral presentation")
+  (summary "The student carries out an academic or industrial master's project. The student will use the required skills and knowledge to accomplish an independent Master in Computer Science.")
+  (content "The Master's project gives the student's the opportunity to carry out theoretical and practical work out of academic or industrial scope registered in a broad field of knowledge of the engineer in Computer Science acquired during his years of study. Each project is carried out under the supervisor of a professor from the Computer and Communication School.")
   (page master-project-in-computer-science-CS-599))
 (course (code DH-415) (name "Ethics and law of AI") (ects 4)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options") (master NX "Groupe 4"))
   (slots (tue 11 13 lecture) (tue 13 15 lab))
+  (exam semester winter)
+  (assessment (final 100))
+  (assessment-text "Students will be assessed in the following way :
+- Mid-term: students will have to answer 2 exam-style questions during class (compulsory, no grading)
+- Open book written exam during the term (100% of the grade)")
+  (summary "This master course enables students to sharpen their proficiency in tackling ethical and legal challenges linked to Artificial Intelligence (AI). Students acquire the competence to define AI and identify ethical and legal questions linked to its conception and increased use in society.")
+  (content "AI is used as shortcut-concept to identify a number of computational systems producing intelligent behavior, i.e., complex behavior conducive to reaching goals. AI systems are increasingly used across society. They raise conceptual issues (how to define AI?), technological-ethical issues (how should AI systems be conceived?), legal issues (how to define the responsibility when using an AI system? how to regulate AI?) and social-political issues (which justice questions does the deployment of AI raise?)
+The following issues will be dealt with:
+- What is ethics?
+- What is an AI system?
+- Who is responsible for the actions of an AI system?
+- What are the most pressing ethical questions in the phase of conception of AI systems?
+- How should we design AI system in order to overcome ethical-legal challenges?
+- Should we regulate AI?
+- How should we address the consequences of the wide deployment of AI systems?")
   (page ethics-and-law-of-ai-DH-415))
 (course (code EE-200) (name "Electromagnétisme I : lignes et ondes") (ects 3)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (requires (EE-100))
   (slots (fri 9 11 lecture) (fri 11 12 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Examen écrit.")
+  (summary "Le signal électrique est un vecteur essentiel pour la transmission d'information et d'énergie. En haute fréquence elle se manifeste comme un signal électromagnétique dont l'étude demande le développement de modèles physiques et mathématiques spécifiques basés sur les équations d'onde.")
+  (content "1) Composants électroniques localisés ou distribués
+Limites de la théorie des circuits localisés
+Temps de montée et temps de propagation
+Période et temps de propagation
+Taille du composant et longueur d¿onde
+Les différents types de composants électroniques
+2) Théorie des lignes de transmission : domaine temporel
+Discussion heuristique
+Equations de base et solutions
+Réflexions aux discontinuités
+Terminaisons résistives
+Terminaisons réactives
+Terminaisons non linéaires : diagramme de Bergeron
+Application : réflectométrie en domaine temporel
+Paramètres des lignes de transmissions courantes
+3) Théorie des lignes de transmission : domaine fréquentiel
+Ondes monochromatiques et phaseurs complexes
+Lignes terminées par un court-circuit ou un circuit ouvert
+Lignes terminées par une impédance arbitraire
+Flux de puissance sur une ligne de transmission
+Adaptation d'impédance
+Abaque de Smith
+Effet des pertes et absorption
+Systèmes à deux ports : paramètres S, Z, et M")
   (page electromagnetisme-i-lignes-et-ondes-EE-200))
 (course (code EE-201) (name "Electromagnétisme II : calcul des champs") (ects 3)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (slots (mon 15 17 lecture) (mon 17 18 exercises))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "Examen écrit.")
+  (summary "Ce cours traite de l'électromagnétisme dans le vide et dans les milieux continus. A partir des principes fondamentaux de l'électromagnétisme, on établit les méthodes de résolution des équations de Maxwell dans le vide et dans des milieux matériels complexes.")
+  (content "1) Rappels d'analyse vectorielle
+Champs vectoriels et champ scalaires
+Systèmes de coordonnées
+Gradient, divergence et rotationnel
+2) Théorie du champ électromagnétique
+Principes fondamentaux
+: Équations de Maxwell, Conservation de la charge, Champs monochromatiques, Relations constitutives, Conditions aux limites
+Théorèmes fondamentaux
+: Théorème de Poynting, Dualité électromagnétique, Unicité du champ, Réciprocité de Lorentz
+3) Ondes planes monochromatiques
+Relation de dispersion
+Polarisation
+Conducteurs et effet de peau
+Coefficients de Fresnel
+Théorie des lignes de transmission
+4) Rayonnement en espace libre
+Solution exacte
+: Potentiel vecteur et potentiel scalaire, Jauge de Lorentz, Fonction de Green, Dipôle infinitésimal
+Solution en champ lointain
+Méthode des images
+Principe d'équivalence de Huygens
+Limite de diffraction
+5) Milieux dispersifs (si le temps le permet)
+Matériaux plasmoniques : modèle de Drude
+Relations de Kramers-Kronig")
   (page electromagnetisme-ii-calcul-des-champs-EE-201))
 (course (code EE-202b) (name "Electronique I") (ects 4)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (slots (fri 8 10 lecture) (fri 15 16 exercises))
+  (exam semester winter)
+  (assessment (quiz) (final))
+  (assessment-text "Plusieurs quiz répartis sur le semestre et au moins un travail écrit.")
+  (summary "Découvrir le monde de l'électronique depuis les lois fondamentales des composants discrets linéaires et non linéaires. Les circuits obtenus avec des assemblages de composants nécessitent de nombreuses techniques de modélisation et d'analyse ainsi que des vérification exploitant un simulateur")
+  (content "Cours
+Composants passifs linéaires
+Techniques de résolution de circuits linéaires
+Les diodes
+introduction aux transistors
+Techniques de modélisation des composants non linéaires
+Simulation électronique
+Exercices
+L'étudiant appliquera les nombreuses méthodes vues en cours pour résoudre des exercices pratiques qui pourront être vérifiés avec la simulation.")
   (page electronique-i-EE-202-B))
 (course (code EE-203b) (name "Electronique II (pour IC)") (ects 4)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (slots (fri 11 13 lecture) (fri 16 18 exercises))
+  (exam semester winter)
+  (assessment (project) (oral))
+  (assessment-text "Projet à rendre avant le vacances de Noël et examination orale en janvier.
+Le projet est divisé en trois parties:
+dépannage d'un circuit volontairement défaillant
+analyse d'un circuit complexe
+conception d'une fonction électronique de haut niveau")
+  (summary "Maîtriser des blocs fonctionnels nécessitant un plus haut niveau d'abstraction. Réalisation de fonctions électroniques de haut niveau exploitant les amplificateurs opérationnels.")
+  (content "Cours
+Modèles d'amplificateurs
+Bande passante des amplificateurs
+Familles logiques
+l'amplificateur opérationnel en réaction négative
+l'amplificateur opérationnel en réaction positive
+les filtres actifs d'ordre N
+l'amplificateur opérationnel et ses imperfections
+les bascules
+Conversion AN et NA
+Exercices
+Comme en électronique I, l'étudiant appliquera de nombreuses méthodes vues en cours pour résoudre des exercices pratiques qui pourront être vérifiés avec la simulation")
   (page electronique-ii-pour-ic-EE-203-B))
 (course (code EE-320) (name "Analog IC design") (ects 3)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (mon 15 17 lecture) (mon 17 18 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Written")
+  (summary "Introduction to the design of analog CMOS integrated circuits at the transistor level. Understanding and design of basic structures.")
+  (content "Review of physics of MOS transistor
+MOS transistor: operating modes, large and small signal models, parasitic effects
+Basic building blocks for linear analog integrated circuits:  single-stage amplifiers, current mirrors, differential pairs, and  cascodes
+Transistor-level design of operational transconductance amplifiers
+Frequency response of amplifiers
+Layout techniques for analog integrated circuits")
   (page analog-ic-design-EE-320))
 (course (code EE-330) (name "Digital IC design") (ects 3)
   (levels bachelor) (seasons spring)
@@ -669,755 +2432,2967 @@
   (requires (EE-207) (EE-110))
   (recommends (EE-202) (EE-208) (MICRO-210))
   (slots (mon 14 16 lecture) (mon 16 17 exercises))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "Written exam")
+  (summary "Digital IC Design presents the fundamentals of digital integrated circuit design. The methods and techniques aiming at the fabrication and development of digital integrated circuits are reviewed, the major design style pertaining to digital logic and memory are presented.")
+  (content "Logic design
+Process technology and integration
+Layout and design rules
+Physical design
+Delay and power
+Interconnects
+Static logic
+Dynamic logic
+Sequential logic
+Subsystems (logic, arithmetic)
+Memory")
   (page digital-ic-design-EE-330))
 (course (code EE-451) (name "Image analysis and pattern recognition") (ects 4)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (fri 8 10 lecture) (fri 10 12 exercises))
+  (exam semester summer)
+  (assessment (oral) (essay))
+  (assessment-text "Continuous control : oral exam during the semester + graded reports and mini-poject")
+  (summary "This course gives an introduction to the main methods of image analysis and pattern recognition.")
+  (content "Introduction
+Digital image acquisition and properties.
+Pre-processing: geometric transforms, linear filtering, image restoration.
+Introduction to Mathematical Morphology
+Examples and applications
+Segmentation and object extraction
+Thresholding, edge detection, region detection.
+Segmentation by active contours. Applications in medical image segmentation.
+Shape representation and description
+Contour-based representation, region-based representation. Morphological skeletons
+Shape recognition
+Statistical shape recognition, Bayesian classification, linear and non-linear classifiers, perceptrons, neural networks and unsupervised classifiers.
+Applications.
+Practical works and mini-project on computers")
   (page image-analysis-and-pattern-recognition-EE-451))
 (course (code EE-452) (name "Network machine learning") (ects 4)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (slots (mon 16 18 lab) (tue 13 15 lecture))
+  (exam semester summer)
+  (summary "Fundamentals, methods, algorithms and applications of network machine learning and graph neural networks")
+  (content "Context
+In the last decade, our information society has mutated into a data society, where the volume of worldwide data grows increasingly fast. An increasing amount of this data is structured on networks of different forms. How to make sense of such tremendous volume of data? Developing effective techniques to extract meaningful information from large-scale and high-dimensional network datasets has become essential for the success of business, government and science.
+Objective
+The goal of this course is to provide a broad introduction to effective methods algorithms in data science, network analysis and network machine learning. A major effort will be given to show that existing data analysis techniques can be defined and enhanced on graphs. Graphs can encode complex structures like cerebral connection, stock exchange, and social network. Strong mathematical tools have been developed based on statistics, or linear and non-linear graph spectral harmonic analysis to advance the standard data analysis algorithms. At the same time, modern machine learning tools such as neural networks have been adapted to process data defined on network structures. The objective of the class is to develop fundamentals and review algorithms that permit to develop modern network data analysis methods. The main topics of the course are networks, network data analysis, unsupervised and supervised learning on graphs and networks, graph generative models, sparse representation, multi-resolution analysis, graph neural networks.
+Structure
+The course is organized into two parts: lectures (2 hours) and lab assignements and projects (1 hour). The essential objective of the exercises and lab assignements is to apply the theory on real-world cases. The objective of the projects is to study practical network machine learning cases, and develop effective solutions based on tools studied in the class.
+Evaluation
+Evaluation will be conducted on a continuous basis: homeworks and coding assignments.")
   (page network-machine-learning-EE-452))
 (course (code EE-511) (name "Sensors in medical instrumentation") (ects 3)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (thu 14 16 lecture) (thu 16 17 exercises))
+  (exam written summer)
+  (assessment (final 90))
+  (assessment-text "three quizzes/problems sessions during semester (each worth 5%)
+final written exam (worth 85%)")
+  (summary "Fundamental principles and methods used for physiological signal conditioning. Electrode, optical, resistive, capacitive, inductive, and piezoelectric sensor techniques used to detect and convert physiological information to electrical signals. Medical devices for physiological signal monitoring.")
+  (content "1. Electrode sensors
+Action potentials
+Nernst equation, Hodgkin-Huxley model, action potential, voltage clamp
+Biopotentials
+ECG (electrocardiogram), EEG (electroencephalogram), ExG (other electrogram), ECGi (ECG imaging)
+Bioimpedances
+Impedance model, impedance plethysmography, impedance spectroscopy, EIT (electrical impedance tomography), PAP (pulmonary artery pressure)
+Basic safety of ME equipment
+Regulations, 60601-1, MOP, applied part and patient connections, leakage and auxiliary currents, defibrillator-proof
+Electrodes
+Electrode model, motion artefacts, noise, dry electrodes, potential and current electrodes
+Metrology of biopotentials
+EM interferences, shielding, neutral electrode, common mode, defibrillation and ESD protections
+Metrology of bioimpedances
+Bipolar and tetrapolar methods, bi-electrodes, AM, IQ demodulation, leakage, shielding
+2. Optical sensors
+Photo-plethysmography
+PPG, oHRM, ambient light, volume clamp blood pressure, optical blood pressure, SpO2
+NIRS (near infrared spectroscopy)
+Basic NIRS, differential NIRS
+3. Resistive sensors
+Thermistor and its biomedical applications; strain gage for the measurement of blood pressure; force and accelerations of the body
+4. Inductive sensors
+Simple and mutual inductance and its medical applications
+5. Capacitive sensors
+Respiratory flow measurement by the gradient of pressure
+6. Piezoelectric sensors
+Force platform, accelerometer, angular rate sensor for the measurement of tremors and body movements, ultrasound transducer : measurement of pressure and flow rate")
   (page sensors-in-medical-instrumentation-EE-511))
 (course (code EE-512) (name "Applied biomedical signal processing") (ects 4)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (recommends (COM-202) (EE-350))
   (slots (thu 15 17 lecture) (thu 17 19 lab))
+  (exam written winter)
+  (assessment (essay 35) (final 65))
+  (assessment-text "1.75 points in total for the lab/exercise sessions reports during the semester (35% of the final total grade)
+3.25 points for the final exam during the examination period (65% of the final total grade)")
+  (summary "This course covers state-of-the-art concepts and approaches for biomedical signal processing, applied to diverse sensing modalities, and framed in real applications within the health, wellness, and sports domains.")
+  (content "Introduction of the basics in anatomy and physiology of the autonomous nervous system, electrical cardiac system, vascular system, brain function and respiratory activity.
+Digital signal processing fundamentals
+including sampling, Fourier transform, filtering, stochastic signal correlation and power spectral density. Time-frequency analysis including short-term Fourier and wavelet transforms.
+Linear modeling and estimation techniques
+including autoregressive models, linear prediction, parametric spectral estimation, and criteria for model selection. Adaptive filtering including adaptive prediction and estimations of transfer functions as well as adaptive interference cancellation.
+Multivariate signal processing techniques
+such as singular value decomposition and principal component analysis, blind source separation.
+Machine learning techniques
+including classification and regression with approaches such as support vector machines, neural network architectures such as CNN and RNN.
+Biomedical applications and exercises
+related to e.g. cardiac arrythmia detection and classification, central blood pressure estimation, sleep phase classification, heart rate tracking in the presence of motion interferences, epileptic event detection, fall detection, apnoea detection, SpO2 estimation, and respiration tracking and volume estimation. These exercises will be based on biomedical signals such as electrocardiogram, electroencephalogram, movement (accelerometer, gyroscope, and barometer), photoplethysmography, bio-impedance, vocal/audio.")
   (page applied-biomedical-signal-processing-EE-512))
 (course (code EE-515) (name "Fundamentals of biosensors and electronic biochips") (ects 3)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (wed 13 15 lecture) (wed 15 16 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "§Written exam (end of the semester)")
+  (summary "The labels \"biosensor\" and \"eBiochip\" have been employed to refer to the most diverse systems and in several fields of application. The course is meant not only to provide means to dig into this sea but also a thoughtful understanding of the detection principles and a design perspective.")
+  (content "PART I Fundamentals
+§Ch 0 Laying the foundations.
+§More definitions (assay, diagnostics, …); §Parameters qualifying a sensor.
+§Ch 1 Possible configurations of a biosensing system.
+§Area confined and surface confined.   §Miniaturization consequences
+§Ch 2 The solid/liquid interface
+§Electrical properties  §Optical properties  §Surface chemistry to make a surface sense. Specificity
+§Ch 3 Systems working in dynamic regime
+§Sensors in flow chambers or in channels  §Large consequences of going Nano
+PART 2 Detection principles and analysis
+§ Detection principles
+§Charge transfer   § Probing interface electrical parameters  § Probing interface optical parameters  § Characterizing mass change on a surface  § Perturbation of electrical field in hybrid electron devices (transistor)
+§Case studies of micro/nanosensors and high throughput systems")
   (page fundamentals-of-biosensors-and-electronic-biochips-EE-515))
 (course (code EE-517) (name "Bio-nano-chip design") (ects 4)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (tue 9 11 lecture) (tue 11 13 exercises))
+  (exam written winter)
+  (assessment (final) (essay))
+  (assessment-text "Written exam and group-project report")
+  (summary "Introduction to heterogeneous integration for Nano-Bio-CMOS sensors on Chip.
+Understanding and designing of active Bio/CMOS interfaces powered by nanostructures.")
+  (content "Currents and capacitive-effects in water solutions
+Introduction to biological molecules
+Thermodynamics of molecular Interactions
+Nanotechnology for molecular assembly on chip surfaces
+Nanotechnology to prevent electron transfer
+Nanotechnology to enhance electron transfer
+Chip design for electrochemical sensing: basic configurations
+Chip design for biosensing with label-free capacitance mode (CBCM & FTCM Methods)
+Chip design for biosensing in constant-bias (Current-to-Voltage & FTCC Methods)
+Chip design for biosensing in voltage-scan (VDCM & DDSM Methods)")
   (page bio-nano-chip-design-EE-517))
 (course (code EE-519) (name "Bioelectronics and biomedical microelectronics") (ects 3)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (wed 13 15 lecture) (wed 15 16 exercises))
+  (exam written winter)
+  (assessment (midterm) (essay) (final))
+  (assessment-text "Mandatory continusous control: written midterm
+Mandatory continuous control: seminar and report
+Mandatory final written examination")
+  (summary "The course covers the fundaments of bioelectronics and integrated microelectronics for biomedical and implantable systems. Issues and trade-offs at the circuit and systems levels of invasive microelectronic systems as well as their eluding designs, methods and classical implementations are discussed")
+  (content "Bioelectricity and bio-signals
+biopotentials, definition of selected bio-signals
+Electrodes
+types of electrodes and integrated electrodes, characteristics and  impact on the recording/driving circuits,neuron-semiconductor interface
+Bio-signal recording
+low-noise amplifiers, architectures analysis, presentation of main design issues, low-powerlow-noise design techniques
+Multichannel recording
+massively parallel recording techniques, examples of the cortical implants,compressed-sensing techniques
+Electrical stimulation
+integrated circuits for electrical stimulation of tissues, specific issues related to operating voltage,charge balancing
+In-vitro systems
+techniques for integrated recording in-vitro, stimulation
+Neuromorphic integrated electronics
+usage of microelectronics to mimic neurons or higher-level  functions,fundaments of microelectronic bio-inspired systems and  applications in processing and vision
+Application examples
+case studies of classical implanted systems, as well as prospective  systems, including cochlearimplants, sight restoring retina implants,  deep-brain stimulation systems, cortical recording systems (invasive),  epilepsymanagement systems, bio-pills, multimodal systems")
   (page bioelectronics-and-biomedical-microelectronics-EE-519))
 (course (code EE-554) (name "Automatic speech processing") (ects 4)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (slots (thu 13 15 lecture) (thu 15 17 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Written exam without notes")
+  (summary "The goal of this course is to provide the students with the main formalisms, models and algorithms required for the implementation of advanced speech processing applications (involving, among others, speech coding, speech analysis/synthesis, and speech recognition, speaker recognition).")
+  (content "1. Introduction: Speech processing tasks, Speech science, language engineering applications.
+2. Basic Tools: Analysis and spectral properties of the speech signal, linear prediction algorithms, statistical pattern recognition, dynamic programming, speech representation learning
+3. Speech Coding: Human hearing properties, quantization theory, speech coding in the temporal and frequency domains.
+4. Speech Synthesis: speech synthesis models, concatenative synthesis, hidden Markov models (HMMs) based speech synthesis, Neural speech synthesis.
+5. Automatic Speech Recognition: Temporal pattern matching and Dynamic Time Warping (DTW) algorithms, speech recognition systems based on HMMs, Neural networks-based speech recognition.
+6. Speaker recognition and speaker verification: Formalism, hypothesis testing, Text-dependent and Text-independent speaker verification, Gaussian mixture models-/HMM-based speaker verification, speaker embeddings based speaker verification, presentation attack detection (antispoofing).
+7. Paralinguistic speech processing: fundamentals and applications (e.g., emotion recognition, pathological speech detection, depression detection), hand-crafted feature based approaches, neural approaches.")
   (page automatic-speech-processing-EE-554))
 (course (code EE-556) (name "Mathematics of data: from theory to computation") (ects 6)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (mon 10 13 lecture) (fri 16 19 lab))
+  (exam written winter)
+  (assessment (final 100))
+  (summary "This course provides an overview of key advances in continuous optimization and statistical analysis for machine learning. We review recent learning formulations and models as well as their guarantees, describe scalable solution techniques and algorithms, and illustrate the trade-offs involved.")
+  (content "The course consists of the following lectures (2h each)
+Lecture 1: Introduction. The role of models and data. Maximum-likelihood formulations. Error decomposition for estimation and prediction.
+Lecture 2: Generalized linear models. Logistic regression.
+Lecture 3: Linear algebra reminders. Computation of Gradients. Reading convergence plots.
+Lecture 4: The role of computation. Challenges to optimization algorithms. Optimality measures. Structures in optimization. Gradient descent. Convergence rate of gradient descent for smooth functions.
+Lecture 5: Optimality of convergence rates. Lower bounds. Accelerated gradient descent. Concept of total complexity. Stochastic gradient descent.
+Lecture 6: Concise signal models. Compressive sensing. Sample complexity bounds for estimation and prediction. Challenges to optimization algorithms for non-smooth optimization. Subgradient method.
+Lecture 7: Introduction to proximal-operators. Proximal gradient methods. Linear minimization oracles. Conditional gradient method for constrained optimization.
+Lecture 8: Time-data trade-offs. Variance reduction for improving trade-offs.
+Lecture 9: Introduction to deep learning. Generalization through uniform convergence bounds. Rademacher complexity.
+Lecture 10: Double descent curves and over-parameterization. Implicit regularization. Generalization bounds using stability.
+Lecture 11: Escaping saddle points. Adaptive gradient methods.
+Lecture 12: Adversarial machine learning and generative adversarial networks (GANs). Wasserstein GAN. Difficulty of minimax optimization. Pitfalls of gradient descent-ascent approach.
+Lecture 13: Primal-dual optimization-I: Fundamentals of minimax problems. Fenchel conjugates. Duality.
+Lecture 14: Primal-dual optimization-II: Extra gradient method. Chambolle-Pock algorithm. Stochastic primal-dual methods.
+Lecture 15: Primal-dual III: Lagrangian gradient methods. Lagrangian conditional gradient methods.")
   (page mathematics-of-data-from-theory-to-computation-EE-556))
 (course (code EE-559) (name "Deep learning") (ects 4)
   (levels master minor) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (wed 8 10 lecture) (wed 10 12 exercises))
+  (exam semester summer)
+  (assessment (project))
+  (assessment-text "Excercises and group project.")
+  (summary "This course explores how to design reliable discriminative and generative neural networks, the ethics of data acquisition and model deployment, as well as modern multi-modal models.")
+  (content "This course equips students with a comprehensive foundation of modern deep learning, enabling students to design and train discriminative and generative neural networks for a wide range of tasks. Topics include:
+Deep learning applications (natural language processing, computer vision, audio processing, biology, robotics, science), principles and regulations
+Loss functions, data and labels, data provenance
+Training models: gradients and initialization
+Generalization and performance
+Transformers
+Graph neural networks
+Generative adversarial networks
+Variational autoencoders
+Diffusion models
+Multi-modal models
+Interpretability, explanations, bias and fairness")
   (page deep-learning-EE-559))
 (course (code ENG-466) (name "Distributed intelligent systems") (ects 5)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options"))
   (not-given-in 2026)
+  (exam oral winter)
+  (assessment (oral 100))
+  (assessment-text "Oral exam (50%) with continuous assessment during the semester based on course project (50%).")
+  (summary "The goal of this course is to provide methods and tools for modeling distributed intelligent systems as well as designing and optimizing coordination strategies. The course is a well-balanced mixture of theory and practical activities.")
+  (content "- Introduction to key concepts (e.g., self-organization, stigmergy) and tools used in the course
+- Examples of natural, artificial and hybrid distributed intelligent systems
+- Modeling methods: sub-microscopic, microscopic, macroscopic, multi-level; spatial and non-- spatial; mean field, approximated and exact approaches
+- Data-driven methods: in-line learning and metaheuristic optimization; expensive optimization problems and noise resistance; performance evaluation
+- Coordination strategies and distributed control algorithms
+- Application examples in distributed sensing and action")
   (page distributed-intelligent-systems-ENG-466))
 (course (code HUM-120a) (name "Alimentation durable A: production, santé, société") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 17 19 lecture))
+  (exam semester winter)
+  (assessment (presentation))
+  (assessment-text "QCM
+Réaliser et présenter le poster en groupe.")
+  (summary "Le cours présente divers enjeux liés à l'alimentation durable: production, sécurité alimentaire, nutrition et santé, enjeux sociaux et culturels.
+L'approche interdisciplinaire intègre les SHS et les sciences de l'ingénieur et initie au travail de groupe et à la méthodologie scientifique.")
+  (content "- Introduction aux enjeux mondiaux
+- Introduction générale aux enjeux de l'alimentation: Quels rôles joue l'alimentation dans le monde actuel? Quels sont les enjeux principaux aux niveaux nutritionnel, sanitaire, socio-culturel, économique et écologique? En quoi sommes-nous tous concernés? Quel est l'état nutritionnel de la population mondiale?
+- Enjeux liés à la production durable: Comment produire assez pour tous? Doit-on développer de nouvelles méthodes de production (jardins urbains etc.)? Manger davantage 'local'? Quels rôles et quelles responsabilités pour l'industrie agro-alimentaire? Quels sont les enjeux liés à  l'accès à  l'eau dans le monde (accessibilité à l'eau, gestion des ressources, répartition)?
+- Enjeux liés à la sécurité alimentaire: Comment garantir l'accès à l'alimentation pour tous? Quels sont les enjeux socio-politiques, économiques et logistiques? Existe-t-il des solutions technologiques?
+- Enjeux liés à la sécurité sanitaire des aliments: Comment garantir la sécurité et le contrôle sanitaire des aliments? Comment anticiper et détecter le risque microbiologique et le risque chimique tout au long de la chaîne alimentaire? Quels sont les liens entre la qualité des aliments et les maladies survenant des décennies après leur consommation (ex : l'enjeu des labels Bio et du contrôle des OGM alimentaires)?
+- Enjeux liés à l'alimentation comme facteur de santé: Comment trouver un équilibre entre goût et apport nutritionnel sain? Chaque individu possède-t-il des besoins nutritionnels spécifiques? Comment établir des recommandations nutritionnelles à l'échelle d'un pays et du monde, et à l'inverse quel est l'avenir de la nutrition personnalisée ? Quels sont les déterminants de nos choix alimentaires? Comment l'alimentation peut-elle prévenir les maladies métaboliques (ex: obésité, diabète) ou infectieuse (ex: cholera)?
+- Enjeux sociaux et culturels: Devons-nous changer nos habitudes alimentaires (ex: moins de viande)? Découvrir de nouveaux aliments (ex: insectes, aliments artificiels)? Quels sont les leviers, les barrières et les implications de tels changements?")
   (page alimentation-durable-a-production-sante-societe-HUM-120-A))
 (course (code HUM-120b) (name "Alimentation durable B: production, santé, société") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 17 19 lecture))
+  (exam semester winter)
+  (assessment (midterm) (presentation))
+  (assessment-text "Examen écrit mid-term sous la forme d'un questionnaire à choix multiple
+Contrôle continu
+Réaliser et présenter le poster en groupe.")
+  (summary "Le cours présente les enjeux liés à l'alimentation: production durable, sécurité alimentaire, sécurité sanitaire et liens entre alimentation et santé. L'approche interdisciplinaire intègre les SHS et les sciences de l'ingénieur et initie au travail de groupe et à la méthodologie scientifique.")
+  (content "Introduction aux enjeux mondiaux
+Introduction générale à l'enjeu de l'alimentation et de la nutrition
+:  Quels rôles joue l'alimentation dans le monde actuel? Quels sont les  enjeux principaux aux niveaux nutritionnel, sanitaire, socio-culturel,  économique et écologique)? En quoi sommes-nous tous concernés? Quel est  l'état nutritionnel de la population mondiale?
+Enjeux liés à la production durable
+: Comment  produire assez pour tous? Devons-nous changer nos habitudes alimentaires  (p.ex. moins de viande)? Découvrir de nouveaux aliments (p.ex.  insectes, aliments artificiels,...)? Développer de nouvelles méthodes de  production (jardins urbains etc.)? Manger davantage 'local'? Quels rôles  et quelles responsabilités pour l'industrie agro-alimentaire? Quels  sont les enjeux liés à l'accès à l¿eau dans le monde (accessibilité à  l'eau, gestion des ressources, répartition)?
+Enjeux liés à la sécurité alimentaire:
+Comment  garantir l'accès à l'alimentation pour tous? Quels sont les enjeux  socio-politiques, économiques et logistiques? Existe-t-il des solutions  technologiques?
+Enjeux liés à la sécurité sanitaire des aliments:
+Comment  garantir la sécurité et le contrôle sanitaire des aliments? Comment  anticiper et détecter le risque microbiologique et le risque chimique  tout au long de la chaîne alimentaire? Quels sont les liens entre la  qualité des aliments et les maladies survenant des décennies après leur  consommation (ex : l'enjeu des labels Bio et du contrôle des OGM  alimentaires)?
+Enjeux liés à l'alimentation comme facteur de santé
+:
+Comment  trouver un équilibre entre goût et apport nutritionnel sain? Chaque  individu possède-t-il des besoins nutritionnels spécifiques? Comment  établir des recommandations nutritionnelles à l'échelle d'un pays et du  monde, et à l'inverse quel est l'avenir de la nutrition personnalisée ?  Quels sont les déterminants de nos choix alimentaires? Comment  l'alimentation peut-elle prévenir les maladies métaboliques (ex:  obésité, diabète) ou infectieuse (ex cholera)?
+La capacité à participer au travail d'un groupe  pluridisciplinaire sur un projet commun est une compétence essentielle  pour tout ingénieur, architecte ou scientifique.
+Les étudiants  découvriront le processus de formation et de développement d'une équipe  et apprendront à tirer parti des différences au sein du groupe. Ils  auront également une introduction à la gestion de projet et aux bases de  la création d'une présentation (orale et visuelle).
+Chercher,  trouver et gérer de l'information sont aussi des compétences  essentielles. Les étudiants découvriront comment chercher efficacement  de la littérature et des données, et comment citer  correctement ces  sources.
+Les posters peuvent être rédigés et présentés soit en français soit en anglais.")
   (page alimentation-durable-b-production-sante-societe-HUM-120-B))
 (course (code HUM-121a) (name "Changement climatique A: causes, impacts et enjeux") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 17 19 lecture))
+  (exam semester winter)
+  (assessment (presentation))
+  (assessment-text "Contrôle continu (QCM) après les cours ex-cathedra
+Réaliser et présenter un poster en groupe")
+  (summary "Le cours développe les enjeux mondiaux liés au climat: rappel sur le système climatique ; impacts du changement climatique ; enjeux de justice et gouvernance ; objectifs et politiques climatiques. L'approche interdisciplinaire initie au travail de groupe et à la méthodologie scientifique.")
+  (content "Les bases scientifiques (Alexis Berne)
+1. Le système climatique : ses principales composantes, forçages naturels et anthropiques, mesures et suivi.
+2. Bilan énergétique du système climatique et sa perturbation par les humains : forçages et émissions.
+3. Modèles, incertitudes, projections : modèles et paramétrisation, incertitudes et prévisions, impacts physico-chimiques du changement climatique (CC).
+Impact du changement climatique sur les écosystèmes (Christophe Randin)
+4. Relations 	entre climat et écosystèmes
+5. Impacts 	du CC sur les écosystèmes et autres composantes des changements climatiques
+6. CC en Suisse et solutions 	d'adaptation et d'atténuation basées sur la nature
+Impacts sociaux, justice et gouvernance climatique mondiale (Augustin Fragnière)
+7. Conséquences du CC sur les sociétés humaines : impacts observés, risques climatiques.
+8. Questions de justice climatique : notion de justice, justice distributive, procédurale et comme reconnaissance.
+9. Gouvernance mondiale et obstacles à l'action climatique : nécessité d'une gouvernance mondiale, institutions, obstacles à l'action climatique.
+Les instruments de la politique climatique, notamment de la Suisse (Philippe Thalmann)
+10. Conséquences du CC sur l'économie suisse, réponses possibles, justification de l'action nationale.
+11. Leviers et instruments de la politique climatique : grands déterminants des émissions, leviers de la décarbonation, instruments de la politique climatique suisse.
+12. Objectifs et résultats de la politique climatique suisse : émissions passées et perspectives.")
   (page changement-climatique-a-causes-impacts-et-enjeux-HUM-121-A))
 (course (code HUM-121b) (name "Changement climatique B: causes, impacts et enjeux") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 17 19 lecture))
+  (exam semester winter)
+  (assessment (presentation))
+  (assessment-text "Contrôle continu (QCM) après les cours ex-cathedra
+Réaliser et présenter le poster en groupe")
+  (summary "Le cours développe les enjeux mondiaux liés au climat : rappel sur le système climatique ; impacts du changement climatique ; enjeux de justice et gouvernance ; objectifs et politiques climatiques. L'approche interdisciplinaire initie au travail de groupe et à la méthodologie scientifique.")
+  (content "Les bases scientifiques (Alexis Berne)
+Le système climatique : ses principales composantes, forçages naturels et anthropiques, mesures et suivi.
+Bilan énergétique du système climatique et sa perturbation par les humains : forçages et émissions.
+Modèles, incertitudes, projections : modèles et paramétrisation, incertitudes et prévisions, impacts physico-chimiques du changement climatique (CC).
+Impact du changement climatique sur les écosystèmes (Christophe Randin)
+Relations entre climat et écosystèmes
+Impacts du CC sur les écosystèmes et autres composantes des changements climatiques
+CC en Suisse et solutions d'adaptation et d'atténuation basées sur la nature
+Impacts sociaux, justice et gouvernance climatique mondiale (Augustin Fragnière)
+Conséquences du CC sur les sociétés humaines : impacts observés, risques climatiques.
+Questions de justice climatique : notion de justice, justice distributive, procédurale et comme reconnaissance.
+Gouvernance mondiale et obstacles à l'action climatique : nécessité d'une gouvernance mondiale, institutions, obstacles à l'action climatique.
+Les instruments de la politique climatique, notamment de la Suisse (Philippe Thalmann)
+Conséquences du CC sur l'économie suisse, réponses possibles, justification de l'action nationale.
+Leviers et instruments de la politique climatique : grands déterminants des émissions, leviers de la décarbonation, instruments de la politique climatique suisse.
+Objectifs et résultats de la politique climatique suisse : émissions passées et perspectives.")
   (page changement-climatique-b-causes-impacts-et-enjeux-HUM-121-B))
 (course (code HUM-124) (name "Diversity and Sustainability in Human Mobility") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 17 19 lecture))
+  (exam semester winter)
+  (assessment (essay) (presentation))
+  (assessment-text "Continuous assessment
+Written exam of the question/essay type
+Design and present the poster in a group.")
+  (summary "Human and freight mobility in large cities is a complex process with dense population and many transport modes to compete for limited space. New emerging modes of transport, such as on-demand services, and new technologies, such as autonomous vehicles, create additional opportunities and challenges.")
+  (content "Introduction to the global issue of mobility
+Logistics Systems
+Public Transportation
+On demand transportation
+Artificial Intelligence (AI) in transportation
+Car-sharing systems
+Traffic management
+Monitoring of congestion
+Traffic data
+Motility and transport behavior
+Modal choice
+Land use planning and mobility
+This course presents the global issue of Mobility. Human and freight mobility in large cities is a complex process with high density of population, many transport modes to compete for limited available space and many operators that try to efficiently manage flows of products and passengers. New emerging modes of transportation, such as on-demand services, and new technologies, such as autonomous vehicles, create additional opportunities and challenges.The interdisciplinary approach integrates SHS with engineering sciences and introduces students to working in teams and to scientific methodologies.
+The ability to work as part of an interdisciplinary team on a shared project is an essential skill for engineers, architects and scientists.  The course will focus more on introducing the challenges associated with the mobility of passengers and products in large cities and will give less emphasis in the methodologies. Students will be introduced to the process of team formation and development, and to how to use differences within the team to good effect.  Students will also be introduced to project management, and to basic skills in making verbal and visual presentations. Searching for, accessing, and managing information is also a fundamental competence.  Students will be introduced to how to source and access literature and data, and to how to appropriately reference source material.")
   (page diversity-and-sustainability-in-human-mobility-HUM-124))
 (course (code HUM-125a) (name "Santé A : Innovation, équité, durabilité") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 15 17 lecture))
+  (exam semester winter)
+  (assessment (participation) (presentation) (essay))
+  (assessment-text "Évaluation continue par la participation, les présentations de groupe et les rapports de projet.
+Projet final impliquant une présentation de poster sur une question de santé mondiale sélectionnée.")
+  (summary "Le cours propose une approche interdisciplinaire des grands enjeux de santé mondiale, axée sur les innovations biomédicales, la durabilité, les médicaments, la santé mentale et les politiques de santé. Il développe des compétences de recherche critiques essentielles aux ingénieurs face à ces défis.")
+  (content "1. Introduction aux défis de la santé mondiale
+- Vue d'ensemble des concepts et cadres clés de la santé mondiale.
+- Discussion sur les disparités et les inégalités en matière de santé dans le monde.
+2. De la santé internationale à  la santé planétaire
+- Aperçu des grandes étapes de la gouvernance mondiale de la santé (19e-21e siècles)
+- Mise en évidence des acteurs clés de ces transformations (organisations internationales ; fondations philanthropiques américaines)
+3. Innovations biomédicales et inégalités en matière de santé
+- Exploration des avancées récentes dans les sciences biomédicales, y compris la génomique, la post-génomique, l'intelligence artificielle et la médecine personnalisée.
+- Considérations normatives et impacts sociaux potentiels des innovations biomédicales sur l'équité en santé.
+- Etudes de cas sur les réponses apportées par l'innovation post-génomique aux maladies infectieuses et non transmissibles.
+4. La santé mentale, une priorité mondiale
+- Vue d'ensemble de l'incidence mondiale des troubles neuropsychiatriques et de leurs déterminants sociaux.
+- Analyse des innovations dans la prestation de soins de santé mentale et les questions de stigmatisation.
+- Analyse des perspectives interculturelles sur la santé mentale et son intégration dans les programmes de santé mondiaux.
+5. Médicaments et thérapeutiques
+- Aperçu de l'évolution historique du marché pharmaceutique (19e-21e siècles).
+- Discussion des conséquences de l'expansion mondiale de l'industrie pharmaceutique depuis le milieu du 20e siècle sur la compréhension et la gestion médicales et culturelles de la santé et de la maladie.
+- Exploration approfondie de l'interaction des aspects éthiques, politiques et économiques dans la recherche pharmaceutique, l'expérimentation humaine et l'utilisation clinique des médicaments.
+6. Thème transversal : Inégalités et dimensions sociales de la santé
+- Exploration approfondie des dimensions sociales, culturelles et économiques des défis mondiaux en matière de santé.
+- L'accent est mis sur le rôle des sciences sociales dans la compréhension et le traitement des disparités en matière de santé.
+7. Intelligence artificielle et médecine
+- Présentation des principales applications de l'intelligence artificielle en médecine, depuis l'aide au diagnostic (imagerie médicale, analyse de signaux physiologiques) jusqu'aux thérapies intelligentes , notamment les neuroprothèses et les dispositifs de stimulation adaptative.
+- Analyse des enjeux éthiques, économiques et sociétaux de l'intelligence artificielle en santé, en abordant les questions de transparence, de protection des données, de biais algorithmiques, ainsi que son rôle dans l'aide à la décision clinique et l'évaluation médico-économique des innovations thérapeutiques.
+La capacité de participer à un travail d'équipe multidisciplinaire sur un projet commun est une compétence essentielle pour tout ingénieur, architecte ou scientifique.
+Les étudiants exploreront les processus de formation et de développement des équipes, en apprenant à tirer parti des différences au sein du groupe. Ils recevront également une introduction au développement et à la gestion de projet académique. La recherche, la localisation et la gestion de l'information sont des compétences essentielles. Les étudiants apprendront à rechercher et cataloguer efficacement de la documentation et des données bibliographiques et à citer correctement ces sources.")
   (page sante-a-innovation-equite-durabilite-HUM-125-A))
 (course (code HUM-125b) (name "Santé B : Innovation, équité, durabilité") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 15 17 lecture))
+  (exam semester winter)
+  (assessment (participation) (presentation) (essay))
+  (assessment-text "Évaluation continue par la participation, les présentations de groupe et les rapports de projet.
+Projet final impliquant une présentation de poster sur une question de santé mondiale sélectionnée.")
+  (summary "Le cours propose une approche interdisciplinaire des grands enjeux de santé mondiale, axée sur les innovations biomédicales, la durabilité, les médicaments, la santé mentale et les politiques de santé. Il développe des compétences de recherche critiques essentielles aux ingénieurs face à ces défis.")
+  (content "1. Introduction aux défis de la santé mondiale
+- Vue d'ensemble des concepts et cadres clés de la santé mondiale.
+- Discussion sur les disparités et les inégalités en matière de santé dans le monde.
+2. De la santé internationale à  la santé planétaire
+- Aperçu des grandes étapes de la gouvernance mondiale de la santé (19e-21e siècles)
+- Mise en évidence des acteurs clés de ces transformations (organisations internationales ; fondations philanthropiques américaines)
+3. Innovations biomédicales et inégalités en matière de santé
+- Exploration des avancées récentes dans les sciences biomédicales, y compris la génomique, la post-génomique, l'intelligence artificielle et la médecine personnalisée.
+- Considérations normatives et impacts sociaux potentiels des innovations biomédicales sur l'équité en santé.
+- Etudes de cas sur les réponses apportées par l'innovation post-génomique aux maladies infectieuses et non transmissibles.
+4. La santé mentale, une priorité mondiale
+- Vue d'ensemble de l'incidence mondiale des troubles neuropsychiatriques et de leurs déterminants sociaux.
+- Analyse des innovations dans la prestation de soins de santé mentale et les questions de stigmatisation.
+- Analyse des perspectives interculturelles sur la santé mentale et son intégration dans les programmes de santé mondiaux.
+5. Médicaments et thérapeutiques
+- Aperçu de l'évolution historique du marché pharmaceutique (19e-21e siècles).
+- Discussion des conséquences de l'expansion mondiale de l'industrie pharmaceutique depuis le milieu du 20e siècle sur la compréhension et la gestion médicales et culturelles de la santé et de la maladie.
+- Exploration approfondie de l'interaction des aspects éthiques, politiques et économiques dans la recherche pharmaceutique, l'expérimentation humaine et l'utilisation clinique des médicaments.
+6. Thème transversal : Inégalités et dimensions sociales de la santé
+- Exploration approfondie des dimensions sociales, culturelles et économiques des défis mondiaux en matière de santé.
+- L'accent est mis sur le rôle des sciences sociales dans la compréhension et le traitement des disparités en matière de santé.
+7. Intelligence artificielle et médecine
+- Présentation des principales applications de l'intelligence artificielle en médecine, depuis l'aide au diagnostic (imagerie médicale, analyse de signaux physiologiques) jusqu'aux thérapies intelligentes , notamment les neuroprothèses et les dispositifs de stimulation adaptative.
+- Analyse des enjeux éthiques, économiques et sociétaux de l'intelligence artificielle en santé, en abordant les questions de transparence, de protection des données, de biais algorithmiques, ainsi que son rôle dans l'aide à la décision clinique et l'évaluation médico-économique des innovations thérapeutiques.
+La capacité de participer à un travail d'équipe multidisciplinaire sur un projet commun est une compétence essentielle pour tout ingénieur, architecte ou scientifique.
+Les étudiants exploreront les processus de formation et de développement des équipes, en apprenant à tirer parti des différences au sein du groupe. Ils recevront également une introduction au développement et à la gestion de projet académique. La recherche, la localisation et la gestion de l'information sont des compétences essentielles. Les étudiants apprendront à rechercher et cataloguer efficacement de la documentation et des données bibliographiques et à citer correctement ces sources.")
   (page sante-b-innovation-equite-durabilite-HUM-125-B))
 (course (code HUM-201) (name "Pourquoi vivons-nous dans une société du risque ?") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (not-given-in 2026)
+  (exam semester winter)
+  (assessment (final))
+  (assessment-text "Une épreuve écrite à partir d'un document à rendre en milieu de semestre, une épreuve écrite sur table de 1h 45 mn à la fin du semestre.")
+  (summary "Vivons-nous dans une \"société du risque\" ?
+Nous reviendrons sur les différents processus sociaux (de l'essor de la quantification au secteur de l'assurance, des politiques de sécurisation aux mobilisations de victimes) qui participent de l'émergence et de l'omniprésence du risque.")
+  (content "Les risques sociotechniques
+L'objectif du cours est de mieux comprendre l'émergence d'une société du risque, à savoir l'essor de politiques, de cultures, de sciences et d'industries du risque. Dans le cadre d'une initiation aux sciences sociales, il s'agira, à travers une série de questions s'appuyant sur des cas concrets (OGM, déchets nucléaires, épidémies, réchauffement climatique, IA, etc.), de montrer comment celles-ci analysent les risques et les catastrophes \"naturels\", technoscientifiques, industriels, sanitaires, etc. et pourquoi seuls quelques-uns de ces enjeux deviennent des problèmes publics. Ces éléments permettront de mieux appréhender la crise provoquée par la covid-19.
+Plan du cours
+Introduction autour de quelques notions ; Une \"société du risque\" ? ; La dimension sociohistorique des catastrophes naturelles\" ; Quand et comment penser en termes de risques est-il devenu possible ? ; Accidents et catastrophes ; Mettre en risque : essor, limites et contestations de la prévention ; Le \"principe de précaution\" ;  Gouvernants, médecins et profanes face à l'urgence épidémique ; Le SIDA, irruption et gestion d'une pandémie ; Les médias : informer et influencer l'opinion publique ;  Les mobilisations de victimes ; Lanceurs d'alerte et marchands de doute  ; La mise en risque du \"réchauffement climatique\".")
   (page pourquoi-vivons-nous-dans-une-societe-du-risque-HUM-201))
 (course (code HUM-203) (name "Japon et Chine face au défi de la modernisation") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (essay))
+  (assessment-text "QCM, dissertation")
+  (summary "Le cours propose une introduction à l'histoire contemporaine du Japon et de la Chine: la réussite du processus de modernisation au Japon, puis le développement du militarisme, conduisent à une confrontation avec la Chine en proie à des troubles intérieurs et au régime des traités inégaux")
+  (content "Le Japon et la Chine, 1839-1949
+Le cours propose une introduction à l'histoire contemporaine du Japon et de la Chine en se focalisant sur la période cruciale des années 1840-1950.
+Chaque étude de cas débutera par une présentation de la période qui a précédé le choc de la confrontation avec l'impérialisme occidental, soit la période Edo au Japon et celle de l'empire des Qing en Chine. La compréhension des fondements de la société traditionnelle permettra d'apprécier l'ampleur des mutations ultérieures qui affectent les deux pays selon des dynamiques spécifiques : une modernisation rapide qui permet au Japon de se hisser au rang d'une puissance hégémonique et un long cycle de crises qui plonge la Chine dans les désordres intérieurs, soumet le pays aux ingérences de plus en plus accentuées des puissances impérialistes et, en fin de cycle, permet la montée en puissance du parti communiste.")
   (page japon-et-chine-face-au-defi-de-la-modernisation-HUM-203))
 (course (code HUM-204) (name "Médias, communication et culture") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (presentation) (final))
+  (assessment-text "La présentation orale et un examen écrit sur table (sans documentation), qui porte sur l'ensemble des presentations, seront l'objet d'une évaluation.")
+  (summary "Ce cours souhaite proposer une introduction à l'histoire des phénomènes médiatiques et de leurs implications dans la société occidentale du XIXe au XXIe siècle. Il fournit les compétences nécessaires pour comprendre des phénomènes actuels en remontant à leurs origines.")
+  (content "Ce cours, organisé sous la forme mixte, cours ex cathedra et séminaire privilégiant donc l¿échange et la discussion, se propose comme une introduction à un des nombreux aspects de l'histoire des médias.Cette année, nous privilégierons une réflexion collective autour d'un objet spécifique, mêlant musique et image: le vidéo-clip. Cet objet sera abordé tant dans sa forme classique telle qu'elle est apparue au cours des années 1970 que de ses différentes matrices médiatiques (depuis les premiers tests de cinéma sonore développés par Edison jusqu'aux tentatives d'imposer un juke box vidéo dans les années d'après la Seconde Guerre mondiale). Les étudiant.e.s seront amenés à réfléchir également aux différentes déclinaisons directement contemporaines du clip désormais majoritairement consommées sur une plateforme comme YouTube.")
   (page medias-communication-et-culture-HUM-204))
 (course (code HUM-207) (name "Ethique sociale et politique") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (not-given-in 2026)
+  (exam semester summer)
+  (assessment (presentation) (essay) (final))
+  (assessment-text "Présentation orale d'un travail de groupe, examen écrit en fin de semestre.
+La présentation orale présuppose l'étude d'un cas et la rédaction d'un petit rapport ; l'exposé, suivi par une discussion, vérifiera la capacité à conduire l'examen éthique d'un cas.
+L'examen écrit vérifiera la connaissance des contenus du cours et des dossiers présentés.
+La note finale prendra pour base : i) la présentation faite en classe, et ii) l'examen écrit de fin de semestre.")
+  (summary "Ce cours vise à permettre aux étudiant-e-s d'identifier et d'utiliser les outils de l'éthique dans le contexte de questions sociales et politiques relatives au développement et la mise en œuvre technologique, avec une attention particulière portée à l'intelligence artificielle.")
+  (content "Ce cours se propose d'étudier les notions de base de l'éthique sociale et politique à travers le débat actuel sur les enjeux éthiques et politiques de l'intelligence artificielle. Au sein de ce débat, on cite souvent des enjeux tels que:
+la surveillance et la protection de la vie privée (ou privacy), la responsabilité et l'imputabilité, la transparence et l'explicabilité, les biais et la discrimination, la manipulation et la désinformation, l'impact sur l'emploi et les inégalités sociales, la menace sur la démocratie, la durabilité, l'automatisation de la guerre, l'extinction humaine, mais aussi la perte de compétences sociales et de formes de vies qui nous sont chères.
+Mais pourquoi cette liste de préoccupations éthiques et politiques prend-elle la forme qu'elle a? Quelles valeurs sous-jacentes pourraient la justifier ? La vie privée est-elle importante en elle-même ou seulement en association avec d'autres valeurs plus fondamentales ? Quelle valeur est violée lorsque nous sommes manipulés ? Et quelle serait la valeur de la démocratie (et comment l'intelligence artificielle la mettrait-elle à mal) ? Et que dire de l'espèce humaine (vu son impact sur la planète) ? Peut-on justifier sa valeur et son existence sans faire appel à une force supérieure ou à une divinité ? L'IA n'a bien sûr pas uniquement un impact négatif. Le fait d'identifier clairement les valeurs que l'on croit menacées nous donnera toutefois une clé pour comprendre son potentiel positif.")
   (page ethique-sociale-et-politique-HUM-207))
 (course (code HUM-208) (name "État et droits humains") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (midterm) (final))
+  (assessment-text "- Examen écrit intermédiaire en cours de semestre
+- Examen écrit en fin de semestre")
+  (summary "Ce cours se propose de présenter les différents droits dont l'individu est titulaire et qu'il peut faire valoir à l'égard de l'Etat.")
+  (content "Garantie des libertés fondamentales et des droits politiques dans l'ordre juridique suisse
+Introduction au fonctionnement du système constitutionnel suisse. Présentation - sous un angle pratique - de différents droits fondamentaux consacrés par la Constitution suisse et les textes internationaux ainsi que des droits politiques, notamment le droit d'initiative et de référendum.
+Plan du cours
+:
+Cours d'introduction / Liberté personnelle / Principe de non-discrimination / Liberté religieuse / Liberté d'opinion et d'information / Liberté de presse et des médias / Liberté de réunion et de manifestation / Liberté de l'art / Liberté économique / Garantie des droits politiques / Place du droit international.")
   (page etat-et-droits-humains-HUM-208))
 (course (code HUM-210) (name "Psychologie sociale et sociétés diverses") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (midterm))
+  (assessment-text "Deux évaluations durant le semestre : « Analyse de cas » à faire en groupe durant le cours et un examen écrit (1 mi-semestre, 1 dernier cours de semestre).")
+  (summary "Ce cours aborde les opportunités et les défis des sociétés multiculturelles, telles qu'étudiées en psychologie sociale. Les étudiant·es seront exposées aux théories et aux recherches pertinentes du domaine de la psychologie sociale interculturelle.")
+  (content "Le cours presente des theories et des recherches empiriques dans le domaine de la psychologie sociale interculturelle. Ces travaux portent sur les differences interculturelles, les processus identitaires, les interactions entre groupes, les préjuges et la solidarite dans les sociétes multiculturelles. Fonde sur une approche sociétale de la psychologie sociale, ce cours couvre differents facteurs qui renforcent ou fragilisent la cohésion sociale.")
   (page psychologie-sociale-et-societes-diverses-HUM-210))
 (course (code HUM-214) (name "Pratiques artistiques - cyber-critiques") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment-text "L'évaluation porte sur les travaux réalisés ainsi que l'implication des étudiant-e-x-s au sein du cours.")
+  (summary "Le cours « Pratiques Artistiques Cyber-Critiques » propose d'interroger les enjeux contemporains du numérique par les moyens de l'art, dans le but de développer un projet artistique.")
+  (content "Le cours « Pratiques Artistiques Cyber-Critiques » propose d'interroger les enjeux contemporains du numérique par les moyens de l'art, dans le but de développer un projet artistique. Nous aborderons des pratiques artistiques qui identifient les technologies numériques comme des lieux d'investigations et de débats nécessaires, qui influent sur nos comportements, nos identités et nos maniéres d'envisager et d'agir dans le monde. Il s'agira de situer le numérique dans une généalogie complexe des systèmes de communications et de l'informatique en liens avec d'autres disciplines telles que la psychologie, l'économie et les sciences politiques dans le but de développer une pensée et des pratiques critiques concernant : les méthodes de quantification et de traitement des données, les usages quotidiens des technologies numériques et les paradigmes sociétaux technocentrés.
+L'intitulé « Cyber-Critiques » réunit le lieu identifié et la démarche qui sera employée pour penser la centralité du numérique aujourd'hui. Plus particulièrement, le préfixe « cyber- » est issue du mot cybernétique qui a pour origine le mot grec kybernete“s signifiant « gouverner ». C'est justement cette question de la gouvernance par le numérique qui sera centrale aux interrogations du cours, à savoir : quelles sont les normes qui régissent le numérique et comment ces normes sont-elles mobilisées par le biais d'une pensée numérique ? Nous nous appuierons sur les domaines des études critiques afin d'approfondir les enjeux éthiques, esthétiques et épistémologiques de la digitalisation de nos sociétés.
+Cet enseignement sera l'occasion d'explorer des démarches artistiques contemporaines de recherche transdisciplinaires tout en introduisant des antécédents issus de la philosophie, de la littérature, de l'histoire et de la théorie de l'art en lien avec la technologie. Le cours débutera par une introduction d'études de cas à partir d'un corpus d'oeuvres qui permettront d'approfondir et d'expérimenter différentes facettes du numérique par des démarches artistiques spécifiques. Puis, nous aurons l'opportunité de développer un projet artistique collectif ou individuel à partir des questionnements discutés pendant le premier volet du cours.
+Dans la mesure où l'informatique est le sujet principal du cours, il est nécessaire de venir avec un ordinateur, tout en sachant que nous aurons pour optique de penser le numérique sous des formes « analogiques » telles que l'écriture, la performance et l'installation.
+Compétences requises")
   (page pratiques-artistiques-cyber-critiques-HUM-214))
 (course (code HUM-216) (name "Philosophie de la biologie") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (final 100))
+  (assessment-text "Examen écrit (50% de la note) + travail écrit (50% de la note)")
+  (summary "Identifier et comprendre les débats et problèmes centraux en philosophie de la biologie, notamment autour de l'évolution biologique et de l'émergence du vivant. Evaluer et comparer les arguments cruciaux dans ces débats. Synthétiser la discussion et donc formuler et défendre sa propre position.")
+  (content "Etude des thématiques et des positions centrales en philosophie de la biologie
+Darwin et la théorie de      l'évolution
+L'interprétation des      fossiles et les mystères de l'explosion cambrienne
+La téléologie en biologie      (la question du pourquoi)
+La notion de fonction      biologique
+Le concept de \"l'ADN      poubelle\" (junk DNA) et le projet ENCODE
+L'émergence et la      définition du vivant
+L'arbre de la vie et le      problème de la définition des espèces biologiques
+Pour illustrer davantage le cours ...
+La biologie du 20e siècle a changé nos vies ainsi que notre compréhension du monde. Ce cours se centre sur des questionnements propres à la biologie, en particulier sur la génétique et la théorie de l'évolution et sur la portée de ces questionnements sur l'Homme et sa vision du monde. Quelle est la portée philosophique du Darwinisme? Est-ce que la vie se définit de manière métabolique? Est-ce que tout organisme fait partie d'une espèce?
+Du point de vue méthodologique, notre approche didactique ne suppose pas de connaissances préalables en biologie ou philosophie. L'objectif principal de ce cours consiste en une initiation à la philosophie en tant que méthode proposant une réflexion critique sur les sciences - notamment sur la biologie.")
   (page philosophie-de-la-biologie-HUM-216))
 (course (code HUM-217) (name "Musicologie et esthétique") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (oral))
+  (assessment-text "1 travail écrit en milieu de semestre. 1 examen oral en fin de semestre. L'étudiant doit faire preuve d'esprit critique et doit être capable de décrire les différents styles et genres musicaux, commenter les pièces étudiées au cours, retracer dans les grandes lignes l'histoire des différents styles, genres et courants musicaux du XXe siècle.")
+  (summary "Retracer l'histoire des genres et des styles musicaux pratiqués au XXe siècle dans le domaine de la musique savante. Comprendre et analyser les différents langages et courants d'idées. Connaître les œuvres majeures du répertoire classique du XXe siècle.")
+  (content "La musique Classique au XXe siècle
+Dans le domaine de la musique savante, le XXe siècle représente un segment particulièrement riche et fascinant de l'histoire. Caractérisé par un pluralisme des genres et des styles, cette période voit apparaître de nombreux mouvements, écoles, courants, tendances et modes multipliant ainsi les possibilités d'expression tout en renouvelant radicalement le langage musical. La recherche de nouveaux timbres ainsi que la création d'instruments colorent en profondeur ce siècle aux tendances novatrices teintées de volontés de radicalité.
+Ces nouveaux horizons s'inscrivent pour la plupart « en rupture » avec les pratiques des siècles précédents. L'abandon du système tonal alors en vigueur depuis près de 300 ans induit de nouveaux langages comme l'atonalité, le sérialisme, la modalité, pour n'en citer que quelques-uns et constitue une source intarissable pour la mise en scène des idées musicales. Une remise en question de la notion d'œuvre et du concept même de musique (avec l'introduction de bruitages ou l'usage de bandes magnétiques et de l'électronique) se manifeste en Europe comme aux Etats-Unis et en URSS. Les possibilités offertes par l'enregistrement métamorphosent non seulement la conception de l'œuvre mais favorisent également un nouveau type de commerce et de diffusion de la musique. Si le langage musical se voit radicalement transformé, la notation de la musique, du son, du geste, du bruit exige alors de nouveaux codes d'écriture (notations graphiques).
+Parallèlement à ces différents courants musicaux émerge un besoin profond de renouer et revisiter les traditions occidentales des siècles précédents - notamment avec le courant néoclassique, l'apparition d'éditions critiques du répertoire baroque et classique ou encore l'opéra - et d'explorer les musiques folkloriques et populaires des cultures autant voisines qu'éloignées. Les techniques d'enregistrement, véritable révolution, favorisent non seulement de nouveaux courants et métissages mais aussi des clivages.
+Ainsi, une dialectique puissante alliant la redécouverte de la musique ancienne et la recherche de nouvelles sonorités et moyens d'expression signe ce XXe siècle de mille tonalités : un regard tourné vers le passé comme vers le futur, enraciné dans un présent aux contours politico-culturels tumultueux (instrumentalisation de la musique) et provocant plusieurs scandales.
+Ce cours propose une étude des différents contextes, styles, techniques et courants d'idées et des nombreux écrits laissés par les compositeurs eux-mêmes. Les divers langages musicaux comme la tonalité, l'atonalité, le sérialisme, la modalité seront abordés et expliqués au fil des séances. L'écoute et l'analyse du répertoire musical des compositeurs actifs en Europe, aux Etats-Unis et en URSS comme Stravinsky, Schönberg, Satie, Ravel, Debussy, Chostakovitch, Varèse, Henry, Schaeffer, Cage, Ligeti, Berio, etc. complètera ce panorama. Ce parcours mènera à la définition des différents courants et genres tels que :
+Expressionnisme
+Impressionnisme
+Néoclassicisme
+Futurisme
+Minimalisme
+Musique électronique
+Musique concrète
+Musique aléatoire
+Musique stochastique
+Ballet")
   (page musicologie-et-esthetique-HUM-217))
 (course (code HUM-220) (name "Travail et organisations - collectif de travail") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment-text "Noation sur 6 du travail collectif en fonction de la grille d'évaluation présentée en début d'année.")
+  (summary "Ce cours-séminaire vise à aborder l'organisation collective du travail sous l'angle sociologique plus que managérial. Il interroge les passé, le présent et l'avenir du travail humain dans un contexte en profonde mutation.")
+  (content "Marc Perrenoud, UNIL-EPFL
+Travail et organisations : Qu'est ce qu'un collectif de travail ?
+Programme
+NB: Ce programme pourra être adapté en fonction de l'effectif.
+Séance 1
+Présentation du cours-séminaire + Fonctionnement du semestre
+Séance 2
+Présentation -€“ Introduction + Choix des objets d'étude
+Séance 3
+Enquête de terrain : éléments de méthode + Choix des objets
+Séance 4
+Organisation du travail #1 : Qu'€™est-ce que «le travail» ? + Choix des objets
+Séance 5
+Organisation du travail #2 : Taylorisme, fordisme
+Séance 6
+Organisation du travail #3 : Post-fordisme, toyotisme
+Séance 7
+Organisation du travail #4 : Le «nouvel esprit du capitalisme», management contemporain et «comédie humaine du travail»
+Séance 8
+Organisation du travail #5 + #6 :  Le travail et l'€™emploi aujourd'€™hui, une «révolution numrique» ? (travail et emploi en miettes) + Travailler en Suisse (histoire, droit, culture)
+Séance 9
+Suivi - encadrement des travaux de groupe
+Séance 10
+Suivi - encadrement des travaux de groupe
+Séance 11
+Suivi - encadrement des travaux de groupe
+Séance 12
+Suivi - encadrement des travaux de groupe
+Séance 13
+Présentation orales
+Séance 14
+Présentation orales")
   (page travail-et-organisations-collectif-de-travail-HUM-220))
 (course (code HUM-221) (name "Histoire de l'énergie : du moulin au nucléaire") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment-text "Pendant le semestre, deux tests en auditoire :
+1) analyse critique d'un document d'époque (source)
+2) test de connaissance sur la matière du cours")
+  (summary "Ce cours-atelier traite de l'évolution des technologies de l'énergie en Suisse aux 19e et 20e siècles. Grâce à l'analyse interactive de documents d'époque (sources), l'étudiant.e prend conscience des relations entre le technique et le social et analyse les enjeux passés et présents qui y sont liés.")
+  (content "Technologies de l'énergie et société suisse (19e-20e siècles)
+Objectifs généraux
+:
+- Sensibiliser à la dimension sociale des évolutions techniques
+- Décrypter des problématiques liées à l'approvisionnement en énergie
+- Réfléchir de manière critique à des enjeux de société passés et actuels.
+Descriptif général de la matière enseignée
+Chaque séance est consacrée à un jalon de l'évolution du système énergétique suisse depuis le début du 19e siècle (bois, eau, électricité, pétrole, atome, etc.). Les problématiques ont trait à l'innovation, au transfert de technologie, à la diffusion sociale ainsi qu'aux résistances et aux effets qui sont liés à ces phénomènes.
+Plan du cours
+- Les technologies de la 1ère révolution industrielle : l'hydraulique et le thermique
+- Les technologies de la 2ème révolution industrielle : électricité et moteur à explosion
+- Faire face à la société de consommation : l'énergie nucléaire.")
   (page histoire-de-l-energie-du-moulin-au-nucleaire-HUM-221))
 (course (code HUM-222) (name "Pratiques artistiques - imaginer, dessiner") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (presentation) (midterm) (essay) (project))
+  (assessment-text "Contrôle continu et pratique régulière. Présentation orale et/ou écrite de travaux individuels ou de groupe y compris la régularité dans la tenue du/des carnets de dessin.
+Évaluation 1 (à mi-semestre) : Travaux pratiques et présentation d'extraits du/des carnets mis en lien avec les différentes thématiques étudiées dans le cours. Rédaction d'une note d'intention et définition des objectifs visés pour le projet personnel qui est développé dans la deuxième partie du semestre.
+Évaluation 2 (en fin de semestre) : Présentation documentée du projet personnel développé. Présentation du/des carnets de croquis et du travail de dessin (originaux ou/et fichier PDF).")
+  (summary "Ce cours propose aux étudiant-e-x-s un panorama du dessin contemporain par l'exploration et l'expérience, et plus précisément de penser le dessin par l'économie des moyens. La pratique régulière est accompagnée par des présentations et des références issues principalement du champ artistique.")
+  (content "Du dessin contemporain en remontant le temps jusqu'à l'art rupestre, le dessin désigne à la fois l'acte de dessiner et la forme graphique qui en résulte. Qu'il soit conçu comme une inspiration ou un concept, il porte à sa surface la trace de son élaboration, il est le témoin des déplacements et des transformations qui le constitue.
+Les rapports entre le geste et le résultat permettent l'utilisation du terme Économie pour désigner les relations et les imbrications des moyens utilisés et des sujets de représentation au vu des changements du monde contemporain.
+Le dessin comme économie de moyen, mais aussi de temps, d'espace, des relations, des représentations, etc.
+En s'appuyant sur l'analyse de démarches artistiques contemporaines, le cours encouragera le décloisonnement des disciplines et la mise en lien de pratiques et de savoirs différents. Des expérimentations collectives et des travaux individuels traiteront de ces questions pour expérimenter le dessin à partir d'une consigne donnée en s'appropriant diverses formes et gestes.")
   (page pratiques-artistiques-imaginer-dessiner-HUM-222))
 (course (code HUM-223) (name "Russie contemporaine : de l'Empire à l'URSS") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (quiz 50) (other 50))
+  (assessment-text "1) Un quiz durant la semaine 14 (50% de la note)
+2) Et au choix (50% de la note) :
+- Un exposé oral (en groupe)
+Ou
+- Travail écrit sur un des sujets proposés (seul)
+A rendre durant la première semaine de janvier.")
+  (summary "Ce cours, à travers une histoire thématique et chronologique, examine les principaux événements ayant marqué la Russie et l'URSS entre 1800 et 1940, ainsi que les profondes transformations territoriales, sociales et culturelles dont l'héritage continue de façonner le monde contemporain.")
+  (content "Le cours examinera les grands débats intellectuels qui ont accompagné les mutations de la société russe au XIXe et XXe siècle et serviront de clé de lecture aux événements majeurs de l'histoire de la Russie : la guerre contre Napoléon, l'expansion territoriale, la guerre de Crimée, l'abolition du servage, les réformes d'Alexandre II, les révolutions de 1905 et de 1917, la création de l'Union soviétique et la gestion de la question nationale. Quelles conceptions de la nation, de l'Etat et de la modernité ont émergé dans l'Empire russe ? Quels rôles les langues, les religions et les appartenances ethniques jouaient-elles dans les dynamiques sociales et politiques ? Quelles tensions sont apparues entre l'idéologie internationaliste et la construction d'un nouvel Etat ?
+Chaque séance et étude de cas mettra en lumière une période ou un enjeu spécifique : l'expansion territoriale et les explorations des nouveaux espaces, les politiques migratoires d'Alexandre I et l'installation des colonies suisses, l'invasion napoléonienne et les relations avec l'Europe, le débat entre slavophiles et occidentalistes, le mouvement des populistes, l'affirmation de l'intellighentsia, les projets scientifiques soviétiques, la conquête de l'Arctique, les discussions sur la culture prolétarienne et la promotion des cultures nationales.
+L'ensemble de ces questions sera abordé à partir de sources historiographiques et sociologiques. Les travaux individuels porteront sur les thèmes étudiés en cours et pourront notamment explorer les échanges intellectuels, scientifiques, culturels et politiques entre la Suisse et la Russie, dans une perspective historique et comparative.")
   (page russie-contemporaine-de-l-empire-a-l-urss-HUM-223))
 (course (code HUM-224) (name "Design graphique - approche illustrative") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (participation) (midterm) (presentation))
+  (assessment-text "En présence de l'enseignant et de l'assistante, les projets des étudiants font l'objet d'une évaluation intermédiaire durant le semestre et d'une présentation finale le dernier cours.")
+  (summary "Le cours vise à faire découvrir les bases du design graphique, ses enjeux, ses différents domaines d'application, ses techniques et ses conventions. Il s'agit d'un enseignement pratique qui repose sur le développement d'un projet de semestre.")
+  (content "Texte et images - Contrastes et équilibre
+A partir d'une thématique donnée, il s'agira de produire un système formel et conceptuel avec un contenu textuel, et de créer des images qui illustrent votre intention, votre propos. Ce matériel graphique sera ensuite mis en page. L'objectif est d'être capable de réunir du texte et des images en maîtrisant les contrastes et un équilibre tant formellement que conceptuellement.")
   (page design-graphique-approche-illustrative-HUM-224))
 (course (code HUM-225) (name "Design industriel - projet d'initiation") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (participation) (midterm) (oral))
+  (assessment-text "En présence de l'enseignant et d'un assistant, les projets des étudiants font l'objet d'une évaluation intermédiaire au milieu du semestre et d'une défense orale finale le dernier jour du semestre.")
+  (summary "Le cours propose d'expérimenter les spécificités du design industriel en confrontant les étudiant.e.s à la création d'un objet. Il s'agit d'un enseignement pratique qui repose sur le développement d'un projet de semestre.")
+  (content "Le projet consiste à concevoir un objet original, pertinent dans son usage et réalisable dans un contexte de production industrielle. Une attention particulière sera portée aux enjeux de durabilité, tant dans le choix des matériaux et des procédés de fabrication que dans la réflexion sur l'ensemble du cycle de vie de l'objet: production, utilisation, réparation, transport, recyclage ou réemploi.
+Le thème précis du projet sera présenté lors du cours d'introduction.
+La première partie du semestre sera consacrée à une phase de recherche et d'exploration. À travers la collecte de références visuelles, l'analyse de cas d'étude, la réalisation d'esquisse et de premières maquettes, les étudiant.e.s développeront des concepts personnels et exploreront différentes pistes de conception.
+La deuxième partie du semestre sera dédiée au développement de la proposition retenue. Les qualités fonctionnelles, formelles, techniques et environnementales du projet seront approfondies à travers de maquettes d'études, de prototypes et de différents tests.
+La phase finale du projet sera consacrée à la mise au point des détails constructifs, au choix définitif des matériaux et des procédés de fabrication, ainsi qu'à la réalisation d'une maquette à l'échelle 1:1 permettant de communiquer de manière convaincante les qualités du projet.")
   (page design-industriel-projet-d-initiation-HUM-225))
 (course (code HUM-226) (name "Bien-être et limites planétaires") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (final))
+  (assessment-text "Examen écrit à la fin du semestre")
+  (summary "Un cours destiné aux scientifiques et ingénieurs de demain qui souhaitent développer leur jugement face à la complexité : établir des priorités, évaluer les arbitrages et contribuer au bien-être de tous dans le respect des limites planétaires.")
+  (content "Comment les sociétés peuvent-elles assurer le bien-être de tous tout en respectant les limites planétaires ? Sur quoi les futurs scientifiques et ingénieurs doivent-ils se concentrer lorsque limites écologiques, technologies, infrastructures, inégalités et modes de vie interagissent ?
+S'appuyant sur les concepts clés présentés dans ENV-101, ce cours aide les étudiants à développer leur jugement face à la complexité. Il aborde la durabilité comme un défi systémique reliant les écosystèmes, les besoins et le bien-être humains, ainsi que les systèmes sociaux et politiques : comprendre les interactions, évaluer les arbitrages, identifier les priorités et comparer différentes voies de transition.
+Le cours combine de courts exposés, des exemples concrets, des temps de réflexion et des échanges en classe. Les étudiants sont invités à tester des idées, à discuter des tensions et à clarifier leur propre raisonnement dans un cadre constructif. Aucune expertise préalable au-delà d'ENV-101 n'est requise.
+Éléments indicatifs du cours :
+la pensée systémique, les limites planétaires, la biodiversité et les contraintes écologiques le bien-être, les besoins humains, la pauvreté, les inégalités et les revenus les modes de production et de consommation compatibles avec les limites planétaires le rôle et les limites du progrès technologique, de l'efficience énergétique et l'efficience des ressources la pression démographique et ses déterminants sociaux et écologiques des exemples sectoriels tels que l'énergie, le bâtiment, la mobilité locale et l'aviation les stratégies de transition socio-écologique, y compris l'innovation économique, sociale et culturelle
+À la fin du cours, les étudiants devraient être mieux armés pour évaluer les discours et les propositions de durabilité, discuter des priorités de transition et comprendre comment les sciences et l'ingénierie peuvent contribuer à des sociétés à la fois vivables et écologiquement viables.")
   (page bien-etre-et-limites-planetaires-HUM-226))
 (course (code HUM-227) (name "Psychologie et cognition sociale") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (final 50))
+  (assessment-text "Ce cours sera évalué par deux examens en présentiel sur la compréhension du cours (questions ouvertes) et comptant chacun 50% de la note finale. Le premier examen aura lieu au milieu du semestre et le second à la fin du semestre.")
+  (summary "Ce cours aborde les principaux apports de la psychologie sociale dans le domaine de la cognition sociale : 1) les modes de traitement de l'information, 2) la perception de soi et d'autrui, 3) l'activation et la régulation des comportements et 4) les relations en cognitions et émotions.")
+  (content "Comment percevons-nous la réalité ? Percevons-nous tous la même réalité ? Comment construisons-nous des représentations de notre environnement, des autres ou de nous-mêmes ? Quelles sont les conséquences de ces représentations sur nos pensées, nos émotions et nos comportements ? L'objectif de ce cours est de proposer des éléments de réponse à ces questions en abordant les principaux apports de la psychologie sociale dans le domaine de la cognition sociale. Ainsi seront évoquées les recherches conduites sur 1) les modes de traitement de l'information, 2) la perception de soi et d'autrui, 3) l'activation et la régulation des comportements et 4) les relations entre cognitions et émotions.")
   (page psychologie-et-cognition-sociale-HUM-227))
 (course (code HUM-228) (name "Études musicales B") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (final))
+  (assessment-text "Au cycle Bachelor, l'évaluation porte sur la formation musicale durant l'année en cours dans le conservatoire ou école de musique agréé, sous la forme d'une audition notée ou d'un examen noté.
+La note et les crédits associés sont validés à la fin du semestre de printemps. La mention R pour réussite ou E pour échec figurera dans IS-Academia.")
+  (summary "Ce cursus particulier - dont l'admission est sujette à l'acceptation d'un dossier de candidature (Les candidats libres ne sont pas acceptés) - offre à l'étudiant engagé dans des études en musique de haut niveau en parallèle à ses études EPFL la possibilité de les faire reconnaître partiellement.")
+  (content "Ce cursus particulier offre à des étudiants engagés dans des études en musique dans un conservatoire ou une haute école la possibilité de faire reconnaître l'équivalence partielle de cette formation afin d'obtenir un allégement de la charge de travail SHS. Cette équivalence est accordée à partir de la 2e année de Bachelor, sur la base d'un dossier à remettre au Secrétariat du Programme SHS pour le 20 septembre
+.
+Plus d'informations sur la page suivante
+:
+https://www.epfl.ch/education/programme-shs/fr/equivalence-pour-etudes-musicales/
+ATTENTION:
+seuls seront inscrits à cette option les étudiants et étudiantes dont la candidature a été dûment acceptée au préalable par le Jury du Programme SHS.")
   (page etudes-musicales-b-HUM-228))
 (course (code HUM-230) (name "Le genre et ses représentations") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (presentation))
+  (assessment-text "L'évaluation repose sur une présentation en groupe effectuée en classe. Les modalités de la présentation dépendront de la taille et du nombre de groupes. Typiquement, la présentation dure environ 30 minutes et porte sur un document consultable par toute la classe (PDF; PPT). Le reste de la classe participe activement aux présentations en prenant connaissance des documents distribués à l'avance par le groupe et en posant des questions.
+Pour les présentations, les étudiant.e.s choisissent parmi les thèmes abordés dans l'enseignement ou suggèrent d'autres thèmes en consultation avec l'enseignant.e. Voici quelques thèmes possibles: genre et race, classe, religion; médecine; les sciences (p.e., intelligence artificiale), économie, urgence climatique, publicité et médias, violence, sexualité et asexualité, reproduction e la loi, etc.")
+  (summary "Ce cours contextualise le genre dans nos pratiques quotidiennes, en fournit une critique pour exposer les lignes de forces qui le traversent et les hiérarchies qu'il crée. Les étudiant-e-s développeront un jugement critique pour leur permettre de défendre leurs positions théoriques et politiques.")
+  (content "PLAN DU COURS
+Semaine 1
+. Où en sommes-nous ? Une perspective historique : être \"hommes\" et \"femmes\" à  l'aube de la démocratie moderne (Déclaration des droits de l'homme et du citoyen)
+Semaine 2.
+Les hiérarchies et le genre (de Beauvoir, J. Scott, A. Lorde, #
+MeToo
+, &
+Frankenstein
+)
+Semaine 3
+. Les systèmes du pouvoir et l'intersectionnalité (K. Crenshaw,
+Frankenstein,
+Ex Machina
+Semaine 4.
+L'essentialisme, le corps et la performance du genre (J. Butler,
+Mémoire de fille, My Sister, the Serial Killer, Ladies First
+)
+Semaine 5.
+Le genre et la (re)production du savoir (Masculinities/Men's Studies,
+Mémoire de fille, My Sister, the Serial Killer
+)
+Semaine 6.
+La violence et le genre (masculinité B. Ferguson,
+My Sister, the Serial Killer,
+Frère d'âme
+)
+Semaine 7.
+Les liens de parenté, justice et le posthumain (Lewis R. Gordon,
+Frère d'âme
+,
+Ex-Machina
+)
+S
+emaine 8.
+L'éco-féminisme et la colonialité du genre (V. Plumwood, M. Lugones,
+Frankenstein
+,
+Frère d'âme
+)
+Semaines
+9-14
+. Travaux des étudiant.e.s")
   (page le-genre-et-ses-representations-HUM-230))
 (course (code HUM-232) (name "Introduction à la psychologie affective et sociale") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment-text "L'évaluation repose sur deux tests à choix multiples.")
+  (summary "Ce cours introduit les fondements de la psychologie affective et sociale. Il s'appuie sur les principales théories, la recherche fondamentale et les méthodes essentielles du domaine pour comprendre comment les facteurs affectifs, motivationnels et sociaux façonnent les comportements.")
+  (content "Ce cours introduit les fondements de la psychologie affective et sociale. Les étudiant·e·s découvriront les principaux processus affectifs, motivationnels et sociaux qui influencent les comportements, les pensées et les interactions humaines. Le cours présente les principales théories, les recherches empiriques de référence et les recherches contemporaines en psychologie affective et sociale, en mettant en lumière les méthodes par lesquelles les phénomènes affectifs et sociaux sont étudiés. À l'issue du cours, les étudiant·e·s maîtriseront les concepts fondamentaux de la psychologie affective et sociale et comprendront leur pertinence pour l'étude du comportement humain.")
   (page introduction-a-la-psychologie-affective-et-sociale-HUM-232))
 (course (code HUM-233) (name "Histoire et théorie du cinéma") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (presentation))
+  (assessment-text "Option 1 : présentation orale d'une analyse de séquence issues du corpus de cours
+Option 2 : travail de sciences participatives avec rendu d'un court compte-rendu")
+  (summary "CINEMA JAPONAIS, IMAGINAIRES DU DESASTRE : Ce cours vise à proposer une histoire du cinéma au prisme du cinéma japonais, et de différentes approches critiques et théoriques en lien avec la production de représentations du désastre.")
+  (content "Ce cours-séminaire a comme objectif principal d'introduire aux étudiant·e·s les questions que soulève l'analyse des productions audiovisuelles (long-métrages et séries télévisées) issues du Japon et mettant en scène le désastre sous toutes ses formes. Le cours présente puis discute de différentes approches critiques et théoriques en lien avec la production d'imaginaires du désastre dans l'archipel, notamment à partir de sources d'origine japonaise. De plus, de manière à donner un panorama de l'étude des représentations du désastre au cinéma dans le champ académique, ces approches seront complétées par une introduction aux travaux issus de la recherche anglophone et francophone. Enfin, une partie du cours est allouée à une contextualisation historique nécessaire à la compréhension des thématiques et des imaginaires abordés par les productions médiatiques du désastre au Japon.
+Dans le cadre de travaux de validation, les étudiants sont invités au travers d'étude de cas à aborder des sujets variés comme l'évolution des représentations du désastre dans le paysage médiatique japonais, les enjeux idéologiques derrière la mise en scène de la crise et sa gestion, le traitement des questions mémorielles, les évolutions techniques et esthétiques des méthodes de manufacture du désastre, etc.
+Le cours exige des étudiant·e·s une participation active aux réflexions et aux discussions soulevées.
+ATTENTION : Une part importante des sources primaires et secondaires mobilisées durant le cours sont en langue anglaise et une bonne maîtrise de cette langue à l'écrit est donc recommandée.
+Corpus sélectifs de films :
+Godzilla
+,
+Mothra
+,
+Godzilla contre Hedorah
+,
+Shin Godzilla
+,
+Godzilla Minus One
+,
+Rhapsodie en Août
+,
+Pluie Noire
+,
+Princesse Mononoké
+,
+Nausicaä de la vallée du vent
+,
+The Man who stole the sun
+,
+Barefoot Gen
+,
+Le Tombeau des Lucioles
+,
+Suzume
+,
+Your Name
+,
+Japan Sinks
+,
+Japan Sinks 2020
+,
+Lorelei
+, etc.")
   (page histoire-et-theorie-du-cinema-HUM-233))
 (course (code HUM-234) (name "Droit des affaires") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (final))
+  (assessment-text "Trois épreuves écrites sont proposées dans le courant du semestre, les étudiants devant en passer au moins deux. La note finale correspond à la moyenne des deux épreuves ou, cas échéant, des deux meilleures épreuves.  Pour les trois épreuves, les étudiants peuvent disposer de toute la documentation jugée utile.")
+  (summary "Ce cours cherche à donner, en matière économique, les outils juridiques aux fins d'analyser une situation de fait et de déterminer les règles légales applicables.")
+  (content "Droits et obligations de l'agent économique
+Le cours traite des sujets suivants :
+La liberté économique et la garantie de la propriété telles que protégées par la Constitution suisse.
+Les différentes structures juridiques que l'agent économique peut adopter pour exercer son activité (entreprise individuelle, société simple, société en nom collectif, société anonyme, société à responsabilité limitée).
+Les principaux contrats qui régissent les rapports entre particuliers (notamment les contrats de vente, de travail, d'entreprise et de mandat) ainsi que la responsabilité qui en découle.
+Les principales infractions de droit pénal économique.")
   (page droit-des-affaires-HUM-234))
 (course (code HUM-235) (name "Science and politics in times of crisis") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (participation 15) (final 85))
+  (assessment-text "Continuous assessment based on three components: class participation throughout the semester (15%), an individual written reflection paper of 1,000-1,500 words submitted in Session 11 (25%), and a group crisis management plan with oral presentation, developed collaboratively and presented in Sessions 13-14 (60%).")
+  (summary "This course examines the role of scientific knowledge during high-stakes political crises related to health, climate, and the economy. In a group project, students apply evidence-informed policymaking frameworks to design a crisis management plan.")
+  (content "Crises (whether pandemics, climate disasters, economic shocks, or political upheavals) put the relationship between science and politics under extreme pressure. Governments must make consequential decisions at speed, often on the basis of incomplete or contested evidence, while navigating democratic accountability and public trust. This course equips students with the analytical frameworks to understand how scientific knowledge is produced, communicated, and used (or ignored) in high-stakes political contexts. Drawing on political science, public policy, and science and technology studies, the course examines evidence-informed policymaking, the role of science advisory boards, the rise of populism and post-truth politics, and concrete crisis case studies spanning health, climate, and economic domains. Students with a background in the natural sciences are particularly well-placed to engage with this material: you already understand how scientific evidence is produced; this course explores what happens to it next.
+Course Plan
+1 Introduction: Science, Society & Politics
+2 Understanding Science & Politics
+3 Evidence-Informed Policy Making
+4 Knowledge Use & Policy Learning
+5 Science Advisory Boards
+6 Populism & Post-Truth Politics
+7 Science & Crisis Management (Guest Speaker)
+8 Technocratic & Democratic Attitudes
+9 Case Study: Health Crisis (COVID-19)
+10 Case Study: Environmental Crisis (Climate Change)
+11 Case Study: Economic Crisis (The Eurozone)
+12 Project Workshop
+13 Group Presentations (Part 1)
+14 Group Presentations (Part 2)")
   (page science-and-politics-in-times-of-crisis-HUM-235))
 (course (code HUM-236) (name "Introduction à la psychologie cognitive") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment-text "L'évaluation repose sur deux tests à choix multiples.")
+  (summary "Ce cours introduit les bases de la psychologie cognitive à travers l'étude de processus tels que l'attention, la perception, l'apprentissage et la mémoire. Il s'appuie sur les principales théories, la recherche fondamentale et les méthodes du domaine pour comprendre la cognition.")
+  (content "Ce cours introduit les fondements de la psychologie cognitive, discipline qui étudie les processus mentaux et la cognition humaine. Les étudiant·e·s découvriront les principaux processus cognitifs de l'attention, de la perception, de l'apprentissage et de la mémoire, ainsi que d'autres fonctions cognitives. Le cours présente les principales théories, les expériences classiques et les recherches contemporaines en psychologie cognitive, en mettant en lumière les méthodes par lesquelles les processus cognitifs sont étudiés. À l'issue du cours, les étudiant·e·s maîtriseront les concepts fondamentaux de la psychologie cognitive et comprendront leur pertinence pour l'étude du comportement humain.")
   (page introduction-a-la-psychologie-cognitive-HUM-236))
 (course (code HUM-237) (name "Méditerranée antique : dieux, héros et monstres") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (essay))
+  (assessment-text "Au milieu du semestre (date exacte donnée lors de la première leçon):
+Rédaction d'un rapport écrit comparatif entre 2 aires  culturelles. Le rapport porte sur un concept clef du cours (dieux, héros  et monstres), à rédiger sur 1 page (durée: 1 période).
+Dernière leçon du semestre:
+Rédaction d'un rapport écrit comparatif entre 2 aires culturelles. Le  rapport porte sur un concept clef du cours (dieux, héros et monstres), à  rédiger sur 2 pages (durée: 2 périodes).")
+  (summary "Le cours explore les mythes et les textes fondateurs des cultures antiques (Monde biblique, Grèce, Rome, Egypte). Explorant leurs significations, leurs réceptions, il s'agit de dérouler une histoire de l'imaginaire qui nous aide à mieux comprendre le caractère hétéroclite de notre propre culture.")
+  (content "Dieux, héros et monstres de la Méditerranée ancienne
+Ce  cours est une initiation aux panthéons, figures divines et héroïques  des mondes gréco-romains, du Proche-Orient et de l'Egypte antique. Il se  compose de lectures et d'interprétations des récits relatifs aux dieux,  héros et autres puissances, par une approche des textes et des images. Les étudiant·e·s sont invités à élaborer des comparaisons entre les différentes aires culturelles.")
   (page mediterranee-antique-dieux-heros-et-monstres-HUM-237))
 (course (code HUM-238) (name "Philosophie des sciences") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (presentation 100))
+  (assessment-text "Travail préparatoire (en groupe) + présentation orale (50% de la note).
++
+Travail écrit de 10 pages par personne qui discute un lien/débat philosophique entre votre présentation et une autre séance/thème du cours (50% de la note); délai de soumission: deux semaines après votre présentation.")
+  (summary "Ce cours propose d'identifier et comprendre les débats et problèmes centraux en philosophie des sciences, p.ex. le débat concernant les différents modèles de l'explication scientifique. Evaluer et comparer les arguments cruciaux dans ces débats. Présenter une position/un débat et gérer sa discussion")
+  (content "L'explication scientifique, le réductionnisme et la complexité de la nature
+L'une des tâches principales de la philosophie est de mener une réflexion sur les connaissances que produisent les sciences. Le séminaire propose une introduction à la philosophie des sciences qui se centre sur les débats philosophiques liés à la recherche dans les sciences dites dures.
+La notion de loi de la      nature
+Les modèles d'explication      scientifique
+Le physicalisme et la      complétude de la physique
+Le Réductionnisme et      l'émergence
+Le challenge des systèmes      complexes
+Le plan du séminaire consiste en une introduction par l'enseignant (2 séances) suivie des présentations d'un thème par les étudiant-e-s. Les textes pour chaque séance seront mis à disposition au début du semestre sur la page Moodle du cours.
+Pour illustrer davantage le cours ...
+Voici quelques questions qui permettent d'avoir un survol sur le contenu du séminaire : Quels sont les modèles d'explication scientifique ? Quel rapport existe entre les différentes théories scientifiques - par exemple, entre la biologie et la physique ou entre la psychologie et la neurobiologie ? Y a-t-il une unité des sciences qui reflète une unité des phénomènes naturels, voire même une formule simple permettant d'expliquer tous les phénomènes naturels ou s'agit-il d'un idéal philosophique ? A l'inverse, y a-t-il une diversité de théories et de phénomènes sans relations systématiques ?
+Du point de vue méthodologique, notre approche didactique ne suppose pas de connaissances préalables en philosophie - mais nécessite l'analyse de textes philosophiques rédigés partiellement en anglais
+.
+L'objectif principal de ce séminaire consiste ainsi en une initiation à la philosophie en tant que méthode proposant une réflexion critique sur les sciences et leur « prétention » à la connaissance.")
   (page philosophie-des-sciences-HUM-238))
 (course (code HUM-242) (name "Musicologie et histoire de la musique") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (oral))
+  (assessment-text "1 travail écrit en milieu de semestre. 1 examen oral en fin de semestre. L'étudiant doit faire preuve d'esprit critique et doit être capable de décrire les différents styles et genres musicaux accueillant la pratique de l'improvisation, commenter et analyser les pièces étudiées au cours, contextualiser, retracer l'histoire de la pratique de l'improvisation dans les grandes lignes.")
+  (summary "Retracer l'histoire de la pratique de l'improvisation dans la musique savante de la Renaissance à nos jours. Analyser les différents contextes, styles, genres musicaux dans lesquels l'improvisation prend une place importante. Connaître quelques œuvres majeures du répertoire classique.")
+  (content "Histoire de l'improvisation classique
+Dans le domaine de la musique dite classique ou savante, la pratique de l'improvisation n'a cessé de faire partie du langage à disposition des musiciens à travers les siècles. Jusqu'au début du XVIIIe siècle, écrire la musique consistait - dans de nombreux cas - à ne déposer sur le papier qu'une partie du contenu d'une œuvre. Sur la base de ce « squelette » harmonique, le musicien était libre d'ajouter des ornements, des diminutions, des passaggi pour les parties mélodiques ou alors de tisser des harmonies sur des basses notées au moyen de chiffrages. Il pouvait également improviser intégralement une pièce ou simplement une introduction (Prélude, Toccata, etc.). Puis, peu à peu, la notation musicale s'est transformée, laissant la place à l'écriture des formules initialement improvisées tout en préservant des espaces libres comme par exemple les cadences des Concertos. Cependant, de nombreux compositeurs tels Mozart, Beethoven, Paganini, Chopin ou encore Liszt pratiquaient encore l'improvisation intégrale d'œuvres dans les salons et à l'occasion de concerts. Enfin, au XXe siècle, outre la pratique de l'improvisation perpétuée par les organistes, certaines pièces entièrement notées portent le titre d'
+Improvisation
+. En parallèle, les nouvelles technologies offrent la possibilité d'enregistrer les improvisations et donc de les reproduire à volonté. Peut-on alors encore parler d'improvisation ?
+L'art d'improviser touche toutes les catégories d'instruments (vents, cordes, claviers) ainsi que la voix. Plusieurs scénarios se distinguent comme par exemple l'improvisation intégrale d'une pièce, l'improvisation sur une basse ou un thème existants ou alors la transformation d'une musique écrite en ajoutant des éléments improvisés comme des ornements ou des figures mélodiques. Les caractéristiques de ces différentes pratiques, éphémères et souvent invisibles, sont décrites dans plusieurs ouvrages théoriques (méthodes, traités, dictionnaires, etc.), se reflètent dans des témoignages écrits de musiciens ou voyageurs et apparaissent parfois dans les partitions.
+Ce cours propose une étude des différentes traditions et pratiques de l'improvisation de la Renaissance à nos jours à travers l'écoute et l'analyse de plusieurs œuvres majeures du répertoire (Préludes, Fantaisies, Variations, Cadences, Aria da capo, etc.) de compositeurs comme Monteverdi, Corelli, Mozart, Beethoven, Chopin, Liszt, etc. ainsi que l'étude des différents ouvrages théoriques et récits d'époque.")
   (page musicologie-et-histoire-de-la-musique-HUM-242))
 (course (code HUM-247) (name "Iran contemporain") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (final))
+  (assessment-text "Synthèse écrite individuelle à la fin du semestre")
+  (summary "Ce cours offre des clés historiques, politiques et culturelles pour comprendre cette puissance régionale du Moyen-Orient et saisir les enjeux géopolitiques d'une normalisation des relations Occident-Iran.")
+  (content "Ce cours offrira des clés pour approcher l'Iran d'aujourd'hui, à la  fois dans sa complexité actuelle et dans sa profondeur historique. Le  cours est structuré par trois thématiques :
+le nationalisme, fondé sur la culture iranienne ;
+l'islam chiite ;
+l'influence occidentale.
+C'est à travers ces trois pôles de l'identité iranienne que seront  analysés différents aspects de l'Iran contemporain. Une place régulière  sera donnée à l'actualité, politique et géopolitique, afin de connecter  les événements aux problématiques abordées au cours des séances.
+L'Iran ayant souffert pendant des décennies d¿une image médiatique  négative, on s'attachera également à des questions de perception et  d¿analyse fondamentales : comment construit-on l'image d'un pays, quelle  image de ses réalités pouvons-nous avoir, que pouvons-nous comprendre  d'une autre culture ?")
   (page iran-contemporain-HUM-247))
 (course (code HUM-248) (name "Histoire des relations internationales") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (presentation))
+  (assessment-text "Les travaux de recherche et leur présentation orale seront évalués par une note.")
+  (summary "Ce cours analyse les relations internationales au cours de la Guerre froide et discute des dynamiques persistantes issues de cette histoire globale jusqu'à nos jours.")
+  (content "Ce cours s'intéresse à l'histoire de la Guerre froide, c'est-à-dire à l'affrontement durant une quarantaine d'années (1947-1989) entre le bloc occidental mené par les États-Unis et le bloc de l'Est, sous domination de l'Union soviétique. Il interroge également le rôle des pays du sud global dans l'évolution de ce monde bipolaire.
+Nous analysons différents épisodes de cette histoire récente à travers une analyse de documents d'époque. Ainsi, les étudiant.e.s se familiariseront avec les méthodes de la recherche historique et apprendront à utiliser des sources primaires (des lettres, télégrammes, procès-verbaux qui émanent des gouvernements, des diplomates, etc.) pour décrypter un évènement du passé.
+L'objectif du cours est de mieux connaître cette période décisive de l'histoire des relations internationales qu'est la Guerre froide et de comprendre comment elle continue de façonner la situation internationale d'aujourd'hui.")
   (page histoire-des-relations-internationales-HUM-248))
 (course (code HUM-249) (name "Economie de la Chine") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (other 40) (presentation 20) (final 40))
+  (assessment-text "Quiz (
+mid-term)
+- 40%
+Présentation orale/débat - 20%
+Examen sur table (fin du semestre) - 40%")
+  (summary "Le cours sensibilise les étudiant·e·s aux implications de l'émergence de la Chine comme puissance économique et technologique en portant une réflexion critique sur les défis posés par cette transition.")
+  (content "Aspects de compétition économique et technologique
+Le cours aborde l'émergence de la Chine au travers de problématiques actuelles, telles que les réformes économiques et leurs conséquences, le passage à une économie du savoir ou les limites de la politique industrielle.
+Le cours est divisé en 2 parties :
+Brève introduction à la Chine contemporaine
+: le contexte politique, économique et scientifique (facteurs de succès et défis)
+Décryptage de phénomènes actuels
+: les modèles de production (« made in China » et coûts bas), la mondialisation des entreprises chinoises, la propriété intellectuelle et l'innovation indigène, l'internationalisation du Renminbi, le leadership technologique ou l'enjeu des standards technologiques, le trade-off entre environnement et croissance ou l'exportation du « modèle chinois » dans d'autres pays
+Vers la fin du semestre, un·e invité·e vient éclairer une thématique particulière (e.g., les start-ups en Chine ou la crypto-monnaie étatique chinoise).")
   (page economie-de-la-chine-HUM-249))
 (course (code HUM-250) (name "De quoi les scandales sont-ils faits ?") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (final))
+  (assessment-text "Un travil écrit à partir d'un document à rendre en milieu de semestre puis un écrit sur table de 1h 45 mn à la fin du semestre.")
+  (summary "L'objectif du cours est de comprendre ces phénomènes à la fois récurrents et déstabilisateurs que constituent  les scandales (et autres affaires), ce qui revient à s'intéresser aux mobilisations dont ils sont faits.")
+  (content "Scandales et affaires
+Dans le cadre d'une initiation aux sciences sociales et en s'appuyant sur des cas concrets (affaire Dreyfus, Watergate, opération « Mains propres », affaire des fonds en déshérence, controverse sur les rapports entre la Suisse et le IIIe Reich, scandale des fiches, scandale UBS, affaire Strauss-Kahn, affaire Cahuzac, Fifagate, etc.), nous verrons comment restituer la complexité de ces phénomènes la fois récurrents et émergents.
+L'objectif du cours est de mieux comprendre les scandales et autres affaires qui scandent les sociétés contemporaines en montrant, à l'encontre du sens commun, qu'ils ont des propriétés communes. Qu'y a-t-il de commun entre ces processus ? De quoi sont-ils faits ? Comment émergent-ils ? Que font-ils aux espaces et groupes sociaux où ils prennent place ? Au-delà des différences apparentes, ces conflits reposent sur des mobilisations mettant aux prises des acteurs issus des secteurs politique, économique, judiciaire, journalistique, scientifique, etc. C'est pourquoi l'un de leurs principaux enjeux tient dans la redéfinition des frontières entre les espaces concernés : quels sont les critères légitimes pour évaluer telle ou telle pratique ? Quels sont les arguments (il)légitimes ? Quels  sont les acteurs autorisés pour  en juger ? A partir de quelles règles et/ou normes ? Comment les rapports de force évoluent-ils ? A la faveur de ces mobilisations qui se déploient autour d'une dénonciation publique, ce sont ainsi les règles, les conduites et les hiérarchies prévalant dans et entre ces univers qui sont en jeu. Il s'agira d'identifier les différents intervenants - politiciens, managers, magistrats, avocats, journalistes, scientifiques, religieux (une liste ouverte puisque ces processus peuvent survenir dans tous les univers sociaux pour peu que des acteurs s'y mobilisent) -, et d'analyser la dynamique de leurs relations. Toutes ces interrogations et ces pistes visent à montrer qu'en l'absence de mobilisations, il n'y a ni scandale, ni affaire.
+Plan du cours :
+Séance1. Introduction autour de quelques notions :
+Scandale, affaire, controverse, indignation, dénonciation, mobilisation, crise, événement.
+2. La confusion du scandale et du scandaleux, de la controverse et du controversé
+3. Etude de cas I : l'opération « Mains propres » en Italie
+4. Différents types de scandales et de controverses (politique, financier, scientifique, sanitaire, religieux, sexuel, artistique, etc.) ?
+5. Les conditions de réussite d'une dénonciation publique
+6.
+Etude de cas II : le Fifagate
+7.
+Le rôle des médias
+8.
+Les mobilisations multisectorielles comme événement
+9.
+Etude de cas III : le scandale des fiches en Suisse
+10.
+Les limites du point de vue complotiste
+11.
+Désamorcer le scandale ou la controverse : les ripostes
+12. Etude de cas IV : l'affaire Cahuzac
+13.
+Les ruptures de collusion,
+ressorts de la délégitimation
+14. Travail écrit sur table")
   (page de-quoi-les-scandales-sont-ils-faits-HUM-250))
 (course (code HUM-254) (name "Histoire internationale contemporaine") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (final))
+  (assessment-text "Les étudiant.e.s reçoivent une note basée surl'examen fait en groupe (1/2) et sur l'examen individuel (1/2)")
+  (summary "Ce cours a pour objectif de mettre en évidence l'histoire du capitalisme de la révolution industrielle (fin 18e siècle) jusqu'à nos jours. Il s'intéresse aux grandes mutations économiques, technologiques, sociales et environnementales qui ont accompagné l'essor du capitalisme.")
+  (content "Histoire du capitalisme: de la Révolution industrielle à la conquête de Mars
+Ce cours a pour objectif de mettre en évidence les principales phases du capitalisme de la révolution industrielle (fin 19e siècle) jusqu'à nos jours. Il s'intéresse aux grandes mutations économiques, technologiques, sociales et environnementales qui ont accompagné l'essor du capitalisme. Il s'attache à mettre en perspective historique la révolution numérique contemporaine en montrant les spécificités de la période dans laquelle nous vivons, mais aussi les permanences par rapport aux périodes antérieures.   Ce cours adopte une perpspective globale: il s'intéresse à l'Europe et aux Etats-Unis, mais aussi à la Chine, l'Inde ou à l'Afrique.
+Ce cours se base sur des études de cas à partir desquels des principes généraux sur l'évolution du capitalisme sont esquissés. Ces études de cas s'attachent à mettre en évidence les acteurs (multinationales; Etat; organisations internationales; organisations non-gouvernementales, etc.) qui sont au coeur de ces transformations.")
   (page histoire-internationale-contemporaine-HUM-254))
 (course (code HUM-256) (name "Cerveau, esprit et société") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (presentation) (final))
+  (assessment-text "Travail en groupe, présentation orale et travail écrit")
+  (summary "Ce cours aborde les sujets relatifs aux recherches sur les bases cérébrales des actions humaines, en revenant notamment sur l'histoire du cerveau, les changements actuels liés au développement des neurosciences, ainsi que les liens entre cerveau et maladie mentale.")
+  (content "Enjeux et réflexions
+La psychologie expérimentale et les neurosciences connaissent un essor toujours plus important. Leurs domaines de recherche s'étendent également aux fonctions supérieures liées aux activités complexes des sujets humains (cognition, émotions, comportements). Ce faisant, les neurosciences interrogent, voire remettent en question, nos conceptions ou nos opinions, parfois bien ancrées, sur le genre de créatures que nous sommes et sur nos raisons d'agir.
+Parmi ces questions, nous verrons en quoi les émotions jouent un rôle crucial dans le processus de décision d'apprentissage. Nous aborderons également les questions soulevées par les neurosciences sociales. En quoi les découvertes comme celle des neurones miroirs changent-elles notre vision des interactions sociales? Quel lien avec certains troubles comme l'autisme?
+Ce cours a pour objectif de donner les outils nécessaires à la mise en perspective des enjeux que suscite cette remise en question par les neurosciences de nos manières usuelles de penser l'esprit et les actions humaines. Il vise également à établir un dialogue constructif entre les sciences humaines et sociales et les neurosciences par des interventions ponctuelles d'experts de différents disciplines lors de ce cours.")
   (page cerveau-esprit-et-societe-HUM-256))
 (course (code HUM-257) (name "Santé, population et société") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (final))
+  (assessment-text "Contrôle continu. 2 examens écrits sous forme de Questions à Choix Multiple (QCM).")
+  (summary "Ce cours prend le tabac comme fil conducteur pour explorer les diverses dimensions d'un problème majeur de santé publique et ses multiples implications. Les enseignants étendront la discussion liée au tabac à d'autres problématiques semblables. Des questions de santé globale seront abordées.")
+  (content "Introduction générale à la santé publique :
+La santé des individus et des populations est un élément de base du bon fonctionnement de toute société. Ce cours examinera les déterminants de la santé des individus et des populations en citant l'exemple du tabac. Les paradigmes utilisés sont ceux de la santé publique, définis comme la science et l'art de fournir des réponses adéquates aux besoins en santé des populations humaines. Le cours aborde aussi les changements démographiques majeurs observés dans le monde entier, lesquels ont un impact considérable sur l'organisation de la société, et affectent la santé. (M. Bochud, UNISANTE, UNIL)
+Fardeau de maladie associé au tabagisme (
+Burden of disease and tobacco
+) :
+Le \"burden of disease projet\" est un projet ambitieux pour mesurer le \"fardeau\" des maladies dans les populations, les fractions des maladies dues aux différents facteurs de risque ou expositions, et leurs tendances au cours du temps. Ces variables sont essentielles pour la priorisation des politiques de santé, en particulier, et les politiques de développement, en général. Des éléments de la méthodologie de ce projet global sont présentés, ainsi que des résultats et prévisions liés au tabagisme et les maladies qu'ils entrainent. (J.-L. Bulliard, UNISANTE, UNIL)
+Histoire de la question tabac et santé :
+Dans une perspective d'humanités médicales, ce cours a pour objectif de retracer les principaux jalons, débats et enjeux relatifs à la question tabac et santé depuis le début de la fabrication industrielle des cigarettes dans les années 1880 jusqu'à  nos jours. (V. Ballmer, UNISANTE)
+Nouveaux produits du tabac - enjeux :
+Il existe aujourd'hui de nouveaux modes de consommation de nicotine, comme le vapotage, les produits du tabac chauffé et le snus. Ce cours résume les connaissances actuelles sur ces produits, ainsi que leurs effets positifs et négatifs en terme de santé publique. (J. Cros, UNISANTE)
+Consommation de tabac chez les jeunes :
+La plupart des fumeurs commencent à  l'adolescence. Ce cours étudiera l'épidémiologie de la consommation de tabac chez les jeunes, à travers l'identification des facteurs de risque, et des facteurs protecteurs contre l'initiation au tabagisme. Nous examinerons également l'influence des nouveaux produits du  tabac, et les principales stratégies pour diminuer le tabagisme chez les jeunes. (S. Barhoumi, UNISANTE)
+Tabagisme, toxicologie et santé environnementale :
+Ce cours aborde la santé dans le cadre professionnel et élargit les considérants à l'environnement en discutant la composition des fumées et les risques occasionnés aux personnes exposées. (A. Berthet, UNISANTE, UNIL)
+Enjeux environnementaux du tabagisme :
+Alors que les effets du tabagisme sur la santé sont bien documentés, ses répercussions sur l'environnement sont moins connues. Ce cours abordera l'impact environnemental du tabagisme aux différentes étapes, allant de la culture et séchage du tabac, à  la manufacture, distribution et consommation des cigarettes. (J. Martin, UNISANTE)
+Inégalités sociales et tabagisme :
+Dans la plupart des pays, il existe des inégalités sociales en santé et dans l'usage du tabagisme. Ce cours introduira les inégalités sociales en santé ainsi que le rôle du tabagisme et d'autres comportements à  risque dans celles-ci. Nous discuterons des enjeux et de l'impact des stratégies possibles pour réduire les inégalités sociales en santé, en général, et pour réduire les différences sociales dans la prévalence du tabagisme, en particulier. (M. Avendano Pabon, UNISANTE, UNIL)
+Génétique, tabagisme et santé (Genetics, smoking and health) :
+Le concept d'études d'associations entre le patrimoine génétique et la santé observable (phénotype) sera introduit. Puis, on décrira comment examiner les variations d'ADN dans la population générale de manière coût-efficacité et dans quelle mesure ces modifications d'ADN influencent les traits humains complexes, y compris l'obésité, la mortalité allant jusqu'à  des traits comportementaux, comme le tabagisme. On examinera aussi comment le génotype peut influencer l'effet de la fumée sur la durée de la vie humaine et la prédisposition génétique aux maladies. (Z. Kutalik, UNISANTE, UNIL)
+Prise en charge médicale de la dépendance au tabac :
+Le tabac crée une forte dépendance, à la fois physique, comportementale et psychologique. Ce cours décrit les mécanismes de la dépendance, les bénéfices de l'arrêt du tabac et les différentes interventions médicales et pharmacologiques d'aide au sevrage tabagique et leurs efficacités. (I. Jacot Sadowski, UNISANTE)
+Le droit, un outil pour la lutte antitabac ? :
+La réduction du tabagisme dépend beaucoup de l'environnement légal par rapport à ces produits. Le cours discutera du rationnel et de différents enjeux autour de la législation et des règlements destinés à la promotion de la santé publique. Le cours examinera aussi la question de \"legal illiteracy\". (G. Marks-Sultan, UNINE)
+Mesures de prévention du tabagisme :
+En se référant à celles préconisées par la Convention-cadre de l'OMS pour la lutte antitabac (CCLAT), ce cours discutera les mesures de prévention structurelle et comportementale efficaces pour réduire le tabagisme. Tandis que les premières (mesures réglementaires et législatives) ont pour but de créer des milieux de vie favorables à une vie sans tabac, les secondes (actions d'éducation, de communication, de formation et de sensibilisation du public) visent à renforcer les connaissances et les compétences des individus. Les propos du cours seront exemplifiés par la présentation de projets et d'interventions locales, lesquels permettront de discuter les défis et leviers des efforts de prévention du tabagisme. (L. Lebon, UNISANTE, UNIL)
+La consommation de tabac : enjeux médicaux-économiques :
+Les enjeux économiques et sanitaires de la consommation de tabac sont complexes et différents selon le point de vue des principaux acteurs: consommateurs, patients, système de soins, industrie du tabac, collectivité, etc. Ce cours abordera ces enjeux en s'appuyant sur les outils de l'économie de la santé. Nous discuterons notamment de l'impact du tabagisme sur le recours aux soins et les coûts de la santé, ainsi que du rapport coûts-bénéfices de différentes mesures de prévention. Un accent particulier sera mis sur le double objectif de la taxation des produits du tabac: l'augmentation des recettes fiscales et l'amélioration de la santé de la population. Nous conclurons par une discussion générale de l'impact économique net d'une régulation plus forte dans ce domaine. (J. Marti, UNISANTE, UNIL)")
   (page sante-population-et-societe-HUM-257))
 (course (code HUM-258) (name "Sciences et Technologies : Perspectives Féministes") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (midterm 50) (final 50))
+  (assessment-text "1 rendu intermédiaire (50%) et un rendu final (50%):
+Rendu intermédiaire (50%) : présentation orale
+Rendu final (50%): travail écrit")
+  (summary "Ce cours propose d'explorer le champ des études féministes des sciences et des technologies (Feminist STS) afin d'apprendre à décrypter les enjeux de genre, de race, et de classe liés aux sciences et technologies.")
+  (content "Ce
+cours vise à l'acquisition d'une boîte à outils conceptuels permettant de mettre en lumière les enjeux de genre, de race, de classe, et de colonialisme soulevés par les sciences et technologies. Quelles sont les implications épistémiques et politiques de la marginalisation historique des femmes et autres groupes minorisés de la production du savoir scientifique ? Quel rôle jouent les sciences et les techniques dans la reproduction des normes de genre, de race, et de classe? Est-ce qu'une autre science est possible ? Ce cours propose d'aborder ces questions en présentant des auteur.ices fondateur.ices du champ des Feminist STS, ainsi que des notions clé telles que 'androcentrisme', 'savoirs situés', ou la figure du 'gender script'. Le cours alternera des apports théoriques avec des études de cas. Il proposera aux étudiant.es de travailler sur des objets dans le but de comprendre comment ils sont à la fois produits par des enjeux de genre, de race, et de classe, et contribuent à les configurer.")
   (page sciences-et-technologies-perspectives-feministes-HUM-258))
 (course (code HUM-260) (name "Compétitions sportives et enjeux environnementaux") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (final))
+  (assessment-text "Pour obtenir les crédits, le corps estudiantin qui suit l'enseignement devra:
+- Produire une note de lecture (2-3 pages) sur un texte scientifique de son choix en lien avec le cours qui devra être préalablement validé par l'enseignant. Ce travail correspond à 1/3 de la notation finale.
+- Passer l'examen écrit qui aura lieu lors de la dernière séance (deux questions à choix portant sur une étude de cas présentée lors du cours). Ce travail correspond à 2/3 de la notation finale.")
+  (summary "Cet enseignement propose de revenir sur le rapport entre compétitions sportives internationales et la problématique de l'environnement (des années 1920 à nos jours). Dans un but de cohérence, ce sont surtout les Jeux olympiques (été et hiver) qui seront traités ici.")
+  (content "Tout en replaçant cette histoire dans le contexte politique international de chaque époque, l'enseignement s'attache à mettre en perspective historique trois éléments principaux, et complémentaires, en prenant comme point d'ancrage les Jeux olympiques d'hiver et d'été.
+Premièrement, il s'agit de mettre en lumière l'impact de ces événements sur l'environnement qui les accueille.
+Deuxièmement, de décrire la manière dont le Comité international olympique (CIO) s'empare, ou non, de la problématique environnementale.
+Troisièmement, de proposer une « autre histoire » de l'Olympisme en abordant le cas des protestations vis-à-vis des Jeux olympiques.
+L'enseignement s'inscrit dans une approche globale et propose un décentrement du regard permettant de stimuler une réflexion autour de la problématique environnementale telle que nous la connaissons aujourd'hui, mais aussi sur l'évolution de ses représentations depuis l'entre-deux-guerres.")
   (page competitions-sportives-et-enjeux-environnementaux-HUM-260))
 (course (code HUM-261) (name "Afrique contemporaine") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (final))
+  (assessment-text "Pour obtenir les crédits, les étudiants devront :
+lire et présenter un ou plusieurs textes de façon critique par groupe de deux ou trois rédiger la critique d'une œuvre littéraire issue de la liste fournie par l'enseignant participer à une évaluation finale de connaissances à la fin du semestre")
+  (summary "Ce cours devra permettre aux étudiants de développer une réflexion critique autour des grandes questions qui animent l'Afrique d'aujourd'hui.")
+  (content "Ce cours se veut une introduction aux grands enjeux qui animent la vie politique économique et sociale du continent africain. Il s'attachera à mettre en avant l'impossibilité de « comprendre l'Afrique » en tant que telle, et fera ressortir des cas d'études de pays ou de régions du continent africain. En partant de l'analyse de l'image de l'Afrique dans le monde, nous mettrons à jour, sous un angle historique, les différents moments-clés et phases que cette image a effectivement occultés. L'objet de ce cours sera de comprendre l'historicité propre des sociétés africaines en parcourant quelques grands thèmes tels que la jeunesse et la démocratie en Afrique, les luttes pour l'affirmation de la citoyenneté, les rapports entre la culture et le politique, et la place de l'Afrique dans l'économie-monde. Par ailleurs, les étudiants seront invités à lire au moins une oeuvre issue du canon littéraire africain des vingtième et vingt-et-unième siècles.")
   (page afrique-contemporaine-HUM-261))
 (course (code HUM-262) (name "Chine : une nouvelle puissance globale ?") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (final 30) (other 70))
+  (assessment-text "Le travail personnel, qui compte pour
+30 % de la note finale
+,  vise à développer une réflexion critique sur un sujet lié à la Chine en  tant que puissance globale (économique, politique, culturelle, etc.).  Vous êtes libre de choisir une source principale parmi divers formats :  livre scientifique, article académique, film documentaire, roman,  production artistique, etc.
+Un test composé de 12 questions de développement
+sur le contenu du cours (70%) aura lieu lors de la dernière séance du  cours. Vous répondrez aux questions en rédigeant quelques phrases en  français ou anglais")
+  (summary "L'enseignement analyse la Chine contemporaine, de son ouverture économique sous Deng Xiaoping à son émergence comme puissance mondiale. Il explore ses mutations industrielles, son internationalisation via le FCSA et la Belt and Road Initiative, ainsi que ses enjeux politiques et géopolitiques intern")
+  (content "Il y a près de cinquante ans, la Chine amorçait son ouverture au monde, portée par les réformes économiques initiées par Deng Xiaoping. Profitant d'une main-d'oeuvre abondante et bon marché, elle s'est rapidement imposée comme l'« usine du monde », produisant des biens destinés à  l'exportation. Cependant, à  mesure que son avantage comparatif en termes de coûts diminue, la Chine se réinvente, innove et devient un concurrent redoutable dans de nombreux secteurs. Aujourd'hui, elle s'affirme comme une puissance économique majeure et incontournable.
+L'influence de la Chine ne se limite toutefois pas à l'économie. Depuis les années 2000, avec la création du Forum sur la Coopération sino-africaine (FCSA) et le lancement de l'ambitieuse initiative des Nouvelles Routes de la Soie (Belt and Road Initiative) en 2013, Pékin déploie une politique étrangère active et stratégiquement pensée. Ces initiatives témoignent de son rôle croissant dans la transformation des équilibres mondiaux, Ã  la fois par la force de son économie et par son poids géopolitique.
+Cet enseignement propose d'explorer les fondements politiques et économiques qui façonnent la Chine contemporaine, les étapes clés de son développement, les modalités de son internationalisation et les défis sociaux, environnementaux, technologiques et géopolitiques auxquels elle est confrontée. Une attention particulière sera portée à  la circulation des personnes, des produits, des capitaux et des savoirs, qui illustre l'intégration mondiale croissante de la Chine et permet de saisir ses ambitions dans la recomposition des équilibres internationaux.
+1. Repères historiques
+Objectif : Comprendre les fondations politiques et économiques de la Chine contemporaine, de l'Empire à la République populaire.
+La trajectoire chinoise de modernisation
+Le maoïsme (1949-1976)
+Les réformes de Deng Xiaoping : entre ruptures et continuités
+2. Le bouleversement des réformes
+Objectif : Analyser les mutations économiques et sociales depuis 1978 et l'insertion progressive de la Chine dans la mondialisation.
+La Chine rurale : migrations et urbanisation des campagnes
+Xi Jinping : renforcement des contrôles et lutte contre les inégalités
+L'internationalisation de l'économie chinoise et les Nouvelles Routes de la Soie
+Les nouvelles mobilités chinoises : tourisme et éducation
+Le nouveau soft power chinois
+3. Enjeux spécifiques
+Objectif : Explorer les tensions internes et externes qui accompagnent l'affirmation internationale de la Chine.
+La présence chinoise en Afrique
+Les minorités chinoises : Tibet et Xinjiang
+Taïwan : l'autre Chine
+Le retour à  la Chine de Hong Kong
+Nearly fifty years ago, China began opening up to the world, driven by the economic reforms initiated by Deng Xiaoping. Leveraging an abundant and low-cost labor force, it quickly established itself as the world's factory,€ producing goods for export. However, as its cost advantage diminishes, China is reinventing itself, innovating, and becoming a formidable competitor across multiple sectors. Today, it asserts itself as a major and unavoidable economic power.
+China's influence, however, goes well beyond the economy. Since the 2000s, with the creation of the Forum on China-Africa Cooperation (FOCAC) and the launch of the ambitious Belt and Road Initiative (BRI) in 2013, Beijing has pursued an active and strategically deployed foreign policy. These initiatives reflect its growing role in reshaping global balances, both through the strength of its economy and its increasing geopolitical weight.
+This course explores the political and economic foundations shaping contemporary China, the key stages of its development, the modalities of its internationalization, and the social, environmental, technological, and geopolitical challenges it faces. Particular attention will also be given to the circulation of people, goods, capital, and knowledge, which illustrates China's deepening integration into the global system and its ambitions in the reconfiguration of world power.
+1. Historical Foundations
+Goal: Understand the political and economic foundations of contemporary China, from the imperial era to the People's Republic.
+China's modernization trajectory
+Maoism (1949-1976)
+Deng Xiaoping's reforms: between rupture and continuity
+2. Transformations of the Reform Era
+Goal: Analyze the economic and social transformations since 1978 and Chinaâ€™s progressive integration into globalization.
+Rural China: migration and the urbanization of the countryside
+Xi Jinping: tighter controls and the fight against inequality
+The internationalization of the Chinese economy and the Belt and Road Initiative
+New Chinese mobilities: tourism and education
+China's new soft power
+3. Key Issues and Challenges
+Goal: Explore the internal and external tensions accompanying China's international rise.
+China's presence in Africa
+Chinese minorities: Tibet and Xinjiang
+Taiwan: the other China
+The return of Hong Kong to China")
   (page chine-une-nouvelle-puissance-globale-HUM-262))
 (course (code HUM-269) (name "Histoire et théorie de la photographie") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (final) (midterm))
+  (assessment-text "Deux examens écrits, l'un intermédiaire, l'autre final, portant sur la matière vue pendant le semestre et prenant la forme de questions écrites et d'analyses d'images.")
+  (summary "Le cours propose une introduction à l'histoire de la photographie à travers la présentation de dix notions clés, analysées dans leur développement historique du 19e au 21e siècle.")
+  (content "Histoire et théorie de la photographie : dix notions clés
+Le cours propose une introduction à l'histoire de la photographie à travers la présentation de dix notions clés ayant marqué cette histoire du 19e au 21e siècle. On y reviendra ainsi sur des thématiques telles que l'empreinte, l'archive, l'art, la machine, le montage, le document, l'instant, l'édition, les données et l'extraction. Ces questions seront abordées dans leur développement historique à travers l'analyse d'œuvres exemplaires, l'évocation de débats et de controverses célèbres, ainsi que la lecture d'extraits de textes importants.")
   (page histoire-et-theorie-de-la-photographie-HUM-269))
 (course (code HUM-274) (name "Musical theory and creativity") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (participation) (project) (essay) (presentation))
+  (assessment-text "1.     Active participation in the class
+2.     Class project, essay, presentation or final exam on the concepts covered in the class")
+  (summary "This course provides an introduction into music theory and analysis, composition, and creativity, and combines theoretical teaching with hands-on practical exercises and music making.")
+  (content "The connection between music, mathematics and the mind is ancient and reaches back to the very roots of human culture. Throughout history muisc has been explored in a large variety of musical forms and structures. In this course, we will delve into core concepts of music theory, mathematics and cognition as well as broader questions about aesthetics, creativity, and philosophy, as well as the interplay of art, discovery and formal systems.
+Musical theory and practice need to be linked in order to ground each other, and hence this class combines theoretical and practical parts. On the theoretical side, core concepts from fundamental and advanced music theory will be taught and contextualized in overarching debates. On the practical side, students will learn and try different musical techniques and apply their theoretical knowledge in practical individual or group exercises.
+Every year a different aspect will be at the main focus. This will be announced at the lab¿s website ahead of the class: https://www.epfl.ch/labs/dcml/
+A practical musical background is recommended for this class (if you are unsure, ask before the class).")
   (page musical-theory-and-creativity-HUM-274))
 (course (code HUM-275) (name "La biologie évolutive humaine") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (presentation) (final))
+  (assessment-text "- Un exposé oral (en groupe)
+- Possibililté d'un examen écrit")
+  (summary "La psychologie évolutionniste est une discipline située au carrefour de la biologie, de la psychologie, de l'anthropologie, des sciences sociales et naturelles qui examine les traits psychologiques et les comportements humains dans une perspective évolutionniste.")
+  (content "- La théorie de l'évolution (sélection naturelle, sélection sexuelle, sélection de parentèle¿)
+- L'altruisme (altruisme, indirecte, réputation¿)
+- Les grandes étapes de l'histoire des hominidés (migrations, socialisation)
+- Les sociétés de primates : Que nous disent elles sur l'homme ?
+- L'organisation des sociétés traditionnelles humaines
+- Les stratégies de reproduction chez l'homme et la femme (théorie de l'investissement parental)
+- Les conflits parents-enfants et les rivalités dans la fratrie
+- Les relations de dominance et l'établissement des hiérarchies dans les sociétés humaines
+- Les différences hommes/femmes : complémentarité ou conflit ?
+- L'ethnie et les conflits ethniques
+- Le rôle des religions dans l'émergence de la supra-socialité
+- Le vieillissement et le bonheur, vus sous la lorgnette la biologie évolutive humaine
+- Les personnalités : approches typologique et dimensionnelle
+- Facteurs expliquant la diversité des personnalités
+- Conclusions : le débat culture/nature")
   (page la-biologie-evolutive-humaine-HUM-275))
 (course (code HUM-279) (name "Learning and collaboration in projects") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (final 100))
+  (assessment-text "Students' learning is assessed through
+continuous assessment (60% of the final grade)
+: 3 'process analysis' reports in which students document, analyze, and propose how alternative strategies could have affected the team's experience and output. The first report is an individual 'process analysis' report that each student completes and submits independently and the final two are team reports.
+written exam (40% of the final grade)
+serves to assess the understanding of the theoretical and practical frameworks of project-based learning through the application of concepts and approaches to case studies.
+In addition to these formal assessments, many activities in this course are collaborative and create opportunities for formative feedback (such as peer feedback) that support learning, help students to improve their work and to prepare for the exam.")
+  (summary "This course addresses the theoretical and practical basis of learning and how to facilitate learning through projects. Active exploration of models, contexts and tools used in project-based learning will help you to develop cognitive and collaboration skills applicable to any project-based context.")
+  (content "Complex problem solving relies on both our cognitive (perception, attention, decision making, etc.) and collaboration skills, in addition to our technical knowledge.
+This course provides you with a solid foundation to optimize your own learning through projects. Overall, the goal of this course is to introduce you to both the opportunities and challenges of experiential learning and to equip you with specific skills and strategies to enable you to effectively facilitate your learning in project settings. Specifically,
+THEORETICAL FRAMEWORK OF PROJECT-BASED LEARNING
+Theories of experiential learning (ie Kolb, Hattie)
+Social scientific research on the development of 'expertise' and its relevance for designing PBL experiences (Ericsson)
+Collaborative learning and developing project-learning expertise
+Cognitive biases (Kahneman, Project Implicit)
+PRACTICAL FRAMEWORK OF PROJECT-BASED LEARNING
+Models and barriers to team communication
+Teamwork and collaboration models + barriers (Tuckman)
+Models and strategies for decision-making and creativity (convergent and divergent thinking)
+Facilitation models/roles in projects/teams: group development, conflict resolution, roles, person external or internal to group (Belbin team roles)
+Feedback literacy and emotional self-management")
   (page learning-and-collaboration-in-projects-HUM-279))
 (course (code HUM-282) (name "Introduction à la linguistique") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (final))
+  (assessment-text "Les etudiant-e-s doivent realiser un test sur table au cours de semestre (qui vaut pour un tiers de la note finale) et un test sur table a la fin du semestre (qui vaut pour deux tiers de la note finale). Les tests se font sans documentation (ni notes, ni supports de cours). Les savoirs evalues sont a la fois des savoirs declaratifs (p. ex., définissez la fonction phatique) et des savoirs proceduraux (p. ex., dessinez un arbre morphologique).")
+  (summary "Ce cours est une introduction à la linguistique, discipline qui étudie les unités et les règles des langues humaines et rend compte de leur fonctionnement et de leurs fonctions.")
+  (content "Le cours revient tout d'abord sur des notions familières (langue, langage, signe, communication) pour en circonscrire la définition et permettre une approche proprement scientifique du fait linguistique. Le cours procède ensuite à l'examen des traits structuraux et fonctionnels généralement associés aux langues naturelles et compare celles-ci à d'autres systèmes de communication. Puis, le cours présente les différents niveaux d'analyse qui structurent la description des langues humaines : niveau phonologique (les \"sons\"), niveau morphologique (les \"mots\") et niveau syntaxique (les \"phrases\"). Enfin, le cours se clôt par des considérations sur les rapports entre système linguistique et situation d'énonciation, ceci impliquant non seulement d'envisager la façon dont l'information véhiculée par les unités linguistiques est affectée par le contexte (et réciproquement) mais aussi d'aller au-delà de la description des sons, des mots et des phrases pour comprendre comment se structurent les textes et les interactions verbales.
+À l'issue de cet enseignement, les étudiant·e·s sauront expliquer ce qui caractérise les systèmes linguistiques et employer les outils nécessaires à leur analyse.")
   (page introduction-a-la-linguistique-HUM-282))
 (course (code HUM-283) (name "Infrastructures et sciences sociales") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (final 40) (presentation 60))
+  (assessment-text "Individuelle : Examen (QCM plus une composition) portant sur le contenu du cours  (pondération 40%)
+En groupe : Travail et présentation d'un étude de cas (pondération 60%).")
+  (summary "Ce cours offre des clés d'analyse à partir des sciences humaines pour réfléchir aux infrastructures, de leur planification à leur après-vie. Il abordera les enjeux d'écologie, d'accessibilité, de contestation, des risques, ou encore de citoyenneté à partir de différentes études de cas.")
+  (content "Les infrastructures - leur présence, leur absence et leurs impacts - sont au centre de nombreux débats et défis contemporaines. Des routes aux barrages, de la gestion des déchets à celle des données, les infrastructures suscitent des enjeux de plus en plus nombreux. Ce cours offre des perspectives à partir des sciences humaines et sociales pour décrypter et comprendre certains de ces enjeux comme l'écologie, l'accessibilité, la contestation, les risques, la sécurité ou encore la citoyenneté.
+À travers une bibliographie issue de l'histoire, des
+Science and Technology Studies,
+de l'anthropologie et de la sociologie, nous examinerons ce que sont les infrastructures, comment elles sont conçues, mises en place et gérées, et comment elles sont en relation avec les systèmes sociaux, les régimes politiques et l'environnement. Pendant le semestre, nous essayerons de comprendre les géographies inégales et différenciées des infrastructures et comment diverses structures hiérarchiques - telles que la race, la classe et le sexe - sont imbriquées dans ce domaine.")
   (page infrastructures-et-sciences-sociales-HUM-283))
 (course (code HUM-285) (name "Enjeux mondiaux de la société numérique") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 17 19 lecture))
+  (exam semester winter)
+  (assessment (final) (presentation))
+  (assessment-text "Examen de mi semester, puis conception et présentation du poster en groupe
+Contrôle continu")
+  (summary "Le cours présente les enjeux mondiaux actuels liés à la communication instantanée et aux médias sociaux. L'approche interdisciplinaire intègre les SHS et les sciences de l'ingénieur et initie au travail de groupe et à la démarche scientifique.")
+  (content "Ce cours vise à appréhender les enjeux et à développer l'esprit critique liés aux systèmes d'information et de communication. Il vise également à développer des compétences transversales comme la capacité à collaborer, à réaliser des projets interdisciplinaires, à communiquer ses idées, ainsi qu'à gérer l'information et la littérature scientifique.
+Après une introduction aux enjeux mondiaux, la première partie du cours portera en particulier sur les thématiques suivantes liées à la communication et à ses liens avec les objectifs de développement durable (SDGs):
+Accès à l'information
+- Surcharge d'information, filtrage, qualité et véracité de l'information, processus de formation d'opinion.
+Médias sociaux
+- Protection de la sphère privée, réputation, confiance, approche critique des plates-formes, entrepreunariat numérique.
+Intelligence artificielle
+- Réglementation, éthique, transparence et explicabilité, souveraineté numérique.
+Partage de l'information
+- Propriété intellectuelle, piratage, modèles d'affaire adaptés à l'âge numérique, motivation, contenu gratuit partage (open content and creative commons), cocréation (Wikipédia).
+Sagesse de la foule
+- Prise de décision collective, débats, crowdsourcing, crowdfunding, e-democracy, leadership, communication de masse.
+Gestion des connaissances
+- Echanges nord sud, dissémination du savoir, plates-formes favorisant le changement de comportement éthique, environnemental et éducatif.
+Communication et réseaux de demain
+- Villes intelligentes, Internet des objets, réseaux de capteurs, réseaux adhoc, plates-formes pair-à-pair, impact sur l'urbanisme, les transports ou la santé.
+Un examen de mi-semestre portant sur la rédaction individuel d'un essai sera organisé.
+La seconde partie du cours sera dédiée au travail en groupe et à la présentation d'un poster résumant le travail en groupe.")
   (page enjeux-mondiaux-de-la-societe-numerique-HUM-285))
 (course (code HUM-286) (name "Intelligence artificielle et société") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 15 17 lecture))
+  (exam semester winter)
+  (assessment (final 30) (project 10) (other 10) (presentation 50))
+  (assessment-text "Examen individuel QCM : 30% (semaine 7)
+Gestion de projet : 10% (semaines 8-10)
+Résumé avec bibliographie commentée: 10% (semaine 11)
+Poster : 40% (semaine 11)
+Présentation : 10% (semaines 12-14)")
+  (summary "Ce cours intègre les SHS avec les sciences de l'ingénierie et initie au décryptage des enjeux sociaux, techniques et politiques en lien avec l'intelligence artificielle.")
+  (content "L'intelligence artificielle contemporaine - entendue comme l'ensemble des méthodes informatiques de calcul basées sur de l'apprentissage statistique massif - bouleverse nos façons de décrire et d'échanger sur le monde. Mais qui est-ce qui façonne l'intelligence artificielle ? Comment est-elle discutée/disputée ? Et sur quels fondements techniques, sociaux et politiques repose-t-elle ? Au cours de six séances ex cathedra, les enseignants présenteront une série de notions, issues des SHS et des sciences de l'ingénierie, permettant de saisir les mécanismes à la fois techniques et sociaux qui nourrissent l'essor actuel de l'intelligence artificielle. Ces notions serviront d'outils pour explorer et analyser en groupe une controverse actuelle impliquant des technologies d'intelligence artificielle.
+Le cours est majoritairement en français, avec des passages en anglais.
+Session 1 : Intelligence artificielle et analyse de controverse
+Où les enseignants commencent par introduire le cours, sa thématique, son organisation et son mode d'évaluation, avant de présenter la notion de controverse sociotechnique, qui va constituer un des principaux outils méthodologiques pour les travaux de groupe des étudiants.
+Session 2 : La loi de Moore et la notion de promesses technoscientifiques
+Où les enseignants présentent la notion de promesse techno-scientifique, un outil rhétorique qui participe grandement aux discours actuels autour l'intelligence artificielle. Pour illustrer plus avant leur propos, ils présentent ensuite l'histoire mouvementée de la 'loi de Moore' censée régir l'intégration exponentielle des transistors au sein des circuits électroniques.
+Session 3 : Deep neural networks I
+Où les enseignants retracent l'histoire sociotechnique des deep neural networks (réseaux de neurones profonds), à l'origine d'une disruption technique à l'orée des années 2010.
+Session 4 : Deep neural networks II
+Où les enseignants continuent de retracer l'histoire sociotechnique des deep neural networks, en s'attardant cette fois-ci sur les réseaux récurrents et leurs successeurs - qui continuent aujourd'hui de défier la chronique - les transformers (modèles auto-attentifs).
+Session 5 : Supervision et apprentissage statistique
+Où les enseignants se concentrent sur la notion de supervision, centrale aux mécanismes d'apprentissage statistique. Ce qui leur fait traiter de près la notion concomitante de 'ground truth' (vérité terrain) ainsi que les enjeux tout à fait mondiaux qui lui sont attachés.
+Session 6 : IA génératif et sphère informationnelle
+Où les enseignants se penchent sur les nouveaux outils génératifs permettant la production massive de contenus non véridiques, ainsi que ses conséquences - réelles ou fantasmées - sur la sphère informationnelle au sens large.
+La recherche et l'analyse d'informations certifiées sont également des compétences essentielles. Les étudiants apprendront à rechercher efficacement la littérature savante et journalistique ainsi qu'à citer correctement leurs sources.")
   (page intelligence-artificielle-et-societe-HUM-286))
 (course (code HUM-287) (name "Science, Technology & Vulnerability") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 15 17 lecture))
+  (exam semester winter)
+  (assessment (final) (presentation))
+  (assessment-text "Contrôle continu (Examen QCM et poster)")
+  (summary "Comment la science et la technologie peuvent répondre à l'extrême vulnérabilité causée par la pauvreté, les crises et les conflits dans un contexte de changement climatique. Le cours explore les principes clés pour concevoir des solutions durables et adaptées aux besoins des populations touchées.")
+  (content "Ce cours explore l'intersection entre la science, la technologie et la vulnérabilité humaine extrême, en se concentrant sur la manière dont les avancées technologiques peuvent à la fois atténuer et aggraver les risques auxquels sont confrontées les populations vulnérables.
+Le cours commence par une présentation du contexte de la vulnérabilité extrême et de ses trois causes principales : 1) la pauvreté extrême, 2) les crises humanitaires, et 3) les conflits armés et la violence. À travers des exemples pratiques, le cours vise à enseigner comment identifier et comprendre les écueils méthodologiques auxquels il s'agit de prêter attention lorsqu'on conçoit des solutions pour les populations vulnérables.
+À la fin du cours une compréhension critique des défis liés à la réduction de la vulnérabilité extrême sera acquise, ainsi que de la manière de contribuer, par la science et la technologie, à la construction de sociétés plus résilientes et pacifiques.")
   (page science-technology-vulnerability-HUM-287))
 (course (code HUM-288) (name "Egalité et technologie") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 15 17 lecture))
+  (exam semester winter)
+  (assessment (other 40) (project 10) (presentation 50))
+  (assessment-text "1. Examen individuel surveillé à la mi-semestre ; QCM ou essai/questions : 30%
+2. Gestion de projet : 10%
+3. Résumé et bibliographie : 10%
+4. Poster : 40%
+5. Présentation : 10%")
+  (summary "Ce cours explore la signification de l'égalité, sa réalisation dans la société et sa relation avec la technologie.")
+  (content "Nous allons étudier la notion d'égalité, en accordant une attention particulière à l'égalité entre les genres. Nous aborderons des concepts clés tels que la justice sociale, l'égalité des relations, l'égalité distributive, la nature des rapports de domination et d'oppression, la discrimination et le pouvoir. Ces fondements théoriques nous amèneront à nous interroger sur le rapport entre la technologie et des valeurs positives, telles que l'égalité, ou négatives, telles que l'inégalité. Les artefacts technologiques porteraient-ils en eux certaines valeurs, ou seraient-ils plutôt neutres à leur égard ? Nous tâcherons de répondre à ces questions en nous appuyant sur des théories telles que le technodéterminisme et le technoféminisme, et en analysant à leur lumière des cas concrets tirés de l'histoire récente de la technologie.")
   (page egalite-et-technologie-HUM-288))
 (course (code HUM-289) (name "Sustainable Management and Finance") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 15 17 lecture))
+  (exam semester winter)
+  (assessment (presentation 100))
+  (assessment-text "QCM following the ex-cathedra presentations: 40%
+Poster: 60%")
+  (summary "This course provides the foundations of sustainable management and finance. It details how the transgression of planetary boundaries affects our economic organization, reviews the responsibility of corporations and examines the levers of action for the State and the Finance sector")
+  (content "Session 1 The economy and the Planetary Boundary Challenge
+The foundations of our mixed economic system
+The invisible hand and the Welfare theorems
+Liberalism, prices and competition
+Planetary boundaries: A game changer
+Missing markets, externalities, the tragedy of the commons
+Markets vs. State: the disrupted equilibrium
+Session 2  Responsible Capitalism/Sustainable Management
+The corporate governance problen
+Shareholder Value Maximization vs. Corporate Social Responsibility (CSR)
+The Benefit Corporation Movement
+The levers of public intervention
+Towards a public-Private Partnerships (PPP) in Regulation
+On the role of finance
+Session 3: ESG Investing in Public Equity
+Sustainable investing
+The cost-of-capital channel
+ESG and asset pricing
+The ESG outperformance puzzle
+Session 4: ESG Measurement and Investing in Public Debt
+Transition vs. physical risk
+ESG measurement
+Sustainable debt instruments: green bonds vs. sustainability-linked bonds
+Session 5 How should the economic system and the corporate world adapt ? (Selected topics - time permitting)
+Growth vs. De-growth
+Moving to a Circular Economy
+Managing the Natural Capital
+Case Studies: Corporate Sustainability Strategies (e.g., Holcim, NestlÃ©, LO)
+The Emission Trading System
+Externalities in Innovation and Industrial Policy
+Introduction to Poster Topics
+Session 6: Does ESG Investing Work, and What Are the Alternatives?
+Developments in sustainable markets and the impact of sustainable investment
+Shareholder activism
+Introduction to poster topics")
   (page sustainable-management-and-finance-HUM-289))
 (course (code HUM-290) (name "La sciences-fiction et les dystopies du numérique") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (midterm) (final))
+  (assessment-text "(1/3 de la note) Un examen midterm a lieu à la moitié du semestre.
+(2/3 de la note) Un travail écrit en groupes doit être fait sur un article médiatique.")
+  (summary "L'objectif de ce cours est d'étudier les différentes manifestations des mondes totalitaires dans la science-fiction. Plus précisément, nous regarderons comment les écrivains racontent l'aliénation de l'homme au numérique - ainsi que les fonctions anthropologiques de tels récits.")
+  (content "Qui ne connaît pas l'expression \"Big Brother is watching you\"? Et il est à fort à parier que
+1984
+,
+Fahrenheit 451
+,
+V pour
+Vendetta
+ou
+Divergent
+soient des titres qui sont familiers à la plupart d'entre vous. C'est pourquoi, dans ce cours, nous chercherons à:
+- Apprendre à délimiter et définir un genre littéraire (la science-fiction dystopique) à partir de plusieurs textes différents.
+- Étudier de manière approfondie la façon dont les récits se construisent: créer un cauchemar social ne se fait pas n'importe comment et sert des objectifs bien précis.
+- Analyser plusieurs textes qui traitent la question des impacts néfastes du numérique et observer comment ils mélangent contexte historique, création littéraire - et à quelles fins.
+Le cours sera structuré entre des enseignements théoriques visant à acquérir des outils d'analyse appropriés aux textes parcourus (création de mondes, mises en scène de l'aliénation, éléments extrapolés) et des exercices pratiques (lecture de textes, réflexion sur les textes, lien avec le monde quotidien) conduisant l'étudiant.e à s'appuyer sur ces outils afin de mieux saisir le sens des textes étudiés.")
   (page la-sciences-fiction-et-les-dystopies-du-numerique-HUM-290))
 (course (code HUM-292) (name "Énergie et Innovation") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (slots (tue 15 17 lecture))
+  (exam semester winter)
+  (assessment (presentation) (essay))
+  (assessment-text "Individuel: QCM (individuel)
+En équipe: Poster + Présentation orale + Rapports Intermédiaires + Un résumé avec bibliographie")
+  (summary "Ce cours propose une introduction aux fondamentaux techniques, sociaux et économiques de l'énergie. Vous apprendrez les bases afin de pouvoir avoir une discussion éclairée sur des sujets liés à l'énergie. Nous proposerons également de comprendre le rôle de l'innovation dans la transition.")
+  (content "Ce cours se déroule en 2 phases : 6 cours qui mixeront cours magistraux et serious games. Par la suite, vous formerez des équipes pour créer un poster sur la thématique de l'énergie et innovation.
+Vous aborderez ensuite les aspects suivants :
+Aspects Techniques
+a) Introduction à l'énergie : concepts de base, unités et échelles ; besoins en énergie, ressources disponibles et infrastructures nécessaires b) Les sources d'énergie actuelles : fossiles, hydro, fission ; case study : voiture électrique ou thermique ?
+c) Le futur : énergie photovoltaïque, éolienne et fusion, et débat sur le portfolio d'utilisation (Energyscope)
+Aspects Socio-économiques
+a) Perspective économique : la structure de coût et son impact sur le système électrique b) Investissement et business model dans le domaine de l'énergie c) Robustesse, agilité et stratégie d'innovation
+Le début du semestre sera consacré aux méthodes que les étudiant·e·s pourront appliquer dans d'autres contextes. La deuxième partie portera sur la création d'un poster traitant d'un sujet énergétique. Nous finirons avec des sessions de présentation orale de vos posters.")
   (page energie-et-innovation-HUM-292))
 (course (code HUM-293) (name "La transition énergétique : défis et opportunités") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "SHS - Bloc enjeux mondiaux"))
   (recommends (ENV-101))
   (slots (tue 15 17 lecture))
+  (exam semester winter)
+  (assessment (midterm 100))
+  (assessment-text "Examen \"mid-term\" consistant en 50% QCM 50% questions ouvertes
+Travail de groupe, sur un thème lié à la transition énergétique, choisi par les étudiant-e-s et validé par les enseignant-e-s, comprenant : un rendu écrit (infographie), un rendu oral (présentation) et des mini-rapports d'avancement")
+  (summary "Ce cours porte sur la transition énergétique d'un système fondé sur les énergies fossiles vers un modèle reposant sur des sources d'énergie décarbonées, la sobriété et l'efficacité, et met l'accent sur les principaux enjeux technologiques, socio-économiques et géopolitiques y étant associés.")
+  (content "Le cours donne une vue d'ensemble des éléments suivants :
+Concepts principaux de l'énergie (énergie, puissance, rendement, facteur de charge, coût nivelé de l'énergie, facteurs d'émission)
+Le système énergétique : de la production à la conversion et à l'usage
+Place de la consommation énergétique dans notre quotidien et de chaque secteur (sobriété, efficacité et substitution énergétique)
+Lien entre consommation d'énergie et impacts environnementaux, conséquences du changement climatique et dernières actualités
+Enjeux technologiques des énergies fossiles et décarbonées
+Enjeux économiques (évolution des coûts), sociaux (acceptation) et politiques (indépendance et résilience)
+L'accent est mis sur la présentation du système énergétique actuel et de ses utilisations (électricité, chaleur et mobilité), des technologies de conversion pour satisfaire nos demandes en énergie, des impacts environnementaux associés et des différents enjeux.
+La première moitié du cours est consacrée à des séminaires et questionnaires sur ces thèmes, la seconde moitié à un travail de groupe sur un thème proposé par les étudiant-e-s et validé par les enseignant-e-s.")
   (page la-transition-energetique-defis-et-opportunites-HUM-293))
 (course (code HUM-294) (name "Méditerranée antique : le passé au présent") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (presentation))
+  (assessment-text "Séances:
+Assister aux séances d'introduction
+Rendre les travaux demandés
+Assister aux rendez-vous de groupe
+Assister aux présentations des autres groupes
+Travail de groupe:
+Contexte : Montrer qu'on connaît le genre de l'œuvre, son cadre de production, ses objectifs
+Situation : Pouvoir résumer l'œuvre étudiée, situer les extraits
+Contenu : décrire les extraits, faire comprendre leurs enjeux
+Présentation orale et la discussion:
+Employer un mode de présentation original
+Employer un mode de présentation efficace
+Être solidaires et équitables au sein du groupe
+Savoir répondre aux questions")
+  (summary "La « Pop Culture » a toujours abondamment puisé, et puise encore, dans les mythes et les figures de la Méditerranée antique. L'Egypte, la Grèce, Rome inspirent aussi bien les jeux vidéo que les films, séries, BD ou romans grand public. L'enjeu du cours sera de faire l'analyse d'œuvres de ce type.")
+  (content "Les premières leçons présenteront diverses œuvres classiques de l'antiquité méditerranéenne. En parallèle, les étudiant·e·s formeront des groupes.
+Chaque groupe choisira une œuvre contemporaine, ouvertement inspirée par l'une des œuvres classiques présentées.
+Dans la suite du semestre, chaque groupe concevra une présentation orale.
+En se référant aux présentations des œuvres antiques, le groupe présentera les motifs culturels propres à notre époque qui imprègnent l'objet contemporain étudié.
+Les présentations se feront en classe, devant les autres étudiant·e·s. Ce format permettra à l'ensemble de la classe, sous la conduite des enseignant·e·s, de discuter des apports et des limites de l'adaptation contemporaine. Nous développerons ainsi un regard critique commun sur les préjugés et les valeurs normatives, « évidences » invisibles dont notre culture, comme toute autre, est porteuse.")
   (page mediterranee-antique-le-passe-au-present-HUM-294))
 (course (code HUM-295) (name "Le génie du roman graphique : Alan Moore") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (final))
+  (assessment-text "Un examen écrit sur table sera proposé à la fin du semestre")
+  (summary "Ce cours vise à aborder les œuvres du scénariste de comics Alan Moore, sûrement le scénariste le plus influent de tous les temps, et à se familiariser avec des concepts d'analyse de la bande dessinée, des plus simples aux plus complexes, afin de montrer la richesse réflexive de ce médium.")
+  (content "Sommaire du cours :
+- Histoire du comic book et du graphic novel (2 séances)
+- Qui est Alan Moore ? (1 séance)
+- Analyse de V pour Vendetta (2 séances)
+- Analyse de Watchmen (2 séances)
+- Analyse de Killing Joke (2 séances)
+- Analyse de Promethea (2 séances)
+- Analyse du Neonomicon (2 séances)
+- Conclusion (1 séance)")
   (page le-genie-du-roman-graphique-alan-moore-HUM-295))
 (course (code HUM-296) (name "Utopies et dystopies environnementales") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (presentation) (final))
+  (assessment-text "L'évaluation se fera sous deux formes:
+1. Exposé collectif oral : présentation, analyse et discussion d'un article scientifique ou d'un passage du roman choisi. Réalisation de diapositives synthétiques partagées sur moodle. Ces exposés par petits groupes seront échelonnés sur le semestre.
+2. Travail écrit individuel en fin de semestre sur les notions enseignées (QCM et questionnaire à réponses courtes) et sur le roman choisi (brève analyse d'un passage ou bref développement sur un enjeu).")
+  (summary "Cet enseignement analysera les genres littéraires de l'utopie et de la dystopie au prisme de l'écopoétique et des enjeux environnementaux, dans des romans francophones contemporains qui croiseront la science-fiction, le récit d'anticipation, la fiction climatique et post-apocalyptique.")
+  (content "Ce cours questionnera les littératures contemporaines de l'imaginaire et leurs mondes fictifs sous l'angle des crises environnementales de l'Anthropocène. Il s'intéressera aux fictions conjecturales qui inventent d'autres conceptions de l'environnement et d'autres manières de faire société, en dépassant un système de rationalité cartésienne qui a fixé la dichotomie des humains comme \"maîtres et possesseurs de la nature\" (Descartes,
+Discours de la méthode
+). Dans un parcours littéraire de romans francophones des dix dernières années, au croisement de la science-fiction, du récit d'anticipation politique, de la fiction climatique / post-apocalpytique et de la fiction d'ensauvagement, cet enseignement se focalisera sur les dimensions utopiques et dystopiques des mondes imaginaires, c'est-à-dire sur les situations cauchemardesques et les possibilités de reconstructions alternatives déployées par les intrigues. En quoi ces romans nous amènent-ils, nous lecteurs et lectrices, à nous défamiliariser d'un rapport de domination sur la nature et à nous décentrer en faveur du vivant? Comment écrire avec, et pour l'environnement? Au moyen de quels procédés littéraires? Dans nos analyses textuelles, nous nous pencherons en particulier sur les constructions de mondes utopiques/dystopiques, sur les critiques sociales et leurs métaphores fictionnelles, sur les processus d'immersion et d'identification aux personnages et sur les sollicitations de notre empathie.")
   (page utopies-et-dystopies-environnementales-HUM-296))
 (course (code HUM-297) (name "Data-driven interface design") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (presentation 50) (final) (project) (essay))
+  (assessment-text "Assessment combines an
+individual written exam
+with an applied group project for UNIL students. The project asks students to demonstrate that they can connect design principles, rapid prototyping, and quantitative evidence.
+UNIL students will develop and present a team project comprising an interactive prototype, a documented design rationale based on Nielsen's heuristics, and a quantitative UX evaluation.  EPFL students may participate in the weekly studios and group work, but they are not required to submit or present the final group project.
+For UNIL students the group presentation will account for 50% of the final grade, while the individual written exam will account for the remaining 50% of the final grade. For EPFL students the individual written exam will account for 100% of the final grade.
+The group project presentation
+will take place online or onsite during the winter exam session and will be an integral part of the course evaluation. All UNIL students are required to attend, while EPFL students are welcome to attend. The individual written exam will be organized during the last class of the course and taken on participants' laptops. The exam is open book with limitations: the reference books for the course and handwritten notes may be used, but on paper exclusively.
+No carry-over grades:
+Grades (and bonus points) obtained last year are not valid this year and cannot be carried over. Students who retake the class are required to also engage in all graded activities.")
+  (summary "The course teaches students to create, test, and improve digital interfaces using design heuristics, rapid prototyping, and quantitative UX research. Through weekly teamwork and vibe coding, students turn user data into evidence-based design decisions.")
+  (content "Great digital experiences are rarely the result of intuition alone. They emerge when designers can spot usability problems , turn ideas into working interfaces, and use evidence to decide what to improve next. This course brings those skills together. Students will learn to critique interfaces through Nielsen's usability heuristics , rapidly build and iterate interactive prototypes with AI-assisted vibe coding, and evaluate design decisions using quantitative UX research. Through surveys, usability metrics, analytics, experiments, statistics, and data storytelling, the course turns UX from a matter of opinion into a disciplined, creative, and measurable design practice
+. By the end, students will be able to move confidently from a design challenge to a prototype , from a prototype to data, and from data to a persuasive recommendation.")
   (page data-driven-interface-design-HUM-297))
 (course (code HUM-304) (name "Jeu vidéo et société") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (homework) (final))
+  (assessment-text "Exercices de préparation des séances, préparation d'un argumentaire pour un débat, note de synthèse finale.")
+  (summary "Ce cours constitue une introduction à l'approche sociologique de la culture à travers l'analyse du secteur des jeux vidéo. Il mobilise les principales approches de l'analyse de la production et des publics pour comprendre ses usages et ses logiques économiques.")
+  (content "Histoire des jeux vidéo
+Les régimes d'expérience ludique
+Les publics des jeux vidéo
+Inégalités genrées et discrimination
+Cultures du jeu vidéo: streaming et communautés
+Mondes de production
+Economie politique des jeux vidéo
+Jeux et idéologies")
   (page jeu-video-et-societe-HUM-304))
 (course (code HUM-305) (name "Design graphique - approche expérimentale") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (participation) (midterm) (presentation))
+  (assessment-text "En présence de l'enseignant et de l'assistante, les projets des étudiants font l'objet d'une évaluation intermédiaire durant le semestre et d'une présentation finale le dernier cours.")
+  (summary "Le cours vise à faire découvrir les bases du design graphique, ses enjeux, ses différents domaines d'application, ses techniques et ses conventions. Il s'agit d'un enseignement pratique qui repose sur le développement d'un projet de semestre.")
+  (content "Identité visuelle
+Sur la base d'une  thématique donnée, le projet consistera à élaborer les différents éléments d'une  identité visuelle en produisant un matériel graphique, présenté ensuite dans une édition ou sur une affiche.")
   (page design-graphique-approche-experimentale-HUM-305))
 (course (code HUM-306) (name "Design industriel - forme, fonction et matériaux") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (participation) (midterm) (oral))
+  (assessment-text "En présence de l'enseignant et d'un assistant, les projets des étudiants font l'objet d'une évaluation intermédiaire au milieu du semestre et d'une défense orale finale le dernier jour du semestre.")
+  (summary "Le cours propose d'expérimenter les spécificités du design industriel en confrontant les étudiant-e-s à la création d'un objet. Il s'agit d'un enseignement pratique qui repose sur le développement d'un projet de semestre.")
+  (content "Le projet consiste à concevoir un objet fonctionnel et à en définir la forme la plus pertinente en relation avec son usage. Tout en développant un langage formel, original et cohérent, les étudiant.e.s seront amené.e.s à réfléchir aux questions du choix des matériaux, des procédés de fabrication et de leur impact sur la conception du produit.
+Le thème précis du projet sera présenté lors du cours d'introduction.
+La première partie du semestre sera consacrée à une phase de recherches et d'exploration. À travers la collecte de références visuelles, l'analyse d'objets existants, ainsi que la réalisation d'esquisses et de premières maquettes, les étudiant.e.s développement un concept personnel et innovant.
+La deuxième partie du semestre sera dédiée au développement de la proposition retenue. Les aspects fonctionnel, ergonomiques, techniques et esthétiques du projet seront approfondis à travers la réalisation de maquettes d'études, de prototypes et de différents tests.
+La phase finale du projet portera sur la mise au point des détails constructifs, la définition des matériaux et procédés de fabrication, ainsi que sur la réalisation d'une maquette à l'échelle 1:1 permettant de communiquer les qualités d'usage, de forme et de matérialité de l'objet conçu.")
   (page design-industriel-forme-fonction-et-materiaux-HUM-306))
 (course (code HUM-307) (name "Droit de la recherche technologique") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (summary "Entre droit et éthique, ce cours présente les normes qui encadrant la recherche et, plus spécifiquement, la recherche relative à l'être humain. L'étudiant-e y acquiert une vision globale et pratique de ce sujet.")
+  (content "Limites et responsabilités
+Objectifs d'apprentissage :
+Ce cours vise à développer chez les étudiant-e-s la capacité à :
+-        identifier les principales normes qui composent le cadre juridique applicable aux développements scientifiques et techniques concernant en particulier la recherche relative à l'être humain
+-        comprendre le fonctionnement de ce cadre juridique, les possibilités et les droits qu'il procure, les limites et les devoirs qu'il impose
+-        identifier les enjeux, intérêts et équilibres qui sous-tendent ce cadre juridique et en comprendre les finalités socio-économiques
+-        reconnaître les principales composantes (juridiques et éthiques) des questions posées par les développements scientifiques et techniques
+Contenu :
+1. Objectifs généraux de l'enseignement
+Ce cours a pour buts de :
+-        familiariser les étudiants avec le cadre juridique applicable aux développements scientifiques et techniques, en les introduisant aux notions et normes qui définissent et composent ce cadre
+-        les amener à raisonner dans le système formé par les normes qui composent ce cadre et leur permettre ainsi de participer aux débats qui en influencent l'élaboration et l'application.
+2. Descriptif général de la matière enseignée
+Le cours comprend une partie générale et une partie spéciale. Dans la partie générale, le cours introduit les notions permettant de comprendre l'organisation et le fonctionnement du cadre juridique applicable aux développements scientifiques et techniques. Dans la partie spéciale, le cours présente et approfondit les principales normes qui composent le cadre applicable à la recherche relative à l'être humain, à travers l'analyse de la légisation applicable ou de certains thèmes particulier.
+L'accent est mis sur le droit suisse, y compris les instruments internationaux applicables en Suisse, avec des éclairages de droit comparé. La présentation des aspects juridiques est complétée d'une approche interdisciplinaire destinée à mettre en évidence les équilibres que le droit tend à réaliser, ainsi que les principales controverses éthiques qui entourent les thèmes abordés, notamment en lien avec la propriété intellectuelle (droit des brevets d'invention) et la protection des données.
+3. Plan du cours (aperçu)
+présentation du cours (objectifs, organisation, évalutations) - conférence introductive (partie générale) - droit applicable à la recherche relative à l'être humain (partie spéciale)")
   (page droit-de-la-recherche-technologique-HUM-307))
 (course (code HUM-310) (name "Digital health and international human rights law") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (midterm) (presentation))
+  (assessment-text "Students from both EPFL and UNIL will be assessed individually (mid-term multiple-choice questionnaire) and in-groups (poster preparation and oral presentation) at the end of the course.
+In addition, students from UNIL FDCA will submit a 3-4 pages written assessment based on a legal question identified by the teacher during the presentation of their poster.")
+  (summary "In a context of rapid digital and AI-driven transformation in healthcare, this course explores how the digitalization of healthcare challenges human rights law, examining how technologies can both enhance and undermine rights, and even redefine their scope.")
+  (content "The course will be structured in three parts. In the first part, students will be introduced to international human rights law, exploring its evolution, foundational principles, the nature of State obligations, responsibilities of private actors, and their implications regarding algorithmic accountability in the development and use of digital health solutions. The second part will focus on a detailed examination of specific substantive rights, applied in the context of digital health. In particular, the right to private life and data protection, the right to health, and the right to be free from discrimination will be scrutinised in the context of challenges posed by personalised medicine and AI, including algorithmic biases. Cultural rights and acceptability of digital solutions will also be analysed. Finally, the third part will discuss the implementation and enforcement of international human rights law and challenges for the effectiveness of patients' rights.")
   (page digital-health-and-international-human-rights-law-HUM-310))
 (course (code HUM-311) (name "Culture visuelle, histoire des images") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (presentation) (final))
+  (assessment-text "Une recherche personnelle sur un sujet choisi en concertation avec l'enseignante, débouchant sur une courte présentation orale (20-30 min.)
+Un examen écrit sous forme de contrôle des connaissances acquises sur l'ensemble de la matière du semestre.")
+  (summary "Cet enseignement s'intéresse au rôle des images et des médias dans la production et la circulation des connaissances depuis le XIXe siècle et jusqu'à nos jours.")
+  (content "Diffuser les savoirs: visualisation, exposition, film, photographie
+Cet enseignement retrace la manière dont les images et les médias ont façonné notre rapport à différents types de savoirs (savoirs économiques et sociaux, savoirs scientifiques, ...) à travers les époques. Qui produit les connaissances, à quelles conditions, pour quels publics, et avec quels moyens ? Le cours introduira les étudiant·es à quelques notions fondamentale de l'histoire culturelle et sociale des images et des médias. Il s'organisera autour de discussions collectives d'analyse des images avec, pour objectif, d'éclairer notre compréhension des objets du passé (livres, expositions, films, ...) à travers l'analyse d'études de cas récentes (visualisations, contenus web, IA, ...).")
   (page culture-visuelle-histoire-des-images-HUM-311))
 (course (code HUM-312) (name "Histoire environnementale globale") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (presentation 40) (other 60))
+  (assessment-text "- individuelle :  Travail comprenant l'animation de la discussion des textes d'une séance du semestre et la présentation de matériel complémentaire (pondération 40%).
+- en groupe: tribunal de l'histoire - playdoirie en groupe (pondération 60%)
+Attention: l'évaluation est susceptible d'évaluer selon les effectifs du cours.")
+  (summary "Ce cours porte sur l'histoire internationale sous l'angle de l'environnement. Il invite à réfléchir sur les changements au fil du temps des interactions entre société et environnement à partir des thèmes historiques clés comme l'industrialisation, le capitalisme ou les guerres.")
+  (content "Ce cours porte sur l'histoire internationale sous l'angle de l'environnement. Il invite les étudiantes et les étudiants à repenser l'histoire humaine dans un réseau d'interactions englobant les autres espèces et dans les limites matérielles du système Terre. Nous réfléchirons ensemble à plusieurs questions, telles que : comment nos interactions avec la nature ont-elles changé au fil du temps ? Quelles sont les racines historiques des défis écologiques d'aujourd'hui ? Nous nous demanderons également pourquoi recourir à l'histoire comme outil de compréhension de notre époque. Nous aborderons un large éventail de thèmes clés, tels que l'industrialisation, les empires et le colonialisme, le capitalisme, la mondialisation économique ou encore les conflits mondiaux. En mettant l'accent sur le travail avec des sources primaires, à l'aide d'une bibliographie variée, nous étudierons des cas d'étude issus de l'histoire suisse, européenne et internationale.")
   (page histoire-environnementale-globale-HUM-312))
 (course (code HUM-314) (name "Méditerranée antique : amour, guerre et mort") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (essay))
+  (assessment-text "Au milieu du semestre (date exacte donnée lors de la première leçon):
+Rédaction d'un rapport écrit comparatif entre 2 aires culturelles. Le rapport porte sur un concept clef du cours (amour, guerre et mort, etc.), à rédiger sur 1 page (durée: 1 période).
+Dernière leçon du semestre:
+Rédaction d'un rapport écrit comparatif entre 2 aires culturelles. Le rapport porte sur un concept clef du cours (amour, guerre et mort, etc.), à rédiger sur 2 pages (durée: 2 périodes).")
+  (summary "Le cours explore les mythes et les textes fondateurs des cultures antiques (Monde biblique, Grèce, Rome, Egypte). Explorant leurs significations, leurs réceptions, il s'agit de dérouler une histoire de l'imaginaire qui nous aide à mieux comprendre le caractère hétéroclite de notre propre culture.")
+  (content "Méditerranée antique : amour, guerre et mort
+Ce cours permet à l'étudiant-e d'étendre sa connaissance des mondes de la Méditerranée antique, sa compréhension des mythes de la Méditerranée ancienne, du travail comparatiste et de la réflexion sur l'altérité et les différences anthropologiques. Il/elle explorera de grands thèmes anthropologiques (mort, sexualité, guerre) dans les récits mythiques et historiques de la Méditerranée ancienne (Proche-Orient, Bible, Egypte, Grèce, Rome).
+Ces thèmes permettront de développer une réflexion comparée sur l'articulation des textes avec les pratiques culturelles et religieuses des civilisations concernées.")
   (page mediterranee-antique-amour-guerre-et-mort-HUM-314))
 (course (code HUM-315) (name "Physique et philosophie au XXe siècle") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment-text "Deux tests de connaissance de 45 min. le 27 oct. et le 15 déc.")
+  (summary "Philosophie de la nature : Physique et philosophie au XXe siècle.
+Le cours traite les questions philosophiques que la physique soulève, en particulier les grandes théories physiques du XXe siècle, à savoir les théories de la relativité d'Einstein et la physique quantique.")
+  (content "Philosophie de la nature : Physique et philosophie au XXe siècle
+Le cours se centre sur les grandes théories  physiques du XXe siècle, à savoir les théories de la relativité  d'Einstein et la physique quantique. On s'intéressera au bouleversement  des notions traditionnelles d'espace et de temps qu'introduit la théorie  de la relativité restreinte, au rapport entre espace, temps et matière  que propose la théorie de la relativité générale et, en particulier, aux  problèmes de compréhension de la physique quantique. Le cours se base  sur le livre
+Philosophie des sciences. Une introduction
+de  l'enseignant, deuxième partie, publié chez les  Presses polytechniques et universitaires romandes.
+Pour contacter l'enseignant, utilisez l'adresse e-mail michael.esfeld@unil.ch
+Programme :
+1) 8 sept. Introduction & L'atomisme classique (ch. 13)
+2) 15 sept. L'espace et le temps : substances ou relations (ch. 14)
+3) 22 sept. Ontologie primitive et structure dynamique (ch. 15)
+4) 29 sept. De la mécanique classique à la physique relativiste (ch. 16)
+5) 6 oct. La théorie de la relativité générale (ch. 17)
+6) 13 oct. Physique relativiste et ontologie (ch. 18)
+20 oct. semaine libre
+7) 27 oct. Premier test de connaissances
+8) 3 nov. La non-localité quantique (ch. 19)
+9) 10 nov. La fonction d'onde quantique et le problème de la mesure (ch. 20)
+10) 17 nov. La physique quantique comme théorie sur la nature (ch. 21)
+11) 24 nov. La physique quantique et la physique classique (ch. 22)
+12) 1 déc. Physique quantique et physique relativiste (ch. 23)
+13) 8 déc. Les limites des sciences de la nature (ch. 24)
+14) 15 déc. Deuxième test de connaissances")
   (page physique-et-philosophie-au-xxe-siecle-HUM-315))
 (course (code HUM-317) (name "Influencer les comportements durables") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
+  (exam semester winter)
+  (assessment (presentation) (final))
+  (assessment-text "Un tiers de l'évaluation porte sur la présentation de groupe, et deux tiers sur un examen écrit qui demande de faire une analyse de cas avec les instruments acquis au cours (avec documents).")
+  (summary "Cet enseignement abordera la formation, la modification et le maintien des comportements comportements individuels et collectifs  pro-environnementaux, tels qu'étudiés par la psychologie sociale de l'environnement. Nous étudierons en particulier le rôle de la coopération.")
+  (content "La coopération dans la psychologie sociale de l'environnement
+Objectifs généraux de l'enseignement
+Quelles sont les motivations qui amènent les individus et les groupes à des comportements pro-environnementaux ? Quelles sont les barrières qui entravent ces comportements ? Quels sont les processus collectifs qui peuvent aider à dépasser les barrières individuelles ?
+Ces quelques questions seront abordées tout au long de cet enseignement, qui a pour but d'explorer les prédicteurs et les mécanismes sous-jacents aux comportements pro-environnementaux des individus, des groupes, des institutions et des organisations. Dans le cadre de ce cours, l'accent sera mis sur les facteurs sociaux, et en particulier la coopération.
+Nous traiterons ces questions en nous basant sur de nombreuses théories et de nombreux travaux empiriques menés dans le champ de la psychologie sociale qui se sont penchés sur des questions liées à l'environnement. Les étudiant.e.s seront également amené.e.s à participer de façon constructive durant les cours et dans la cadre de discussions lors des travaux de groupe.
+Plan du cours
+Durant le semestre, nous aborderons plusieurs concepts théoriques de psychologie sociale, qui seront illustrés par de nombreuses recherches antérieures. Afin de sensibiliser les étudiant.e.s à la démarche scientifique, chacun.e présentera (en groupe ou en individuel selon l'effectif du cours) un article scientifique de psychologie sociale lié à la thématique, ceci afin d'amener la classe à approfondir les thèmes abordés en cours, mais aussi d'illustrer comment se déroule une recherche scientifique.")
   (page influencer-les-comportements-durables-HUM-317))
 (course (code HUM-318) (name "Sciences, raison et foi") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (presentation) (essay))
+  (assessment-text "Les cours SHS se déroulant sous la forme de « contrôle continu », deux évaluations sont demandées. En l'occurrence:
+1) Un résumé (entre une et deux pages) de l'un des textes déposés sur le moodle à chaque séance
+2) et au choix, soit:
+- Un exposé oral (en groupe), lors des dernières séances du cours
+Ou
+- Un travail personnel écrit (type dissertation ou commentaire de texte). L'étudiant devra faire explicitement référencce à des arguments développés en cours.")
+  (summary "Cet enseignement a pour but de revenir sur les différents rapports qui existent entre sciences et religions.")
+  (content "Quelles sont les différentes postures possibles entre sciences et  croyances religieuses ? Comment sommes-nous passées d'€™une période où le  conflit entre ces deux domaines était structurant à un moment où le  dialogue,€” et pour certains, la synergie,€” est considérée comme un mode  de rapport nécessairement bénéfique ? A l'aide d'€™exemples, il s'€™agira de  revenir sur l'histoire des rapports entre sciences et religion pour  marquer les différences et ainsi repérer les instrumentalisations  actuelles qui vont, parfois, jusqu'à nier l'existence même des connaissances  scientifiques.")
   (page sciences-raison-et-foi-HUM-318))
 (course (code HUM-319) (name "Inde moderne : politique, société et religion") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment-text "2 tests de \"validation des connaissances acquises\" en classe, au milieu du semestre et à la fin, à effectuer sur ordinateurs personnels.")
+  (summary "Le cours propose un parcours dans l'histoire de l'Inde moderne, de l'époque coloniale au présent, afin saisir les particularités et les défis caractérisant ce gigantesque pays. Les thématiques abordées incluent le colonialisme, la partition Inde-Pakistan ou encore la construction de l'Etat moderne.")
+  (content "Gigantesque pays d'un 1.5 milliard d'habitants, l'Inde est aujourd'hui une puissance économique qui exerce une influence majeure à l'échelle globale. Le sous-continent se caractérise aussi par une grande diversité culturelle et religieuse, avec un grand nombre de langues parlées (22 langues « officielles ») et de religions. Pour aborder la complexité de ce monde, les clés de lecture que livre une perspective historique sont essentielles. Le cours propose donc un parcours historique, allant de la période de la colonisation britannique à l'époque contemporaine. Nous nous arrêterons sur plusieurs étapes majeures, notamment: les mouvements de réforme intellectuelle et religieuse du XIXe siècle, la grande révolte de 1857, l'histoire des mouvements d'émancipation féminine, le mouvement pour l'Indépendance, Gandhi, la partition, la montée du nationalisme hindou. Une attention particulière sera portée aux questions d'historiographie, car l'interprétation de plusieurs événements clés de cette histoire a souvent généré des débats conséquents auprès de différentes écoles d'historiens.")
   (page inde-moderne-politique-societe-et-religion-HUM-319))
 (course (code HUM-320) (name "Ingénieurs et société - Carrières, perspectives") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment-text "Notation sur 6 à partir de la grille critérielle présentée en début de semestre.")
+  (summary "Ce cours-séminaire donne aux participant.e.s la possibilité de comprendre comment la profession a évolué et de réfléchir à leur futur métier d'ingénieur-manager dans un contexte de profondes mutations.")
+  (content "Programme Automne 2025
+NB :Ce programme pourra êre adapté en fonction de l'effectif du cours
+Séance 1
+Présentation du cours-séminaire
+Choix des objets d'enquête (interviewer des alumni sur leur carrière: qui pourquoi, comment?)
+Séance 2
+Ingénieurs, cadres et managers #1 Introduction (groupes professionnels, métiers, carrières)
+Méthodologie : entretien biographique
+Choix des objets d'enquête
+Séance 3
+Ingénieurs, cadres et managers #2
+Trois exemples de trajectoires d'€™ingénieurs (2000-2020)
+Choix des objets d'enquête : suite et fin
+Séance 4
+Ingénieurs, cadres et managers #3 €“
+Histoire sociale des cadres + une étude de cas approfondie (1965-2020)
+Séance 5
+Ingénieurs, cadres et managers #4
+Le travail à  moyenne valeur ajoutée : les «petits cadres» en SSII (enquête Perrenoud sous-traitants Airbus 2007-2010)
+Séance 6
+Ingénieurs, cadres et managers #5 €“
+Le travail à haute valeur ajoutée : recrutement
+,
+coaching et production de la valeur
+(enquêtes Gauthier, Godechot et Sorignet - chasse de tête + recherche FNS coaching)
++ Ingénieurs, cadres et managers #6 €“
+Tous entrepreneurs ? théories et usages sociaux et médiatiques de la notion d'€™entrepreneuriat («managers», «créateurs», «techies» etc.)
+Semaine intercalaire
+Séance 7
+Ingénieurs, cadres et managers #7 €“
+Studying Women in Power: What do We Know and Why Does it Matter? Experte
+Invitée Lena Ajdacic, Sociologue à  l'€™Observatoire des élites suisses
+Séance 8
+Ingénieurs, cadres et managers #8 -
+Evolution de la composition des élites suisses.
+Expert invité : Pedro Araujo, Sociologue à  l'€™Observatoire des élites suisses
+Séance 9
+Point sur les travaux de terrain, préparation des présentations, travail de groupe encadré en classe
+Séance 10
+Séance annulée (jury de thèse en France)
+Séance 11
+Point sur les travaux de terrain, préparation des présentations, travail de groupe encadré en classe
+Séance 12
+Point sur les travaux de terrain, préparation des présentations, travail de groupe encadré en classe
+Séance 13
+Présentations orales et discussion
+Séance 14
+Présentations orales et discussion")
   (page ingenieurs-et-societe-carrieres-perspectives-HUM-320))
 (course (code HUM-322) (name "Artistic Practices - Artificial intelligence") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (participation 20) (other 50) (project 30))
+  (assessment-text "A strong project is judged by its ability to communicate on its own. Someone trying the prototype for the first time should be able to understand it and use it without elaborate additional explanations.
+20%: proactive participation (assessed individually)
+40%: prototypes (made in groups; assessed per group)
+30%: final project (developed, user-tested, presented to the class; assessed per group)
+10%: documentation (assessed per group)
+Code quality is not part of the grade.")
+  (summary "Artificial Intelligence (AI) is changing how we imagine stories, experiences, and interactions. Rather than treating AI as a threat to existing creative practices, we will explore how different AI tools can open new ways of thinking, making, and prototyping.")
+  (content "Working in groups, you will use ready-made art-and-design-oriented AI  models to turn ideas into frugal interactive prototypes. You will learn  to iterate and refine these prototypes through design ethnography and  user testing, to then build a final project.
+The aim of the course  is to teach basic AI techniques and iterative methods media artists and  interaction designers use to prototype and effectively communicate new  ideas.
+Course material is centered around demos and hands-on exercises with easy-to-use AI models, covering the following principal themes:
+Models trained on custom small datasets (
+Teachable Machine
+)
+Computer vision and body, facial, gesture tracking ( ml5.js , MediaPipe)
+Language models (LLMs) built into the web browser (e.g.
+Gemini in Chrome
+)
+Sessions include art and design examples that use AI in interesting ways, while allowing space for more critical reflection on AI's impact on creative practices and methods.
+Throughout the course, groups build 2-3 screen- or object-based prototypes, be it a music instrument, a mini game or toy, a provocative interactive experience, etc. The strongest prototype grows into a more refined final project.
+During the first session, a theme is given by the tutors, to guide the prototypes. Prototypes are judged by the quality of created experience (what they make someone feel, notice or question). Feedback sessions with the tutors discuss strengths and feasibility of ideas. When the final project starts taking shape, groups conduct user tests (observation, short interviews) and iterate designs from the findings.
+Since students work with technologies that do not yet come with fixed rules of use, nor with familiar visual languages, the goal is to build confidence in prototyping by learning to decide what a prototype should (not) do, and by exposing it to users early-on.")
   (page artistic-practices-artificial-intelligence-HUM-322))
 (course (code HUM-324) (name "Chine, Corée et Japon après la 2e Guerre mondiale") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (essay))
+  (assessment-text "QCM, dissertation")
+  (summary "Le cours examine l'évolution des pays d'Asie orientale durant la période de la Guerre froide: la victoire du parti communiste en Chine, la reconstruction et la seconde modernisation du Japon ainsi que les guerres de Corée et, si le temps le permet, du Vietnam.")
+  (content "L'Asie orientale durant la Guerre froide
+La victoire du parti communiste en Chine en 1949 bouleverse la géopolitique régionale. Elle favorise indirectement la seconde modernisation du Japon après la phase de reconstruction du pays, fournit un appui décisif au processus de décolonisation du Vietnam durant la guerre d'Indochine et constitue un facteur déclencheur de la guerre de Corée.
+Le cours considérera successivement le cas de la Chine (de la mise en place des institutions communistes à la Révolution culturelle), du Japon (traumatisme de la défaite, croissance économique et mutations socio-culturelles), de la Corée (guerre et bipartition de la péninsule) et, si le temps le permet, du Vietnam (guerre d'Indochine, bipartition consécutive aux accords de Genève de 1954, guerre du Vietnam et réunification du pays).")
   (page chine-coree-et-japon-apres-la-2e-guerre-mondiale-HUM-324))
 (course (code HUM-325) (name "Réfléchir autrement aux jeux vidéo") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (midterm) (presentation))
+  (assessment-text "(1/3 de la note) Un examen midterm a lieu à la moitié du semestre.
+(2/3 de la note) Un poster d'analyse d'un jeu vidéo sera réalisé en groupe.")
+  (summary "L'objectif du cours est de développer une méthodologie d'analyse du jeu vidéo, entre théories des jeux, de la fiction et du gameplay. Il s'agira de présenter la manière dont le jeu vidéo peut être utilisé pour éclairer des savoirs et, en retour, d'être éclairé par eux.")
+  (content "Nous entendons souvent l'expression \"culture geek\" et, malheureusement, cette dernière semble être la plupart du temps utilisée de manière péjorative. Or, le jeu vidéo n'est plus une affaire de geeks: domaine de l'industrie culturelle le plus en vogue aujourd'hui, il propose une multiplicité d'expériences différentes et s'appuie sur un savoir-faire se développant jour après jour.
+Plus précisément, nous travaillerons dans ce cours à partir de plusieurs concepts propres aux théories de la fiction et verrons comment les jeux vidéo s'inscrivent dans ce domaine, mais aussi le type d'expériences spécifiques qu'ils permettent de vivre.
+Le cours sera structuré entre des enseignements théoriques (découverte de textes critiques sur la notion de fiction, élaboration d'outils d'analyse) et un travail de recherche en groupe.")
   (page reflechir-autrement-aux-jeux-video-HUM-325))
 (course (code HUM-326) (name "Design graphique - approche communicative") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (participation) (midterm) (presentation))
+  (assessment-text "En présence de l'enseignant et de l'assistante, les projets des étudiants font l'objet d'une évaluation intermédiaire durant le semestre et d'une présentation finale le dernier cours.")
+  (summary "Le cours vise à faire découvrir les bases du design graphique, ses enjeux, ses différents domaines d'application, ses techniques et ses conventions. Il s'agit d'un enseignement pratique qui repose sur le développement d'un projet de semestre.")
+  (content "Mise en page et narration
+Sur la base d'une  thématique donnée, le projet consistera à créer un contenu graphique et à le présenter avec une mise en page appropriée.")
   (page design-graphique-approche-communicative-HUM-326))
 (course (code HUM-327) (name "Design industriel - projet expérimental") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (participation) (midterm) (oral))
+  (assessment-text "En présence de l'enseignant et d'un assistant, les projets des étudiants font l'objet d'une évaluation intermédiaire au milieu du semestre et d'une défense orale finale le dernier jour du semestre.")
+  (summary "Le cours propose d'expérimenter les spécificités du design industriel en confrontant les étudiant.e.s à la création d'un objet. Il s'agit d'un enseignement pratique qui repose sur le développement d'un projet de semestre.")
+  (content "Le projet vise à expérimenter les spécificités du design industriel afin de concevoir un objet original. Celui-ci peut répondre à un besoin du quotidien, prendre la forme d'un outil de travail spécifique, d'un ustensile pratique, d'un luminaire, d'un petit meuble ou encore explorer le développement d'un nouveau processus ou une recherche autour d'un matériau.
+Le thème précis sera communiqué lors du cours d'introduction.
+La première phase du semestre sera consacrée à une recherche exploratoire, sous forme d'un ensemble d'images de références et d'esquisses, afin de faire émerger un concept personnel original.
+La deuxième phase portera sur le développement de l'idée retenue, à travers la réalisation de diverses maquettes et tests.
+Enfin, la phase finale sera dédiée à l'approfondissement des détails constructifs ainsi qu'à la réalisation d'une maquettes à l'échelle 1:1.")
   (page design-industriel-projet-experimental-HUM-327))
 (course (code HUM-330) (name "Transports et énergie : approches historiques") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment-text "Pendant le semestre, deux tests en auditoire :
+1) analyse critique d'un document d'époque (source)
+2) test de connaissance sur la matière du cours")
+  (summary "Ce cours-atelier traite de l'évolution des technologies du transport en Suisse aux 19e et 20e siècles. Grâce à l'analyse interactive de documents d'époque (sources), l'étudiant-e prend conscience des relations entre le technique et le social et analyse les enjeux passés et présents qui y sont liés.")
+  (content "Technologies du transport, énergie et société suisse (19e-20e siècles)
+Objectifs généraux :
+- Sensibiliser à la dimension sociale des évolutions techniques
+- Décrypter des problématiques liées à la mobilité
+- Faire réfléchir de manière critique sur des enjeux de société passés et actuels
+Descriptif général de la matière enseignée
+Chaque séance est consacrée à un jalon de l'évolution du système de transport suisse depuis le début du 19e siècle (bateau à vapeur, chemin de fer, automobile, avion, etc). Les problématiques abordées ont trait à l'innovation, au transfert de technologie, à la diffusion sociale des technologies ainsi qu'aux résistances et aux effets qui sont liés à ces phénomènes. La thématique des relations entre transport et énergie est privilégiée (approvisionnement énergétique, formes de traction des véhicules, etc.)
+Plan du cours
+- Le premier 19e siècle : intensification de la mobilité
+- Le second 19e siècle : la révolution du chemin de fer
+- 20e siècle : épanouissement de la mobilité individuelle et transport aérien")
   (page transports-et-energie-approches-historiques-HUM-330))
 (course (code HUM-331) (name "Études musicales D") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (final))
+  (assessment-text "Au cycle Bachelor, l'évaluation porte sur la formation musicale  durant l'année en cours dans le conservatoire ou école de musique agréé,  sous la forme d'une audition notée ou d'un examen noté.
+La note et les crédits associés sont validés à la fin du semestre de printemps. La mention R pour réussite ou E pour échec figurera dans IS-Academia.")
+  (summary "Ce cursus particulier - dont l'admission est sujette à l'acceptation d'un dossier de candidature (Les candidats libres ne sont pas acceptés) - offre à l'étudiant engagé dans des études en musique de haut niveau en parallèle à ses études EPFL la possibilité de les faire reconnaître partiellement.")
+  (content "Le cursus particulier offre à des étudiants engagés dans des études en  musique dans un conservatoire ou une haute école la possibilité de faire  reconnaître l'équivalence partielle de cette formation afin d'obtenir  un allégement de la charge de travail SHS. Cette équivalence est  accordée à partir de la 2e année de Bachelor, sur la base d'un dossier à  remettre au Secrétariat du Programme SHS pour le 20 septembre
+.
+Plus d'informations sur la page suivante
+: https://www.epfl.ch/education/programme-shs/fr/equivalence-pour-etudes-musicales/
+ATTENTION:
+seuls seront inscrits à cette option les étudiants et étudiantes dont la candidature a été dûment acceptée au préalable par le Jury du Programme SHS.")
   (page etudes-musicales-d-HUM-331))
 (course (code HUM-337) (name "Médias et société") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (final))
+  (assessment-text "L'evaluation comprend deux écrits sur forme de questions à choix multiple. La première (environ au milieu du semestre) sur les lectures et la seconde (dernière semaine de cours) sur l'ensemble du cours. La presence à ces deux contrôles est obligatoire.")
+  (summary "Ce cours explore l'histoire des superhéros dans le but de sensibiliser les étudiants sur les processus de construction et d'autonomisation des phénomènes culturels au sein de la sphère médiatique. Il fournit les compétences pour comprendre des phénomènes actuels en remontant à leur origine.")
+  (content "Superhéros : mise en perspective historique d'une mythologie contemporaine.
+Le phénomène des superhéros a pris de l'ampleur suite à une série de réalisations cinématographiques sorties des studios hollywoodiens dès le début du 21e siècle. Il est cependant bien plus ancien, car ses premières manifestations remontent à la fin des années 1930. Dans ce cours, l'univers superhéroique servira de levier pour aborder les divers mécanismes de représentation caractéristiques de la culture visuelle telle qu'elle se manifeste dans les médias de masse. La mythologie superhéroique sera ainsi explorée et questionnée au travers de plusieurs médias, depuis les comics qui ont vu naître ce genre jusqu'aux jeux vidéo.")
   (page medias-et-societe-HUM-337))
 (course (code HUM-339) (name "Méditerranée antique : des oeuvres vivantes") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (project) (presentation) (final))
+  (assessment-text "Contrôle continu de l'avancée du projet durant le semestre.
+Réalisation et présentation du travail sous forme de film, animation, théâtre, jeu vidéo, bande dessinée ou autre.
+Matière examinée : travail de recherche du semestre, connaissances approfondies de l'œuvre, qualité de la réflexion, originalité du produit fini.")
+  (summary "Le cours explore, sous la forme de projets de groupes, les textes fondateurs des cultures antiques (Proche-Orient ancien, Grèce, Rome, Egypte). En fin de semestre, les groupes présentent leur oeuvre de manière ludique et pédagogique.")
+  (content "Projets de groupes : oeuvres majeures des mythologies méditerranéennes
+Constitution de groupes (de 4 à 6) travaillant sur une oeuvre majeure (épopée, poésie, théâtre, histoire, philosophie...). Le choix s'effectue parmi une liste donnée par les enseignants, mais qui reste ouverte aux propositions des étudiant-es. L'enjeu de ce travail est de restituer le contexte et le contenu de cette oeuvre à travers un média original : cinéma, animation, théâtre, jeu vidéo, bande dessinée, etc.
+Déroulement du semestre :
+Formation des groupes.
+Suivi de l'avancée de la lecture et de l'élaboration du projet, à l'occasion de rencontres personnalisées avec chaque groupe.
+Présentation du projet.")
   (page mediterranee-antique-des-oeuvres-vivantes-HUM-339))
 (course (code HUM-340) (name "Capitalisme, socialisme et l'histoire des idées") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (presentation 20) (other 80))
+  (assessment-text "Contrôle continu :
+Un bref exposé oral à réaliser durant une des séances (20 % de l'évaluation).
+Une brève analyse critique de texte réalisée comme contrôle sur table vers le milieu du semestre (30% de l'évaluation).
+Une analyse critique approfondie d'une source réalisée comme contrôle sur table à la fin du semestre. Une feuille A4 recto est autorisée comme documentation (50% de l'évaluation).")
+  (summary "Ce cours propose une introduction à l'histoire des idées économiques à travers l'étude des grandes controverses qui ont opposé les partisans du capitalisme, du socialisme et d'autres formes d'organisation économique.")
+  (content "Le cours explore quelques-uns des grands débats qui ont structuré l'histoire intellectuelle de l'économie moderne.
+A. Les origines du capitalisme.
+Le cours examine les discussions relatives aux rapports de production, à la naissance des marchés, à la révolution commerciale, à l'industrialisation, au colonialisme et aux relations entre l'État et l'économie, ainsi que les interprétations proposées par Smith, Marx, Weber, Polanyi, Brenner ou Wallerstein.
+B. Les différentes formes historiques du capitalisme.
+Le cours analyse les débats relatifs aux variétés du capitalisme, aux modèles anglo-saxon, continental, japonais, russe, latino-américain ou est-asiatique, ainsi qu'aux relations entre institutions économiques, systèmes politiques et trajectoires de développement.
+C. Les critiques du capitalisme et les traditions socialistes.
+Le cours étudie l'émergence des critiques du capitalisme et la formation des différentes traditions socialistes, depuis le socialisme utopique jusqu'au marxisme, à la social-démocratie et aux théories contemporaines de la démocratie économique. Une attention particulière est accordée au débat sur le calcul économique en régime socialiste, qui a opposé au XXe siècle économistes libéraux, néoclassiques et socialistes autour de la question de savoir si une économie pouvait fonctionner efficacement sans marchés concurrentiels. Cette réflexion conduit à l'étude des expériences concrètes de planification économique, de leurs réussites, de leurs limites et de leurs transformations.
+Enfin, le cours aborde les questions de méthodologie et d'historiographie. Comment écrit-on l'histoire de la pensée économique ? Comment articuler théorie économique, contexte historique, histoire sociale et histoire des sciences ? Quels usages contemporains peut-on faire des auteurs classiques ?
+Chaque année, le cours propose une introduction à ces trois ensembles de questions (A, B et C), puis approfondit plus particulièrement l'un d'entre eux, tout en le mettant en perspective grâce aux réflexions méthodologiques et historiographiques abordées durant le semestre.
+Au printemps 2027, le cours portera plus particulièrement sur les variétés du capitalisme en Russie et sur les débats relatifs à leur interprétation historique.")
   (page capitalisme-socialisme-et-l-histoire-des-idees-HUM-340))
 (course (code HUM-341) (name "Le Moyen-Orient : Histoire et enjeux contemporains") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (not-given-in 2026)
+  (exam semester winter)
+  (assessment (final))
+  (assessment-text "Synthèse écrite individuelle à la fin dusemestre")
+  (summary "Ce cours offre des clés historiques, politiques et culturelles pour comprendre cette vaste zone qui, selon l'une de ses acceptions géographiques, inclut la Turquie, la Syrie, le Liban, la Palestine, la Jordanie, Israël, l'Égypte, la Péninsule arabique, l'Irak et l'Iran.")
+  (content "Mosaïque de peuples, de religions, de langues, le Moyen-Orient a une histoire multimillénaire, berceau à  la fois des trois religions monothéistes et des premières grandes civilisations sédentaires. Sa division actuelle en Etats-nations ou en royaumes a pris forme au 19e et au 20e siècle, suite à  la désagrégation progressive de l'Empire ottoman, aux rivalités impérialistes des puissances occidentales en Orient, au développement des nationalismes turc, arabe et persan.
+Ce cours offrira des clés pour comprendre en profondeur la construction historique du Moyen-Orient et les enjeux contemporains, notamment géopolitiques, culturels et économiques, de cette région du monde. Trois thèmes principaux structurent le cours :
+la complexité passée et présente du Moyen-Orient ;
+la mosaïque des religions et des cultures (islams sunnite et chiite, christianisme, judaïsme ; cultures arabe, turque, persane) ;
+les relations historiques et actuelles entre les pays du Moyen-Orient et les pays occidentaux.
+On questionnera également la vision occidentale du Moyen-Orient, dénoncée par
+Orientalism
+d'Edward W. Said: un débat toujours d'actualité, qui interroge la pertinence des perceptions occidentales, à  commencer par la notion même - très discutée - de « Moyen-Orient ».")
   (page le-moyen-orient-histoire-et-enjeux-contemporains-HUM-341))
 (course (code HUM-343) (name "Psychologie sociale : perception sociale") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (project 50) (final 50))
+  (assessment-text "50% de l'évaluation porte sur la construction d'un projet de recherche de groupe et 50% sur un examen écrit portant sur le contenu du cours (questions de compréhension et de connaissance).")
+  (summary "Cet enseignement de Psychologie Sociale traite des processus sociocognitifs impliqués dans le jugement social et la formation d'impression.")
+  (content "Objectif et
+Descriptif général
+:
+Juger autrui est une activité essentielle de la vie quotidienne. Mais  les recherches en psychologie sociale ont mis en évidence que le  jugement social, bien qu'a priori intuitif, repose sur des mécanismes  variés qui peuvent mobiliser des informations issues d'une multitude de  sources. L'objectif de ce cours est d'étudier les principaux travaux  issus de la psychologie sociale ayant étudié les processus  sociocognitifs à la base du jugement social et de la formation  d'impression.
+Plan du cours
+:
+Durant le semestre, nous présenterons plusieurs concepts théoriques,  qui seront illustrés par de nombreuses recherches empiriques : Inférence  dispositionnelle, amorçage et accessibilité, processus automatiques et  contrôlés, heuristiques de jugement, imprégnation culturelle. Afin de  sensibiliser les étudiant-e-s à la démarche scientifique, chacun-e  présentera (en groupe) un projet de recherche en psychologie sociale -  ceci afin d'amener la classe à approfondir les thèmes abordés en cours,  mais aussi d'illustrer comment se déroule une recherche scientifique.")
   (page psychologie-sociale-perception-sociale-HUM-343))
 (course (code HUM-352) (name "Introduction au droit de la propriété intellectuelle") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (midterm) (final) (presentation) (essay))
+  (assessment-text "L'évaluation du cours fait l'objet d'un contrôle intermédiaire et d'un contrôle final, sous la forme d'examens écrits, qui représentent en principe chacun la moitié de la note finale. Les étudiant-e-s qui présentent un séminaire ont la possibilité de se procurer une note supplémentaire, qui représente ainsi un tiers de la note finale. Le séminaire fait l'objet d'une présentation orale de 20 à 30 minutes réparties entre les intervenant-e-s et d'un rapport écrit de 3 à 4 pages (sans compter les éventuelles annexes).")
+  (summary "Ce cours présente les différents droits de propriété intellectuelle utiles aux futurs ingénieurs et scientifiques dans leur vie professionnelle. L'étudiant-e y acquiert les connaissances fondamentales en matière de brevets, de marques et de droits d'auteur.")
+  (content "Droits et devoirs
+Objectifs d'apprentissage :
+Ce cours vise à faire acquérir aux étudiants la capacité à :
+-        connaître les principaux droits de propriété intellectuelle qui forment le système de protection des biens immatériels (droit d'auteur, brevets d'invention, marques)
+-        comprendre et distinguer la fonction spécifique de ces différents droits, leur contenu et les limites de la protection qu'ils procurent
+-        identifier les intérêts et équilibres qui sous-tendent le système de protection des biens immatériels et en comprendre les buts
+Contenu :
+1. Objectifs généraux de l'enseignement
+Ce cours a pour buts de :
+-        familiariser les étudiants avec les principaux droits de propriété intellectuelle qui forment le système de protection des biens immatériels
+-        leur procurer des notions et repères utiles à leurs activités futures, les amener à raisonner dans ce système et leur permettre de participer aux débats actuels qui en influencent l'application et le développement
+2. Descriptif général de la matière enseignée
+Le cours comprend une partie générale et une partie spéciale. Dans la partie générale, le cours introduit les notions permettant de saisir les finalités, l'organisation et le fonctionnement du système de protection des biens immatériels. Dans la partie spéciale, le cours approfondit les principaux droits de propriété intellectuelle qui composent ce système (droit d'auteur, brevets d'invention, marques), à travers la présentation des lois qui les consacrent. L'accent est mis sur le droit suisse, avec indication des instruments internationaux applicables en Suisse.
+3. Plan du cours (aperçu)
+présentation du cours (objectifs, organisation, évaluations) - conférence introductive (partie générale) - droit d'auteur - droit des brevets d'invention - droit des marques (partie spéciale).")
   (page introduction-au-droit-de-la-propriete-intellectuelle-HUM-352))
 (course (code HUM-356) (name "Innovation, expertise et controverses") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (presentation) (final))
+  (assessment-text "Une présentation orale et un travail écrit feront partie de l'évaluation (50/50).")
+  (summary "Ce cours explorera les relations complexes entre la science, la technologie, et la société. Il permettra aux étudiantexs de s'approprier des outils théoriques et méthodologiques issus des Etudes Sociales des Sciences et des Technologies (STS), notamment au travers d'une enquête sur une controverse.")
+  (content "Est-ce que le contexte social et politique influence l'objectivité des chercheur.euse.x.s ? Qu'est-ce qui fait le succès d'une innovation technologique ? Peut-on croire ce que disent les scientifiques ? Ces questions prennent une acuité nouvelle face aux défis climatiques, sanitaires, et socio-politiques de notre temps. Ce cours propose aux étudiantexs de découvrir et s'approprier une série d'outils théoriques et méthodologiques propres aux Etudes Sociales des Sciences et des Technologies (STS). Ces outils permettent d'interroger le caractère politique et social des pratiques de production des savoirs et des innovations, et d'explorer comment ceux-ci façonnent nos corps, nos modes de vie, nos institutions, nos environnements, et nos imaginaires.
+Ce cours d'introduction présentera des travaux pionniers en STS et examinera plus spécifiquement trois domaines clé: l'innovation, l'expertise, et les controverses. Le cours alternera des apports théoriques et des séances de séminaire. Les étudiantexs travaillerons en groupe pour mener une enquête sur une controverse de leur choix. Une presentation orale et un compte-rendu écrit feront partie de l'évaluation.")
   (page innovation-expertise-et-controverses-HUM-356))
 (course (code HUM-358) (name "Sciences de la mémoire") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (final) (presentation))
+  (assessment-text "Examen écrit et présentation d'articles")
+  (summary "Décrire les processus cognitifs et cérébraux à l'œuvre dans les processus de mémoire et la formation de l'individualité. Identifier les différences et les similitudes entre approches neurobiologiques et cliniques. Connaître les concepts de base de la psychanalyse et leurs implications scientifiques")
+  (content "Ce cours se propose de traiter les différents aspects de la mémoire en reliant les données comportementales aux corrélats cérébraux associés et en abordant la question de comment ces données donnent un nouvel éclairage à des théories comme la psychanalyse. Une partie du cours sera consacrée à la présentation des mécanismes cérébraux et cognitifs au sujet de la mémoire et la constitution d'une vie intérieure subjective.
+Qu'est-ce que la mémoire ? Pourquoi  peut-on  parler de mémoires au pluriel ? Quels sont les facteurs impliqués dans la consolidation d'un souvenir ? Comment la trace de nos souvenirs est-elle inscrite dans le cerveau ?
+Comment notre subjectivité et notre individualité se forment-t-elles au travers de l'organisation de nos souvenirs ? Comment émerge cette réalité intérieure inconsciente? Quelles sont les méthodes expérimentales qui permettent de rendre compte de l'existence d'une telle vie fantasmatique ?
+Pourquoi les souvenirs traumatiques sont-ils si sensibles aux indices de rappel ? Est-il possible d'étudier expérimentalement des hypothèses psychanalytiques comme le refoulement de souvenirs traumatiques ?
+Peut-on apprendre sans en être conscient  et quelle influence cela peut-il avoir sur notre comportement? Quelles sont les différences et les similitudes entre l'inconscient cognitif et l'inconscient freudien ? Comment les données actuelles en neurosciences donnent-elles un nouvel éclairage sur les processus mis en œuvre lors de la réactivation de souvenirs lors de la psychothérapie ?
+La réflexion des étudiants sera encouragée sur ces questions tout en introduisant aux bases de l'étude de la mémoire et du psychisme.")
   (page sciences-de-la-memoire-HUM-358))
 (course (code HUM-365) (name "Darwin, la religion et la science") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (presentation) (essay))
+  (assessment-text "Les cours SHS se déroulant sous la forme de « contrôle continu », il est impératif d'avoir deux évaluations.
+1) Un résumé (une à deux pages) de l'un des articles déposés sur le moodle du cours à chaque séance
+2) Et au choix:
+- Un exposé oral (en groupe) lors des dernières séances du cours
+Ou
+- Un travail personnel écrit (compte-rendu, dissertation ou rapport) qui fait explicitement état de plusieurs arguments développés en cours.")
+  (summary "Ce cours revient sur l'histoire des opposants à Darwin et au darwinisme : créationnistes, néo-créationnistes, partisans du dessein intelligent. Quels sont leurs arguments ? Quelles sont leurs stratégies ? Que font-ils de certaines découvertes récentes ?")
+  (content "Dans L'Origine des espèces (1859), le naturaliste anglais Charles Darwin affirme que les êtres vivants sont le produit d'une évolution, d'une série de transformations biologiques au cours de laquelle s'exerce une sélection naturelle.
+Cette théorie scientifique malmena immédiatement une certaine représentation religieuse du monde et du vivant, mais reconfigura aussi durablement les rapports entre les sciences et les religions.
+Nous reprendrons la longue histoire des opposants à Darwin et au darwinisme, qu'il s'agisse des premiers créationnistes, des néo-créationnistes, des partisans du dessein intelligent... pour essayer de comprendre leurs stratégies et leurs arguments, mais aussi l'instrumentalisation qu'ils font de la science.
+Nous insisterons sur le cas particulier des courants créationnistes et littéralistes qui, après avoir émergé aux USA au début des années 1920, se sont développés en Europe et dans le reste du monde depuis les années 2000.")
   (page darwin-la-religion-et-la-science-HUM-365))
 (course (code HUM-366) (name "Innovations et marchés émergents") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (quiz) (midterm) (presentation))
+  (assessment-text "L'évaluation se compose de 3 parties :
+Quiz (
+mid-term
+, travail individuel) - 1/3
+Mini-étude de cas (en classe, travail individuel) - 1/3
+Modélisation d'une organisation dans un marché émergent avec présentation orale (final, travail de groupe) - 1/3")
+  (summary "Le cours sensibilise les étudiant·es à l'importance des marchés émergents dans le paysage mondial de l'innovation. Il propose des outils de modélisation pour analyser des innovations produits/services dans le contexte des marchés émergents.")
+  (content "Le cours aborde l'innovation dans les marchés émergents au travers de cadres analytiques et de thématiques :
+Cadres analytiques : vides institutionnels, modèles d'affaires, proposition de valeur, etc.
+Thématiques : base de la pyramide, innovation frugale, innovation sociale, etc.
+Les parties \"cadres analytiques\" et \"thématiques\" font l'objet de 4 sessions. 3 sessions du semestre sont consacrées aux projets (mid-term et final) sous forme d'ateliers.
+Sessions
+Introduction
+Cadres analytiques I : marchés émergents et vides institutionnels
+Cadres analytiques II : innovation dans les économies émergentes
+Cadres analytiques III : proposition de valeur
+Cadres analytiques IV : modèle d'affaires
+Mid-term
+Atelier projet
+Thématiques I : base de la pyramide
+Thématiques II : innovation frugale
+Thématiques III : innovation sociale
+Thématiques IV : propriété intellectuelle
+Atelier projet
+Atelier projet
+Présentations finales")
   (page innovations-et-marches-emergents-HUM-366))
 (course (code HUM-369) (name "Humanités digitales") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (midterm) (presentation))
+  (assessment-text "Mid-term
+Présentation du projet final")
+  (summary "Ce cours explore comment les Humanités se transforment à l'ère de l'intelligence artificielle et des données massives. Chaque séance aborde le futur d'une discipline. Les étudiants développent un prototype numérique (Vibe coding) pour accelerer la recherche et l'éducation en SHS.")
+  (content "Ce cours propose une exploration critique et prospective des humanités à l'ère de l'intelligence artificielle, des données massives et des systèmes de simulation. Il s'adresse à tous les étudiants intéressés par l'évolution des savoirs et des pratiques culturelles à l'horizon 2050.
+Le cours s'articule en trois parties.
+La première partie pose les fondements : elle explore la manière dont les modes de production, d'archivage et d'interprétation des savoirs sont transformés par les technologies numériques. Sont notamment abordées les notions de construction collective des savoirs, de capitalisme linguistique et patrimonial, ainsi que les nouvelles formes de médiation rendues possibles par les modèles de langage.
+La deuxième partie adopte une approche disciplinaire. Chaque séance est consacrée au « futur » d'une discipline des humanités, histoire, philosophie, littérature, histoire de l'art, sociologie entre autres, et montre comment les méthodes des humanités digitales permettent de renouveler les questions et les outils propres à ces domaines. Une initiation au vibe coding est intégrée afin de permettre aux étudiants de concevoir leur projet, sans qu'aucune connaissance préalable en programmation ne soit requise.
+Tout au long du semestre, chaque groupe d'étudiants développe un prototype numérique : un outil simple destiné à explorer des questions d'histoire, de philosophie, de littérature, d'histoire de l'art, etc. Une séance intermédiaire est consacrée à la présentation des projets en cours, et la dernière séance à leur restitution finale.")
   (page humanites-digitales-HUM-369))
 (course (code HUM-371) (name "La Suisse dans les relations internationales") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (other 100))
+  (assessment-text "L'évaluation reposera sur deux éléments:
+1. un test portant sur les contenus des cours introductifs (50%);
+2. une analyse de source réalisée de manière individuelle en classe (50%).")
+  (summary "S'appuyant sur une analyse critique des archives, ce cours abordera les grandes étapes de l'histoire de la Suisse aux XIXe et XXe siècles sous l'angle de ses relations internationales.")
+  (content "L'enseignement \"La Suisse dans les relations internationales\" a pour objectif de proposer une histoire globale de la Suisse aux XIXe et XXe siècles. En s'intéressant aux interrelations avec l'histoire de l'Europe et des autres continents, les étudiant·e·s aborderont l'histoire de la Suisse dans toutes ses dimensions (politique, économique, sociale et culturelle). Il s'agira d'observer la position du pays sur la scène    internationale durant cette période marquée par de fortes tensions    internationales et de comprendre les particularités de sa politique étrangère : fort internationalisme, \"neutralité\", tradition  humanitaire,   impact des enjeux économiques. Nous verrons dans quelle  mesure les   stratégies mises en oeuvre par le gouvernement helvétique  au niveau   diplomatique ont des retombées sur la construction d'une  certaine image   du pays, une forme de
+Nation Branding
+, qui perdure encore aujourd'hui. A partir de l'analyse critique de documents d'époque (sources), les  étudiant·e·s apprendront à déconstruire l'histoire suisse traditionnelle et seront amené·e·s à  conduire une réflexion plus large sur la question du rapport entre histoire et identité nationale. Cette démarche leur permettra  de  se familiariser avec les outils et méthodes de la recherche en   histoire.
+L'approche globale mobilisée dans ce cours vise à démontrer l'interdépendance de la Suisse avec le contexte international, les effets des enjeux internationaux sur la politique helvétique et, plus largement, à réintégrer dans les rapports de force le rôle des petits Etats (à la \"périphérie du pouvoir\") souvent négligés ou restants en marge dans la production historiographique dominante. Cette perspective permet notamment de remettre en question le paradigme du
+Sonderfall
+(cas particulier) helvétique qui est resté pendant longtemps un impensé. Inversement, arrimer l'histoire globale à un terrain concret et bien délimité à l'image du cas suisse permettra d'éclairer la façon dont des processus internationaux (phénomènes migratoires, transferts culturels) et des doctrines (colonialisme, impérialisme, internationalisme, pacifisme, multilatéralisme) impactent la politique suisse selon des modalités spécifiques. Cette articulation entre histoire nationale et histoire globale guidera nos réflexions.")
   (page la-suisse-dans-les-relations-internationales-HUM-371))
 (course (code HUM-380) (name "Jeu vidéo et gamification") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (other 100))
+  (assessment-text "Dans le cadre de ce cours, les modalités d'évaluation sont les suivantes:
+Évaluation des savoirs théoriques (
+30%
+).
+Rédaction en groupe d'un Game Concept Document (
+10%
+).
+Rédaction  en groupe d'un rapport décrivant les étapes du projet pratique (mise à  profit des procédés de ludification discutés dans le cours en les  appliquant à un travail scientifique ou à un matériau pédagogique (
+20%
+).
+Rédaction  de manière individuelle d'un retour d'expérience sur la réalisation du  projet et le rôle joué au sein de celui-ci (
+20%
+).
+Présentation du projet (
+20%
+).
+L'utilisation de LLMs pour générer du texte, des images ou des sons dans  le cadre de ce cours n'est pas acceptée.
+Une demande pour un usage  précis peut être adressée à l'enseignant.")
+  (summary "Ce cours propose d'acquérir des compétences en étude et en création de jeux vidéo, en invitant les étudiant·e·s à mettre leurs connaissances au service d'un projet collectif de recherche-création centré sur la ludification (gamification) d'un contenu scientifique.")
+  (content "Ce cours propose d'envisager le jeu vidéo en tant qu'objet de recherche à partir des travaux menés en sciences humaines et sociales dans le domaine des sciences du jeu (game studies).
+Au fil des séances, les étudiant·e·s auront l'occasion d'acquérir des connaissances dans l'étude des jeux vidéo comme dans leur création, tout en se familiarisant avec diverses recherches en médiation culturelle et scientifique avec le jeu.
+Le jeu vidéo nous amène à développer une \"relation intuitive à l'algorithme\" (Wark 2007: 30) que le joueur ou la joueuse déploie au fil du jeu, au gré de son contact avec l'espace fictionnel, réglé par les calculs de la machine informatique. Cette réflexion nous permettra de questionner le potentiel pédagogique du jeu vidéo et d'en faire l'expérience à travers la réalisation d'un prototype jouable.
+Ce cours amènera les étudiant·e·s à travailler en groupe autour d'un projet de gamification à partir d'un matériau scientifique venant de leur discipline. Du temps sera alloué pour le travail en groupe. L'évaluation portera sur des savoirs théoriques, sur la rédaction d'un rapport décrivant la création du jeu vidéo et revenant sur les choix de design effectués, et sur une présentation.
+Les notions fondamentales de l'étude du jeu vidéo seront ainsi exploitées dans la réalisation d'un projet concret de game design.")
   (page jeu-video-et-gamification-HUM-380))
 (course (code HUM-382) (name "Anthropologie des croyances") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (presentation) (essay))
+  (assessment-text "Les cours SHS se déroulant sous la forme de « contrôle continu », nous aurons deux évaluations.
+1) Un résumé (une à deux pages) de l'un des articles déposés sur le moodle à chaque séance
+2) et au choix:
+- Un exposé oral (en groupe)
+Ou
+- Un travail personnel écrit (compte-rendu, dissertation ou rapport)")
+  (summary "Ce cours constitue une introduction à la question des théories complotistes en particulier dans le champ des sciences.")
+  (content "Dans cet enseignement, nous essaierons de comprendre comment les « complotistes » en arrivent à douter de tout sauf de leur propre  croyance et se fourvoient bien souvent dans les labyrinthes des biais de raisonnement.
+Comme nous le verrons avec l'aide de plusieurs exemples, en particulier des théories complotistes portant sur la science, nous ne sommes pas des êtres parfaitement rationnels (soucoupismes, anciens astronautes, terre-platistes, climatoscepticismes, épidémies, vaccin).
+L'idée est de se focaliser sur le dénialisme scientifique qui rejette les connaissances établies, les méthodes validées, les vérités collectivement produites pour développer à la place un scepticisme radical.")
   (page anthropologie-des-croyances-HUM-382))
 (course (code HUM-390) (name "Perspectives critiques de la durabilité") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (presentation) (final))
+  (assessment-text "Présentation orale d'un travail de groupe et un rendu écrit en fin de semestre.
+La présentation orale portant sur l'étude d'un cas et la réalisation d'un Réel en fin du semestre ; l'exposé, suivi par une discussion, vérifiera la capacité à conduire l'examen critique d'un cas.")
+  (summary "Ce cours propose de partir des paradigmes de la durabilité et d'en décliner les conséquences sociales et politiques contemporaines. Nous allons adopter une approche critique des diverses théorisations, nous saisirons les acteurs qui en font la promotion et étudierons les mobilisations sociales.")
+  (content "Le paradigme de durabilité prend des visages et se déploie selon une variété de méthodes et d’approches, plus ou moins critiques et radicales, qui composent quelque chose comme des « cultures » et « modes de vie de la durabilité ». Ces cultures et modes de vie questionnent et mettent à l’épreuve conjointement l’économie et l’environnement. Ainsi, un gros éventail de thèmes sont en lien avec le principe de durabilité comme l’économie verte, l’énergie renouvelable, l’alimentation bio, la préservation de la biodiversité, les changements des comportements de mobilité, la croissance soutenable, la décroissance, la transition écologique, le « Green New Deal », le « Green washing », et cetera… Toutefois, au-delà de l’imbrication de la dimension économique et environnementale, qu’en est-il de la dimension sociale ?
+Il s’agira dans ce cours d’étudier les diverses compréhensions de la durabilité mobilisées par ces approches pour ensuite en analyser les conséquences sociales et politiques, lorsqu’elles sont mises en œuvre et si elles sont mises en œuvre. Interroger la perspective de la durabilité d’un point de vue sociologique nous permettra d’examiner les interactions entre la sphère économique, la sphère écologique et la sphère sociale. Ces interactions mobilisent des concepts forts comme responsabilité, équité, éthique et capacités, et il s’agira dans ce cours d’en saisir les conséquences. Nous verrons que les politiques de la durabilité peuvent engendrer des conséquences sociales indésirables telles que l’exclusion, le renforcement des inégalités dans le marché du travail, la fragilisation des identités et l’augmentation des vulnérabilités de certaines minorités sociales.
+Pour suivre les déclinaisons de la durabilité, ce cours proposera un volet empirique visant à analyser une multitude d’actions et de pratiques, des démarches publicitaires de « Green Washing » jusqu’aux mobilisations écologiques les plus récentes (Grève du climat, slow food, etc.).")
   (page perspectives-critiques-de-la-durabilite-HUM-390))
 (course (code HUM-394) (name "Les identités artistiques du XIXe au XXIe siècles") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours SHS"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (presentation) (midterm) (final))
+  (assessment-text "Deux notes qui peuvent être obtenues de la manières suivante :
+exposé + examen de mi-semestre
+exposé + examen de fin de semestre
+examen de mi-semestre + examen de fin de semestre")
+  (summary "L'enseignement propose une introduction à l'histoire de l'art contemporain du XIXe au XXIe siècles, permettant d'aborder les oeuvres selon une approche esthétique et sociale")
+  (content "L'histoire de l'art repose sur la valorisation de créations visuelles, dont la thématique et les moyens formels évoluent fortement entre le XIXe et le XXIe siècle, reflétant les changements des codes esthétiques, des techniques, des intérêts, du rôle de l'art et de l'artiste dans la société mais également ceux du goût d'un public. Ce goût est modelé par les interactions entre les espaces d'exposition, les institutions muséales, le marché de l'art, des alliances électives et les médias. S'il veut voir son oeuvre reconnu, l'artiste moderne doit établir une stratégie jouant sur l'un ou l'autre de ces leviers, et, si possible, sur plusieurs d'entre eux. De la tactique tous azimuts de Gustave Courbet au milieu du XIXe siècle à la saturation numérique des créateurs du net art, différentes stratégies se dessinent selon les époques, les lieux, les personnalités et les ressources à  disposition, alors que l'opportunisme est souvent la clef du succès. Cet enseignement vise à retracer les liens entre les créateurs, leur oeuvre et un public, qui répond à une structure plurielle.")
   (page les-identites-artistiques-du-xixe-au-xxie-siecles-HUM-394))
 (course (code MATH-101a) (name "Analyse I") (ects 6)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Proped Bloc 1 : moyenne du premier semestre"))
   (slots (mon 8 10 lecture) (mon 10 12 exercises) (wed 8 10 lecture))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Examen écrit")
+  (summary "Étudier les concepts fondamentaux d'analyse et le calcul différentiel et intégral des fonctions réelles d'une variable.")
+  (content "- Raisonner, démontrer et argumenter en mathématiques
+- Nombres, structures et fonctions
+- Suites, limites et continuité
+- Séries numériques
+- Fonctions réelles et processus de limite
+- Calcul différentiel et intégral")
   (page analyse-i-MATH-101-A))
 (course (code MATH-101e) (name "Analyse I") (ects 6)
   (levels bachelor) (seasons autumn)
   (plans (bachelor IN "Proped Bloc 1 : moyenne du premier semestre"))
   (slots (mon 10 12 lecture) (wed 10 12 lecture) (thu 10 12 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Examen écrit")
+  (summary "Étudier les concepts fondamentaux d'analyse et le calcul différentiel et intégral des fonctions réelles d'une variable.")
+  (content "- Raisonner, démontrer et argumenter en mathématiques
+- Nombres, structures et fonctions
+- Suites, limites et continuité
+- Séries numériques
+- Fonctions réelles et processus de limite
+- Calcul différentiel et intégral")
   (page analyse-i-MATH-101-E))
 (course (code MATH-106e) (name "Analyse II") (ects 6)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Proped Bloc 1 (Propédeutique)") (bachelor IN "Proped Bloc 1 (Propédeutique)"))
   (slots (mon 10 12 lecture) (wed 10 12 lecture) (thu 10 12 exercises))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "Examen écrit")
+  (summary "Étudier les concepts fondamentaux d'analyse et le calcul différentiel et intégral des fonctions réelles de plusieurs variables.")
+  (content "- L'espace R^n
+- Calcul différentiel des fonctions à plusieurs variables
+- Intégrales multiples
+- Équations différentielles ordinaires
+- Méthodes de démonstration et arguments mathématiques")
   (page analyse-ii-MATH-106-E))
 (course (code MATH-111a) (name "Algèbre linéaire") (ects 6)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Proped Bloc 1 : moyenne du premier semestre"))
   (slots (tue 13 15 lecture) (thu 14 16 lecture) (thu 16 18 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "examen écrit")
+  (summary "L'objectif du cours est d'introduire les notions de base de l'algèbre linéaire et ses applications.")
+  (content "Systèmes linéaires
+Algèbre matricielle
+Espaces vectoriels
+Bases et dimension
+Applications linéaires et matrices
+Le déterminant d'une matrice
+Valeurs propres, vecteurs propres, et diagonalisation
+Produit scalaire
+Matrices orthogonales et matrices symétriques")
   (page algebre-lineaire-MATH-111-A))
 (course (code MATH-111e) (name "Algèbre linéaire") (ects 6)
   (levels bachelor) (seasons autumn)
   (plans (bachelor IN "Proped Bloc 1 : moyenne du premier semestre"))
   (slots (tue 15 17 lecture) (thu 8 10 lecture) (fri 8 10 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "examen écrit")
+  (summary "L'objectif du cours est d'introduire les notions de base de l'algèbre linéaire et ses applications.")
+  (content "Systèmes linéaires
+Algèbre matricielle
+Espaces vectoriels
+Bases et dimension
+Applications linéaires et matrices
+Le déterminant d'une matrice
+Valeurs propres, vecteurs propres, et diagonalisation
+Produit scalaire
+Matrices orthogonales et matrices symétriques")
   (page algebre-lineaire-MATH-111-E))
 (course (code MATH-203d) (name "Analysis III (for IC)") (ects 6)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Bloc A") (bachelor IN "Bloc A"))
   (slots (wed 8 10 lecture) (thu 13 14 lecture) (thu 14 16 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Written exam.")
+  (summary "The course studies the fundamental concepts of vector analysis and Fourier-Laplace analysis with a view to their use in solving multidisciplinary problems in scientific engineering.")
+  (content "Vector analysis
+The gradient, curl, divergence and Laplacian operators.
+Curvilinear integrals and surface integrals.
+Vector and potential fields.
+Green's, divergence, and Stokes' theorems.
+Fourier analysis and Laplace transforms
+Fourier series
+Identity of Parceval.
+Distributions.
+Fourier transforms.
+Identity of Plancherel.
+Applications to ordinary differential equations.
+Applications to partial differential equations.")
   (page analysis-iii-for-ic-MATH-203-D))
 (course (code MATH-207d) (name "Analysis IV") (ects 4)
   (levels bachelor) (seasons spring)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Options\""))
   (slots (thu 15 17 lecture) (thu 17 19 exercises))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "Written exam.")
+  (summary "The course studies the fundamental concepts of complex analysis and Laplace analysis with a view to their use to solve multidisciplinary scientific engineering problems.")
+  (content "Complex analysis.
+Definitions and examples of complex functions.
+Holomorphic functions.
+Cauchy-Riemann equations.
+Complex integrals and Cauchy formulas.
+Laurent series.
+Residue theorem.
+Laplace analysis.
+Recapitulation of Fourier transforms.
+Laplace transforms.
+Applications to ordinary differential equations.
+Applications to partial differential equations.")
   (page analysis-iv-MATH-207-D))
 (course (code MATH-232) (name "Probabilités et statistique (pour IC)") (ects 6)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Bloc B") (bachelor IN "Bloc B"))
   (slots (mon 8 10 lecture) (tue 8 10 lecture) (fri 13 15 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Ecrit")
+  (summary "Cours d'introduction à la théorie des probabilités et aux statistiques.")
+  (content "Introduction aux probabilités:
+- évenement/variables aléatoires, espérence, variance, convergence de variables aléatoires.
+- indépendence, probabilités conditionnelles.
+- loi limites (loi des grands nombres et théorème central limite).
+Introduction aux statistiques:
+- estimateurs et leurs propriétés.
+- test d'hypothèse.
+- construction et comparaison d'estimateurs.
+Compétences requises")
   (page probabilites-et-statistique-pour-ic-MATH-232))
 (course (code MATH-310) (name "Algebra") (ects 4)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Bloc C") (bachelor IN "Groupe \"Options\""))
   (slots (mon 15 17 lecture) (mon 17 19 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Written exam")
+  (summary "This is an introduction to modern algebra: groups, rings and fields.")
+  (content "Integer numbers, Bezout's theorem. Groups, dihedral and symmetric groups. Group homomorphisms. Classification of finite abelian groups. Rings, ideals. Polynomial rings. Integral domains and Euclidean domains. Finite fields.")
   (page algebra-MATH-310))
 (course (code MATH-352) (name "Causal thinking") (ects 5)
   (levels master minor) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (tue 8 10 lecture) (tue 10 12 exercises))
+  (exam written summer)
+  (assessment (midterm))
+  (assessment-text "Final written exam. Midterm exam.")
+  (summary "This course will give a unified presentation of modern methods for causal inference. We focus on concepts, and we will present examples and ideas from various scientific disciplines, including medicine, computer science, engineering, economics and epidemiology.")
+  (content "Association vs. causation
+Definitions of causal effects
+- Causal models
+- Counterfactuals and potential outcomes
+- Individual level causal effects vs. average causal effects
+- Population causal effects
+Study design
+- Randomisation and experiments
+- Observational studies
+Causal graphs
+- Causal Directed Acyclic Graphs
+- Single World Intervention Graphs
+Identification of causal effects
+- Identifiability assumptions
+- SWIGs
+Causal mechanisms
+- Mediation and path specific effects
+- Instrumental variables
+Applications
+- Medical interventions, including pharmaceuticals
+- Experiments in technology industry and engineering
+- Experiments in life sciences
+- Causal effects and mechanisms in the social sciences.
+Estimation of causal effects
+- Estimation using classical statistical models
+- Estimation using machine learning")
   (page causal-thinking-MATH-352))
 (course (code MATH-483) (name "Gödel and recursivity") (ects 5)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (slots (tue 13 15 lecture) (tue 15 17 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Written: 3 hours.
+Dans le cas de l'art. 3 al. 5 du Règlement de section, l'enseignant    décide de la forme de l'examen qu'il communique aux étudiants    concernés.")
+  (summary "Gödel incompleteness theorems and mathematical foundations of computer science")
+  (content "Recursivity
+:
+Turing Machines and variants. The Church-Turing Thesis. Universal Turing Machine. Undecidable  problems (the  halting and the Post-Correspondance problems). Reducibility. The arithmetical hierarchy. Relations to Turing machines. Turing degrees.
+Gödel's theorems
+:
+Peano and Robinson Arithmetics. Representable functions. Incompleteness, and undecidability theorems in arithmetics.
+If time permits,
+the completeness of the first order theory of the field of real numbers.")
   (page godel-and-recursivity-MATH-483))
 (course (code MATH-489) (name "Number theory II.d - Cryptography") (ects 5)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (slots (mon 13 15 lecture) (mon 15 17 exercises))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "Written final exam")
+  (summary "The goal of the course is to introduce basic notions from public key cryptography (PKC) as well as basic number-theoretic methods and algorithms for cryptanalysis of protocols and schemes based on PKC.")
+  (content "Basic notions and algorithms from public key cryptography such as RSA, ElGamal, key exchange protocols, zero knowledge proofs. Main topics may include, but are not limited to modular and finite field arithmetic primality testing polynomial and integer factorization algorithms index calculus and discrete logarithm-based schemes elliptic curve arithemtic and cryptography basic notions from lattice-based cryptography: lattice-basis reduction algorithms, learning-with-errors, applications to homomorphic encryption")
   (page number-theory-ii-d-cryptography-MATH-489))
 (course (code MATH-493) (name "Applied biostatistics") (ects 5)
   (levels master minor) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (not-given-in 2026)
+  (exam semester summer)
+  (assessment (essay))
+  (assessment-text "Evaluation is based on written reports of projects analyzing biostatistical data.")
+  (summary "This course covers topics in applied biostatistics, with an emphasis on practical aspects of data analysis using R statistical software. Topics include types of studies and their design and analysis, high dimensional data analysis (genetic/genomic) and other topics as time and interest permit.")
+  (content "Types of studies
+Design and analysis of studies
+R statistical software
+Reproducible research techniques and tools
+Report writing
+Exploratory data analysis
+Liniear modeling (regression, anova)
+Generalized linear modeling (logistic, Poission)
+Survival analysis
+Discrete data analysis
+Meta-analysis
+High dimensional data analysis (genetics/genomics applications)
+Additional topics as time and interest permit")
   (page applied-biostatistics-MATH-493))
 (course (code MGT-201) (name "Introduction to entrepreneurship") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours MGT"))
   (requires (MGT-203))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (project 60) (other 25) (participation 15))
+  (assessment-text "60% New venture project
+25% Peer-to-peer feedback
+15% Class participation")
+  (summary "This course introduces entrepreneurship through the process of startup creation and technology commercialization. Working in teams, students identify opportunities, interview potential customers, and develop innovative startup concepts using modern entrepreneurial methods.")
+  (content "The course covers several steps of the entrepreneurial process. Topics include opportunity identification, customer discovery and interviews, value proposition design, business models, technology commercialization, startup financing, and fundraising strategies. Throughout the semester, students work in teams to develop and validate a startup idea by applying modern entrepreneurial methods.")
   (page introduction-to-entrepreneurship-MGT-201))
 (course (code MGT-202) (name "Technologie, économie et politique: en face des crises") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours MGT"))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (final 100))
+  (assessment-text "Deux examens écrit durant le semestre. Le premier comptera pour 40% - le deuxième comptera pour 60%")
+  (summary "Ce cours traite centralement de l'innovation comme réponse essentielle aux grandes crises de notre temps - ce que l'on appelle aujourd'hui les grands défis sociétaux. Le cours alternera présentations théoriques - notamment fondées sur l'analyse micro-économique - et études de cas.")
+  (content "L'innovation comme processus économique
+La valeur économique de l'innovation et sa mesure
+Innovation versus accomplissement technologique
+Capturer la valeur de l'innovation - appropriabilité
+Innovations commerciales et sociales - les défaillances de marché
+Economie des innovation sociales et des innovations communes
+La connaissance économique - produit de l'innovation
+Innovation, productivité et technologie à objectif général
+Les écarts sectoriels de productivité: la maladie de Baumol
+Politique d'innovation face aux grands défis et aux crises
+Transformer la technologie, réguler l'économie, impliquer la société, gouverner la transition")
   (page technologie-economie-et-politique-en-face-des-crises-MGT-202))
 (course (code MGT-203) (name "Sustainable entrepreneurship") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours MGT"))
   (requires (MGT-201))
   (slots (tue 15 17 lecture))
+  (exam semester summer)
+  (assessment (project 60) (other 25) (participation 15))
+  (assessment-text "60% Sustainable startup project
+25% Peer-to-peer feedback
+15% Class participation")
+  (summary "This course introduces sustainable entrepreneurship through the creation of innovative startups addressing social and environmental challenges. Working in teams, students identify opportunities and develop sustainable business models using entrepreneurial tools.")
+  (content "This course introduces sustainable entrepreneurship as a powerful approach to addressing societal and environmental challenges through innovation. Students learn how to identify opportunities, validate ideas through interactions with potential users and stakeholders, and develop sustainable startup concepts and business models. Combining lectures, workshops, case studies, guest speakers, and a team project, the course provides hands-on experience in transforming sustainability challenges into entrepreneurial opportunities.")
   (page sustainable-entrepreneurship-MGT-203))
 (course (code MGT-300) (name "Game theory and strategic decisions") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours MGT"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (other 100))
+  (assessment-text "Assignments, completed in groups during the semester. Assignments may be qualitative, quantitative, or real-word case studies (100%)")
+  (summary "Game theory studies the strategic interactions between rational agents. It has a myriad of applications in politics, business, sports. A special branch of Game Theory, Auction Theory,  has  recently guided the development of Ebay, Google advertising auctions, and of the Wireless spectrum auctions.")
+  (content "The course will be organized around three big  themes:
+Introduction to the main solution concepts in Game Theory: dominance, iterated deletion of dominated strategies, Nash equilibrium, backward induction, subgame perfect equilibrium. Special emphasis will be given to real-life examples, such as: how to shoot penalties; why companies cluster in some locations; the Cuban missile crisis.
+Auction theory: How to optimally bid in an auction? How to optimally design an auction? We will cover first and second-price auctions; the revelation principle;  common-value auctions with imperfect information (the winner’s curse). Applications to
+Ebay auctions
+,
+Google advertising  auctions
+and the
+Wireless spectrum auctions
+.
+Evolutionary game theory: an application of game theory to biology. It explores (through an extensive use of simulation tools)  how cooperative behavior emerged from Darwinian competition through repeated interactions.")
   (page game-theory-and-strategic-decisions-MGT-300))
 (course (code MGT-301) (name "Foundations in financial economics") (ects 2)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SHS "Cours MGT"))
   (slots (tue 13 15 lecture))
+  (exam semester winter)
+  (assessment (other 100))
+  (assessment-text "Assignments, completed in groups during the semester.
+Assignments may be qualitative, quantitative, data exercises, or real-word case studies (100%)")
+  (summary "The aim of this course is to expose EPFL bachelor students to some of the main areas in financial economics. The course will be organized around six themes. Students will obtain both practical insights through real-world examples and understand how one can model the main economic trade-offs.")
+  (content "The course will be organized around six themes that are each covered over two or three weeks from two different angles. The covered themes are
+The time value of money and capital budgeting
+The risk/return tradeoff and portfolio choice
+Derivatives pricing and hedging
+Capital structure
+Agency and contract theory
+Trading on private information")
   (page foundations-in-financial-economics-MGT-301))
 (course (code MGT-302) (name "Introduction to data driven business analytics") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours MGT"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (homework))
+  (assessment-text "Three homeworks (33.33333333% each)")
+  (summary "This course focuses on methods and algorithms needed to apply machine learning with an emphasis on applications in business analytics.")
+  (content "The following topics will be covered in the course:
+1. Supervised learning
+- Linear Regression
+- Gradient Descent and Stochastic Gradient Descent
+- Multiclass Classification
+- Support Vector Machines
+- Decision Tree and Random Forest
+2. Unsupervised learning
+- k-means
+- Principal Component Analysis
+3. Deep Learning
+- Deep Neural Networks
+- Back propagation
+4. Time series
+- ARIMA models
+- Granger causality
+5. Quantitative Risk Management
+- Risk Measures: Value at Risk and Expected Shortfall
+- Statistical Estimation and Risk Measurement
+6. Portfolio Optimization
+- Mean-Variance Portfolio Optimization
+7. Statistical Learning for Finance
+- Shrinkage, Ridge Regression, LASSO and Dimension Reduction
+- Predicting Financial Returns")
   (page introduction-to-data-driven-business-analytics-MGT-302))
 (course (code MGT-303) (name "Introduction to economics of innovation") (ects 2)
   (levels bachelor) (seasons spring)
   (plans (bachelor SHS "Cours MGT"))
   (slots (tue 13 15 lecture))
+  (exam semester summer)
+  (assessment (midterm 40) (final 60))
+  (assessment-text "Two multiple-choice evaluations:
+40% midterm exam
+60% final exam (during the semester)")
+  (summary "This class will provide students with an understanding of some real-world issues related to the \"knowledge economy.\" Why should we innovate as a society? Why innovation doesn't just happen, and how can the government help firms innovate? We will answer these questions and others using economic tools")
+  (content "The class is organized in three chapters, covering the following themes:
+A macroeconomic perspective: innovation and economic growth
+A microeconomic perspective: market failures and policy tools to encourage innovation
+Intellectual property (patents, trademarks, etc.)")
   (page introduction-to-economics-of-innovation-MGT-303))
 (course (code MGT-406) (name "Design in innovation: creation for adoption") (ects 4)
   (levels master) (seasons spring)
   (plans (master NX "Groupe 4"))
   (slots (mon 13 15 lecture) (mon 15 17 exercises))
+  (exam semester summer)
+  (assessment (midterm 30) (presentation 40) (essay 30))
+  (assessment-text "Presentation of the challenge definition, prototypes and documentation of the project will be graded as follows:
+Mid-term project presentation (group) 30%
+Final project and presentation (group) 40%
+Reflexive report (individual) 30%")
+  (summary "Using a human-centered and transdisciplinary approach, this course applies a structured design process to develop creative and viable propositions benefiting both society and the economy.")
+  (content "Note: the first three weeks are instrumental to the rest of the semester as they provide specific tools and the core theoretical background for performing the group project.
+Climate change, digital health, trust in AI: all these essential challenges require more than just science, technology and business. In order for new solutions to be adopted by society, we must involve humans in the process to understand practical needs and constraints, but also cultural perspectives, emotions and underlying motivations.
+In this course, we delve into human needs and perception and explore how creative methodologies can be embedded into adesign process.
+The course aims to provide:
+A practical design research framework with emphasis on the creative process, user experience research and innovation.
+Tools and skills to address real problems with real people, through an applied project performed in small groups.
+An understanding of how to ensure a project's viability by defining how value is created, delivered and captured.
+Throughout the semester, you'll experiment with creative approaches to generate creative and viable propositions by focusing on user experience.
+You will learn these concepts by working on an applied project in small groups over the whole semester. Project themes will be related to a current research topic from EPFL+ECAL Lab, allowing interaction with researchers, practitioners and stakeholders. You will conduct field research, create prototypes, and perform tests with real users.")
   (page design-in-innovation-creation-for-adoption-MGT-406))
 (course (code MGT-416) (name "Causal inference") (ects 4)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (slots (tue 9 11 lecture) (tue 11 12 exercises))
+  (exam semester summer)
+  (assessment (homework 30) (midterm 30) (project 40))
+  (assessment-text "Regular group assignments: 30%
+Midterm exam: 30%
+Final Exam/project: 40%")
+  (summary "Students will learn the core concepts and techniques of network analysis with emphasis on causal inference. Theory and application will be balanced, with students working directly with network data throughout the course.")
+  (content "- Introduction: What is causal inference?
+- Review of Useful Probability concepts
+- Random variable, predictors, divergences
+- Introduction to Applications
+- Computational neuroscience
+- Financial markets
+- Social networks
+- Pearl Causality
+- Causal Bayesian Networks (CBNs)
+- Learning CBNS: Faithfulness and identifiably
+- Algorithms
+- Potential Outcome Model
+- Counterfactuals and identification problems
+- Graphical causal models
+- Randomized Experiments
+- Identification of causes in randomized experiments
+- Effect modification
+- Causality in Times Series
+- Granger causality
+- More general linear predictors
+- Beyond linear models and Granger causality
+- Directed information graphs
+- Efficient algorithms
+- Concrete Applications
+- Computational neuroscience
+- Financial markets
+- Social networks")
   (page causal-inference-MGT-416))
 (course (code MGT-427) (name "Management de projet et analyse du risque") (ects 4)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (slots (tue 16 18 lecture) (tue 18 19 lab))
+  (exam semester winter)
+  (assessment (project 50) (final 50))
+  (assessment-text "50% projet durant le semestre
+50% examen final")
+  (summary "Ce cours a pour objectif de présenter l'approche générale du management de projet en intégrant la gestion du risque dans toutes les étapes du projet.")
+  (content "Le projet est un processus consistant à réaliser un système dans le but de satisfaire le besoin de futurs utilisateurs. Il sera ainsi aborder dans ce cours la présentation des différentes phases du projet, les organisations de projet, les moyens et méthodes de développement des variantes de projets, le choix multicritère de la variante à réaliser, la planification et le suivi dans la phase de réalisation. Une approche « risque » sera abordée à chaque étape du projet par une méthodologie probabiliste.
+Les principes généraux du management de projet
+Les phases d'un projet
+L'approche stratégique et opérationnel d'un projet
+Le management des risques
+Les formes organisationnelles de projets
+Evaluation physique de variantes de projets
+Evaluation comportementale de variantes de projets par simulation numérique
+Evaluation économique de projet
+choix de variante(s), analyse multicritère
+Planification et ordonnancement de projet
+Exemples et études de cas
+Applications informatiques")
   (page management-de-projet-et-analyse-du-risque-MGT-427))
 (course (code MGT-435) (name "Algorithmic game theory") (ects 4)
   (levels master) (seasons spring)
   (plans (master IN "Groupe 2 : Options"))
   (slots (wed 13 15 lecture) (thu 16 18 exercises))
+  (exam written summer)
+  (assessment (midterm 40) (final 60))
+  (assessment-text "40% midterm exam
+60% final exam")
+  (summary "We will study mathematical models of the interplay between algorithms and strategic behavior. We cover fundamental concepts from game theory and mechanism design, including Nash equilibria, the price of anarchy, auctions and market design, incentive compatibility, and online learning and dynamics.")
+  (content "- Basic concepts: agents, utility, equilibrium concepts, zero-sum games.
+- Efficiency, price of anarchy, congestion games.
+- Learning in games: coarse-correlated equilibrium and no-regret dynamics.
+- Mechanism Design, prior-free (VCG) and Bayesian (Myerson's)
+- Near-optimal mechanism design.
+- Selected topics in social choice and matching markets.")
   (page algorithmic-game-theory-MGT-435))
 (course (code MGT-484) (name "Applied probability & stochastic processes") (ects 4)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (fri 9 11 lecture) (fri 13 15 exercises))
+  (exam written summer)
+  (assessment (midterm 40) (final 60))
+  (assessment-text "40% midterm exam
+60% final exam")
+  (summary "This course focuses on dynamic models of random phenomena, and in particular, the most popular classes of such models: Markov chains and Markov decision processes. We will also study applications in queuing theory, finance, project management, etc.")
+  (content "- Discrete Markov chains, transition matrix, Markov property.
+- Classification of states.
+- Strong Markov property, hitting probabilities and hitting times.
+- Stationary distributions and long-term behavior.
+- Markov chain simulation.
+- Markov decision processes and stochastic control.
+- Dynamic programming and Bellman equation.
+- Infinite horizon problems, value-iteration and policy-iteration algorithms.
+- Applications to inventory management, optimal stopping, and portfolio selection.")
   (page applied-probability-stochastic-processes-MGT-484))
 (course (code MICRO-436) (name "Computational motor control") (ects 4)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (thu 10 12 lecture) (thu 13 15 exercises))
+  (exam semester summer)
+  (assessment (project 60) (final 40))
+  (assessment-text "60% of the grade comes from the modeling projects (by groups of 3  students), and 40% comes from a written exam during the semester.")
+  (summary "The course gives (1) a review of different types of numerical models of control of locomotion and movement in animals, from fish to humans, (2) a presentation of different techniques for designing models, and (3) an analysis of the use and testing of those models in robotics and neuroprosthetics.")
+  (content "Note: Switch of label CS-432 => MICRO-436   but same content as before:
+General concepts: Importance of numerical models in a scientific  approach, introduction to nonlinear dynamical systems and neural network  models.
+Numerical models of motor systems : Neural network models of control  of locomotion, rhythm generation in central pattern generators,  reflexes, force fields, sensory-motor coordination,  and balance  control.
+Numerical models of the musculo-skeletal system: muscle models,  biomechanical models of locomotion,  gait classification, applications  to bio-inspired robots.
+Numerical models of arm movements: invariants of human arm  movements, different hypotheses about human motor control: inverse  models and equilibrium point hypothesis. Muscle synergies.
+Numerical models of sensory systems : Proprioception and vestibular  system. Visual processing in the retina, salamander and primate visual  systems, applications to machine vision.
+Neuroprosthetics: short overview of current developments, analysis  of how modeling can be used to improve interfaces between machines and  the central nervous system
+Numerical exercises: The course will also involve numerical  exercises in which students will develop their own numerical simulations  of sensory-motor systems in Python and in a dynamical robot simulator  (with weekly sessions with assistants and the professor).")
   (page computational-motor-control-MICRO-436))
 (course (code MICRO-450) (name "Basics of robotics for manipulation") (ects 3)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (wed 10 13 lecture))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "written exam")
+  (summary "This course introduces the basics of robotics for manipulation. The aspects concerning robot architectures (Serial , Parallel and Cartesian), sensors, kinematics and dynamic modelling and control are presented. Each of these theoretical topics is i concern with a industrial context.")
+  (content "Introduction to robotics and applications
+History
+Types of robots
+Fields of applications
+Parallel robots
+Modeling
+Solid body kinematics
+Direct and inverse coordinate transformation
+Jacobians
+Dynamics
+Basics of robotics control
+Control strategies and overall architecture
+Trajectory generation (interpolation and dynamic profiles)
+Components
+Sensors
+Actuators
+Man-machine interface")
   (page basics-of-robotics-for-manipulation-MICRO-450))
 (course (code MICRO-452) (name "Basics of mobile robotics") (ects 4)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options"))
   (slots (tue 15 16 lecture) (tue 16 17 lab) (tue 17 18 lab) (tue 18 19 exercises))
+  (exam written winter)
+  (assessment (essay 60) (final 40))
+  (assessment-text "Project during the semester (60% of the grade). The project takes place during the semester and the report and presentation are done before the end of the semester, following the specific planning given by the teacher at the beginning of the semester.
+Written exam (40% of the grade)")
+  (summary "This course gives an overview of the field of mobile robotics, introducing to the main techniques and allowing to test them in exercises and a team-based project.")
+  (content "Sensors
+Perception, feature extraction
+Modeling
+Markov localization: Bayesian filter, Monte Carlo localization, extended Kalman filter
+Navigation: path planning, obstacle avoidance
+Control architectures and robotic frameworks
+Locomotion principles and control
+Sustainability")
   (page basics-of-mobile-robotics-MICRO-452))
 (course (code MICRO-455) (name "Machine learning I") (ects 4)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (thu 9 10 lecture) (thu 10 13 lecture))
+  (exam written winter)
+  (assessment (final 100) (quiz 0))
+  (assessment-text "Final written exam (100% grade), in-class assessment through a quiz (0% grade).")
+  (summary "Real-world engineering applications must cope with a large dataset of dynamic variables, which cannot be well approximated by classical or deterministic models. This course gives an overview of methods from Machine Learning for the analysis of non-linear, highly noisy and multi dimensional data")
+  (content "Because machine Learning can only be understood                through practice, by using the algorithms, the course is                accompanied with practicals during which students test a variety                of machine learning algorithm with real world data
+.                               The courses uses matlab libraries for machine learning, as well as the
+MLDEMOS                 TOOLBOX
+that entails a large variety of Machine Learning               algorithms.
+Pattern recognition and clustering: PCA, kNN, K-means, DBSCAN.
+Binary and multi-class classifiers: LDA, GMM with Bayes, SVM, Boosting, Neural Networks.
+Non-linear Regression: SVR, GMR, Neural Networks")
   (page machine-learning-i-MICRO-455))
 (course (code MICRO-505) (name "Organic and printed electronics") (ects 2)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (thu 10 12 lecture))
+  (exam oral summer)
+  (assessment (oral 80) (quiz 20))
+  (assessment-text "Oral examination at the end of the course (80%)
+Five short quizzes during the semester: Evaluation is the average of the three best quizzes results (20%)")
+  (summary "This course addresses the implementation of organic and printed electronics technologies using large area manufacturing techniques. It will provide knowledge on materials, printing techniques, devices, systems, and applications: state of the art and current status on commercialization.")
+  (content "General introduction
+: What is printing? Historical background, Printed electronics and large area manufacturing: materials, processes, devices and systems, Unique aspects of printable electronics, Markets and applications, Status in the field and trends.
+Organic semiconductors
+and Materials for large area electronic
+:
+Introduction to organic semiconductors, From chemical bonds to bands, Charge injection and transport, Optical properties, Examples of relevant printable electronic and functional materials.
+Physics of p
+rinting and
+printing techniques
+:
+Basics and fundamentals, Fluid formulation and rheology for pritning, Ink-substrate interaction, Inks and printing techniques: gravure, flexography, screen, inkjet, Coating techniques, Additional coating and structuring techniques. Ink drying, curing and sintering: oven, UV, plasma, and photonic techniques.
+TFTs and circuits:
+Physics and technology of organic and printed transistors, From transistors to circuits (modeling, design kit, technology assessment).
+Electrons to light and light to electrons: OLEDs and OPVs:
+Introduction and history: organic light emitting diodes and organic photovoltaics, Basic device structures and operation, Large area manufacturing: evaporation/solution processing, Figures of merit and relation to applications.
+Sensors and actuators:
+Printed and flexible sensors, Principles of operation, Chemical: liquid and gas phase, Biosensors, Physical sensors: temperature, pressure and touch, light, Microsystems and Actuators.
+I
+ntegration and Smart systems:
+Introduction to integration approaches, Interconnection methods, Hybrid integration: SMD and components on foil Systems in Foil, In mold electronics, 3D structural electronics, Integrated smart systems.
+Energy storage
+:
+Batteries vs. supercapacitors, Materials and components, Challenges in printing batteries and supercapacitors.
+Encapsulation and reliability
+:
+Encapsulation of large area printed / organic electronics, Permeation in solids and thin films, Examples of barriers materials and processing for different devices and systems, Characterization and evaluation of encapsulation. Flexibility and deformation, mechanical reliability and failure mechanisms.
+Sustainable and biodegradable electronics:
+How organic and printed electronics can contribute to more sustainable electronics, Transient electronics ,
+Biodegradable materials and specific processes, Disposable, bioresorbable and paper electronics, End of life scenarios, Life cycle assessment.")
   (page organic-and-printed-electronics-MICRO-505))
 (course (code MICRO-511) (name "Image processing I") (ects 3)
   (levels master minor) (seasons autumn)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (thu 10 12 lecture) (thu 12 13 exercises))
+  (exam written winter)
+  (assessment (final 70) (lab 30))
+  (assessment-text "70% final exam
+30% IP labs during semester")
+  (summary "Introduction to the basic techniques of image processing. Introduction to the development of image-processing software and to prototyping using Jupyter notebooks. Application to real-world examples in industrial vision and biomedical imaging.")
+  (content "Introduction
+. Image processing versus image analysis. Applications. System components.
+Characterization of continuous images
+. Image classes. 2D Fourier transform. Shift-invariant systems.
+Image acquisition
+. Sampling theory. Acquisition systems. Histogram and simple statistics. Max-Lloyd quantization (K-means).
+Characterization of discrete images and linear filtering
+. z-transform. Convolution. Separability. FIR and IIR filters.
+Morphological operators
+. Binary morphology (opening, closing, etc.). Gray-level morphology.
+Image-processing tasks
+. Preprocessing. Matching and detection. Feature extraction. Segmentation.
+Convolutional neural networks
+. Basic components. Operator-based formalism. CNN in practice: denoising and segmentation.")
   (page image-processing-i-MICRO-511))
 (course (code MICRO-512) (name "Image processing II") (ects 3)
   (levels master minor) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options") (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (thu 10 12 lecture) (thu 12 13 exercises))
+  (exam written summer)
+  (assessment (final 70) (lab 30))
+  (assessment-text "The objectives of the course will be assessed as follows:
+70% final exam
+30% IP labs")
+  (summary "Study of advanced image processing; mathematical imaging. Development of image-processing software and prototyping in Jupyter Notebooks; application to real-world examples in industrial vision and biomedical imaging.")
+  (content "Directional image analysis.
+Mathematical foundations. Structure tensor. Steerable filters.
+Continuous representation of discrete data.
+Splines. Interpolation. Geometric transformations. Multi-scale decomposition (pyramids and wavelets).
+Image transforms.
+Karhunen-Loève transform (KLT). Discrete cosine transform (DCT). JPEG coding. Image pyramids. Wavelet decomposition.
+Reconstruction in the continuum.
+Wiener filter. Radon transform. Fourier slice theorem. Filtered backprojection.
+Computational imaging.
+Imaging as an inverse problem. Iterative reconstruction methods. Elements of convex analysis. Regularization & sparsity constraints.")
   (page image-processing-ii-MICRO-512))
 (course (code MICRO-530) (name "Nanotechnology") (ects 3)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (wed 8 11 lecture))
+  (exam oral summer)
+  (assessment (oral 100))
+  (assessment-text "Oral exam")
+  (summary "This course gives the basics for understanding nanotechnology from an engineer's perspective: physical background, materials aspects and scaling laws, fabrication and imaging of nanoscale devices.")
+  (content "Nanometer scale phenomena.
+Basic understanding of some physical and chemical phenomena relevant at nanoscale.
+Basics of quantum mechanics
+Atomic structure (hydrogen like atoms)
+Molecular structure (linear combination of atomic orbitals)
+Band structure of solids in 0D, 1D, 2D, 3D (electrons in a box and in a periodic potential).
+Intermolecular forces
+Physi- and chemi-absorpition
+Surface tension
+Examples of nanoscale phenomena: tunneling current, conductance quantization, Coulomb blockade, single electron transistor (SET), nanomagnetism, quantum Hall effect, Casimir effect.
+Nanometer scale fabrication and imaging.
+Overview of established and advanced methods to manufacturing nanopatterns and devices, as well as techniques to view nanoscale objects.
+Nanolithography for R&D prototyping (e.g. scanning probes, focused beam methods, stamp based replication, self-assembly)
+Nanolithography for industry (scalable projection lithography, nanoimprint lithography)
+Nanoscale imaging (optical methods, charged beam methods, scanning probe methods)")
   (page nanotechnology-MICRO-530))
 (course (code MICRO-553) (name "Haptic human robot interfaces") (ects 4)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (tue 8 10 lecture) (tue 10 12 lab))
+  (exam oral summer)
+  (assessment (oral 100))
+  (assessment-text "Oral examination")
+  (summary "This course teaches basic knowledge on haptic devices, force feedback and mechanical man-machine interfaces. Lectures are about 40 %, the rest is hands-on practical work with the \"haptic paddle\", a complete mechanical device with full laptop control interface. Realization of project in groups of 2.")
   (page haptic-human-robot-interfaces-MICRO-553))
 (course (code MICRO-561) (name "Fundamentals of biomicroscopy") (ects 4)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (tue 15 17 lecture) (tue 17 19 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Written exam during the winter exam session")
+  (summary "Introduction to the basic operational principles of the most commonly used optical microscopes such as widefield and fluorescence.
+Introduction to essential microscopy components such as lenses, objectives, filters, cameras and light sources.")
+  (content "If you want to understand the principles behind operation of the optical microscope then this course is for you!
+The course introduces the operation principle of the most commonly used optical microscopy technique: brightfield and fluorescence. The fundamentals of image formation is described using ray optics, matrix optics, wave optics and Fourier optics. The essential aspects behind image formation including 1) magnification, 2) resolution limit in light microscopy, 3) aberrations and 4) contrast issues are covered. The course introduces essential microscopy components such as lenses, objectives, filters, cameras and light sources. In addition, the course introduces the basics of fluorescence microscopy using description of fluorescence emission, various dye options, labelling techniques, use of filter sets along with practical applications of microscopy in bioimaging.")
   (page fundamentals-of-biomicroscopy-MICRO-561))
 (course (code MICRO-562) (name "Experimental biomicroscopy") (ects 4)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (wed 10 12 lab) (wed 16 17 lecture) (wed 17 18 exercises))
+  (exam semester summer)
+  (assessment (final 100))
+  (assessment-text "100% End-term exam, individual written exam")
+  (summary "By combining hands-on and theoretical training, this course introduces commonly used optical microscopy techniques. The lab training takes place in BIOP Core Facility and provides access to use microscopes and image biological samples. Theoretical part covers their basic operation principles.")
+  (content "If you want to use optical microscopes and understand the principles behind their operation for generating/processing optical images with different samples (biological and beyond), then this course is for you!
+The course combines theory with hands-on laboratory experience to introduce most commonly used optical microscopy techniques in biomedical research including bright-field, dark-field, phase-contrast, DIC, polarization, and various modern fluorescence microscopy methods such as FRET, TIRF, FRAP, FLIM. In addition, the course introduces several advanced fluorescence imaging techniques such as confocal, multi-photon, and super-resolution microscopy e.g. STED, PALM, STORM.The experimental part takes place at EPFL's state-of-the-art Bioimaging and Optics Core Facility and provides unique opportunity to the students to access optical microscopes and teaches practical aspects with optical alignment, sample handling, data acquisition, image analysis.")
   (page experimental-biomicroscopy-MICRO-562))
 (course (code MSE-341) (name "Sustainability and materials") (ects 3)
   (levels master) (seasons spring)
   (plans (master NX "Groupe 4"))
   (slots (wed 9 11 lecture) (wed 11 12 exercises))
+  (exam semester summer)
+  (assessment (final) (presentation))
+  (assessment-text "Assessment based on an in-class exam and a group presentation.")
+  (summary "This course addresses sustainability across the materials life cycle, from extraction to end of life. Students learn the concepts, metrics, and tools to evaluate the environmental and societal impacts of materials, then apply them to real-world cases.")
+  (content "Overview of sustainability concepts
+Relevant terminology, such as materials life cycle, linear vs. circular economy, UN sustainable development goals, green chemistry, end-of-life scenarios
+Metrics and tools to assess sustainability, such as material intensity, carbon footprint/handprint, life cycle assessment
+Case studies
+Identifying environmental impacts across material lifecycles, from raw material extraction, processing, manufacture, transport, use, to end of life
+Learning via case studies, such as packaging, plastics, batteries, textiles, engineered foods, metals, ceramics, rare earth materials, scarce materials, conflict materials
+Challenges and opportunities
+Biorefinery
+Recycling and biodegradability
+Materials from renewable resources
+Local value chains/sustainable business models (e.g., materials as a service)
+Socio-political contexts of materials
+Guest lectures
+Guest lecture from industry on sustainability drivers and strategies
+Guest lecture offering a perspective from different academic disciplines")
   (page sustainability-and-materials-MSE-341))
 (course (code NX-414) (name "Brain-like computation and intelligence") (ects 5)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 1") (minor NX "Mineur : Neuro-X"))
   (recommends (CS-433))
   (slots (wed 10 12 lecture) (wed 13 15 exercises))
+  (exam written summer)
+  (assessment (project) (quiz) (final))
+  (assessment-text "The final mark is a combination of three evaluations: modeling project, quizzes, final exam.")
+  (summary "Recent advances in machine learning have contributed to the emergence of powerful models of intelligence. In this course we will compare the behavior and underlying mechanisms between these models and biological brains.")
+  (content "This comparison will be done based on contemporary models of sensory processing (e.g., vision), cognition (e.g., language, reasoning), and motor control.")
   (page brain-like-computation-and-intelligence-NX-414))
 (course (code NX-421) (name "Neural signals and signal processing") (ects 6)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 1") (minor NX "Mineur : Neuro-X"))
   (slots (tue 9 13 lecture) (thu 16 18 exercises))
+  (exam written winter)
+  (assessment (participation) (presentation) (final))
+  (assessment-text "Attendance and completion of mini-projects with presentations
+Written exam")
+  (summary "Understanding, processing, and analysis of signals and images obtained from the central and peripheral nervous system")
+  (content "Understanding neural signals obtained by electrophysiology and imaging techniques requires knowledge both about their origin and the measurement process. This course will introduce the properties of a wide range of neural signals that are used to study the brain in health and disease. The relevance of these signals for applications in fundamental and clinical neuroscience will be made clear. In addition, a broad range of signal processing tools and their implementations will be presented with the specific focus to implement and tailor analysis of these signals, which typically comes as large, noisy, but richly structured datasets. Exercises and lab exercises will provide insights into the analysis of imaging data and electrophysiological neural signals.")
   (page neural-signals-and-signal-processing-NX-421))
 (course (code NX-422) (name "Neural interfaces") (ects 6)
   (levels master minor) (seasons autumn)
@@ -1425,11 +5400,69 @@
   (requires (EE-295) (EE-296))
   (recommends (EE-202) (EE-203) (EE-295) (EE-296) (EE-320) (MICRO-330) (MICRO-301) (MICRO-331) (MSE-207) (MSE-208) (BIO-315) (BIO-311))
   (slots (thu 9 11 lecture) (thu 11 12 exercises) (fri 9 11 lecture) (fri 11 12 exercises))
+  (exam semester winter)
+  (assessment (other 60) (essay 40))
+  (assessment-text "Assessment will be completed entirely during the semester (Semester Branch).
+1. in-class evaluation (40%)
+two (2x20%) in-class, graded tests, closed book
+2.
+Team project (60%)
+project report (40%)
+team oral presentation (20%)")
+  (summary "Neural interfaces (NI) are bioelectronic systems that interface the nervous system to digital technologies. This course presents their main building blocks (transducers, instrumentation & communication), reviews current and upcoming materials and technological solutions for implantable & wearable NI")
+  (content "Introduction and key concepts.
+The Human Body. The Nervous System.
+Scales. Biomaterials. Biomechanics.
+Functions. Electrophysiology.
+Neural Recording.
+Communication. Standards.
+Clinical implants for neuromodulation.
+Electrodes and leads: materials, manufacturing, electrochemical impedance spectrocopy
+Function: neuromodulation: Stimulation parameters.
+Implantable neural system: Packaging.
+Brain Computer Interfaces.
+Invasive and wearable technologies.
+Electrodes. Scale and density.
+Metallic (macroscopic) electrodes.
+Silicon-based (micromachined) electrodes.
+Flexible probes
+Multimodal probes
+Biointegration
+Implantable electronics.
+Miniaturized CMOS-based interfaces
+Neural amplifiers
+Digitization and compression methods and circuits
+Neurostimulation methods and circuits
+Classification of neural data
+BCI systems
+Spike sorting, decoding and control
+Wireless power and data transmission
+By the end of the course, students will be able to design, analyze, and critically evaluate neural interface systems by integrating knowledge of neural physiology, bioelectronics, circuit design, and signal processing, with applications ranging from neuroscience research to clinical neuroprosthetics.")
   (page neural-interfaces-NX-422))
 (course (code NX-423) (name "Translational neuroengineering") (ects 6)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 1") (minor NX "Mineur : Neuro-X"))
   (slots (tue 8 11 lecture) (thu 13 16 exercises))
+  (exam written summer)
+  (assessment (essay 60) (presentation 40))
+  (assessment-text "Written Final Exam (MCQ+Report): 60%
+Project Presentations and evaluations: 40%")
+  (summary "This course integrates knowledge in basic, systems, clinical and computational neuroscience, and engineering with the goal of translating this integrated knowledge into the development of novel methods, technology for the clinical application for patients suffering from neuropsychiatric disorders.")
+  (content "The students will be introduced in the physiology and pathophysiology of core neurological and mental disorders, such as e.g., stroke, TBI, spinal cord injury or neurodegenerative disorders, followed by aspects of respective clinical translational, technological development and neuroengineering in these clinical domains and important regulatory, neuroethical and R&D points. The course content is organized as follows. Each week 2 x 1.5 h lectures and 3h exercise.
+Lecture topics:
+Memory and Learning functions and      dysfunctions and related technology (FH)
+Motor cortical functions and dysfunctions      and related technology (FH)
+Attention, frontal-executive functions      and dysfunctions and related technology (FH)
+Auditory and vestibular functions and      dysfunctions and related technology (e.g., prostheses) (SM)
+Visual functions and dysfunctions and      related technology (e.g., prostheses) (SM)
+Limb sensorimotor functions and      dysfunctions and related technology (e.g., prostheses) (SM)
+Movement disorders, extrapyramidal      functions and dysfunctions and related technolo (Parkinson Disease) (OB)
+Parkinson's disease and deep brain      stimulation (OB)
+Parkinson's disease and non-motor sytsems      and related technology (OB)
+Spinal functions and dysfunctions (EM)
+Spinal functions and dysfunctions (e.g.      spinal cord injury) and related technology (EM)
+How to create a start-up in the medival      device field (ext lecturer)
+Regualtory aspects for Medical devices      (ext lecturer)")
   (page translational-neuroengineering-NX-423))
 (course (code NX-435) (name "Systems neuroscience") (ects 4)
   (levels master minor) (seasons spring)
@@ -1437,95 +5470,412 @@
   (requires (BIO-311))
   (recommends (CS-433) (BIO-411) (BIO-482))
   (slots (thu 16 18 lecture) (fri 13 15 exercises))
+  (exam semester summer)
+  (assessment (essay 50) (midterm 25) (final 25))
+  (assessment-text "The final mark is a combination of three evaluations: two writing assignments (50%), midterm exam (25%), final exam (25%)")
+  (summary "The course \"Systems Neuroscience\" explores neural circuits and networks to understand how groups of neurons process information and generate behavior. It integrates techniques from neurophysiology, anatomy, genetics, and computer science to investigate complex brain cell interactions.")
   (page systems-neuroscience-NX-435))
 (course (code NX-436) (name "Advanced methods for human neuromodulation") (ects 4)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (wed 8 10 lecture) (fri 15 17 exercises))
+  (exam written winter)
+  (assessment (final 50) (presentation 40) (essay 10))
+  (assessment-text "Written Final Exam (50%)
+Project presentation and evaluation (exercise) (40%)
+Exercise: Paper review (10%)")
+  (summary "Neuromodulation is an expending field especially in human translational neuroscience and neurotechnology. This course will introduce to different approaches / technologies for neuromodulation, their underlying mechanisms of action and application in humans in healthy and pathological conditions.")
+  (content "The students will be introduced to different (invasive and non-invasive) approaches and technologies for neuromodulation, to their underlying mechanisms of action and to their application in humans in healthy and in pathological conditions such as Stroke, Parkinson's, Dementia, Traumatic Brain Injury or Depression. The course will address and elaborate together with the students on neuromodulation approaches based on e.g., electrical (invasive, non-invasive), magnetic stimulation, focussed ultrasound as well as pharmacological or opto/sonogenetic modulation. Furthermore, aspects like state-dependent, closed-loop approaches or technologies for home-based self-application, as well as safety, cost-effectivity and ethics will be addressed, and important regulatory, neuroethical and R&D aspects.
+The course content is organized as follows. Each week 2 x 45 min lectures and 2 x 45 min exercise.
+Lecture topics
+:
+History of neuromodulation
+Non-invasive brain stimulation
+-        Transcranial electric stimulation such as transcranial direct current (tDCS), transcranial alternating current (tACS) or transcranial random noise (tRNS) stimulation
+-        Transcranial magnetic stimulation (TMS)
+-        Underlying technological and physiological concepts, mechanisms of action
+-        Behavioral impact with a focus on clinical translation.
+-        Technological challenges, next steps
+Deep brain stimulation
+-        Invasive deep brain stimulation
+-        Novel methods of non-invasive deep brain stimulation based on transcranial temporal interference stimulation (tTIS) or focused ultrasound (fUS)
+-        Underlying technological and physiological concepts, mechanisms of action
+-        Behavioral impact with a focus on clinical translation.
+-        Technological challenges, next steps
+Spinal cord stimulation
+-        Invasive and non-invasive spinal cord stimulation
+-        Underlying technological and physiological concepts, mechanisms of action
+-        Behavioral impact with a focus on clinical translation.
+-        Technological challenges, next steps
+Neuromodulation of the peripheral nervous system including the vegetative system
+-        Invasive and non-invasive peripheral nervous system stimulation
+-        Underlying technological and physiological concepts, mechanisms of action
+-        Behavioral impact with a focus on clinical translation.
+-        Technological challenges, next steps
+Neuromodulation by Opto-/Sonogenetics
+-        Underlying technological and physiological concepts, mechanisms of action
+-        Behavioral impact
+-        Technological challenges, next steps
+Machine learning, simulations and modelling applied in the field of Neuromodulation
+-        Simulations and modeling of effects of neuromodulation with a focus on brain stimulation
+-        Personalization
+-        Biomarkers to determine responsiveness to neuromodulation
+State-dependent, closed loop stimulation
+-        Challenges and opportunities
+Home-based self-application
+-        Introduction in concept and technologies
+-        Opportunities, challenges and technological developments
+Regulatory, ethical and R&D aspects of Neuromodulation")
   (page advanced-methods-for-human-neuromodulation-NX-436))
 (course (code NX-451) (name "Regulatory, quality and clinical affairs") (ects 3)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (thu 9 10 lecture) (thu 10 11 exercises) (thu 11 12 lab))
+  (exam semester summer)
+  (assessment-text "Group case evaluation, Multiple choices evaluations")
+  (summary "This regulatory, quality, and clinical module provides the essential tools and competencies to understand and apply the European and US regulatory frameworks for developing, validating, and marketing a medical device, outlining key compliance activities.")
+  (content "Regulatory approval (European & Swiss Medical Devices Regulation)
+Context of the European regulatory framework, introduction on the Medical Device Regulation (MDR), the In-Vitro Diagnostic Device regulation (IVDR), and the Swiss Law on Therapeutical Products. Concept of harmonized and technical standards, key operators on the market.
+Medical Device Regulation: Introduction and Classification
+Keys regulatory expectations with medical devices, qualification and classification of a medical device.
+Medical Device Development - Validation & Verification
+Development stages of a medical device, key activities and optimal sequence from the development to the marketing of a medical device. Introduction to verifications and validations
+Risk Management of Medical Devices
+Presentation of Risk Management principles applied to medical devices, application of ISO 14971
+Quality Management System ISO 13485:2016
+Presentation of Quality Management System, key activities and processes to consider, application of ISO 13485 requirements
+Clinical Activities - Good Clinical Practices
+Key principles when designing and conducting a clinical investigation for a medical device, introduction to Good Clinical Practices
+Introduction to US Regulatory Framework
+Particularities of US market access process
+Introduction to  Digital Health
+Particularities of Medical Devices Software, qualification of software as medical devices")
   (page regulatory-quality-and-clinical-affairs-NX-451))
 (course (code NX-465) (name "Computational neurosciences: neuronal dynamics") (ects 5)
   (levels master minor) (seasons spring)
   (plans (master IN "Groupe 2 : Options") (master SC "Groupe 2 : Options") (master NX "Groupe 1") (minor NX "Mineur : Neuro-X"))
   (slots (mon 9 10 lecture) (mon 10 11 exercises) (mon 11 12 lecture) (mon 12 13 exercises))
+  (exam written summer)
+  (assessment (final) (project))
+  (assessment-text "Written exam and miniproject.")
+  (summary "In this course we study mathematical models of neurons and neuronal networks in the context of biology and establish links to models of cognition. The focus is on brain dynamics approximated by deterministic or stochastic differential equations.")
+  (content "I.	Models of single neurons
+1. 	Introduction: brain, computers, and a first simple neuron model
+2.	 Models on the level of ion current (Hodgkin-Huxley model)
+3./4. 	 Two-dimensional models and phase space analysis
+II. Neuronal Dynamics of Cognition
+5. Associative Memory and Attractor Dynamics       (Hopfield  Model)
+6. Neuronal Populations and mean-field methods
+7. Continuum models and  perception
+8. Competition and models of Decision making
+III.	Noise and the neural code
+9.	Noise and variability of spike trains       (point processes,  renewal process, interval distribution)
+10: Variance of membrane  potentials and    Spike Response Models
+11. Population dynamics: Fokker-Planck equation
+12.  Fitting Neural Models  to Data
+13. Neural Manifolds and low-dimensional dynamics
+14. Summary")
   (page computational-neurosciences-neuronal-dynamics-NX-465))
 (course (code NX-491) (name "Neuro-X project I") (ects 8)
   (levels master) (seasons autumn spring)
   (plans (master NX "Bloc 2"))
+  (exam semester winter)
+  (assessment (essay))
+  (assessment-text "Autumn : The written report must be returned to the laboratory no later than the Friday of the second week after the end of classes.
+Spring : The written report must be returned to the laboratory no later than the Friday of the first week after the end of classes.")
+  (summary "The student applies the acquired skills to an academic project.")
+  (content "Students are required to realize an engineering project integrating  several aspects of Neuro-X. This project will  allow them to apply their technical and transversal skills acquired  during their studies to resolve a practical problem. The list of labs  where students can search for a project is available on the web site of  SNX.")
   (page neuro-x-project-i-NX-491))
 (course (code NX-492) (name "Neuro-X project II") (ects 7)
   (levels master) (seasons autumn spring)
   (plans (master NX "Bloc 2"))
+  (exam semester winter)
+  (assessment (essay))
+  (assessment-text "Autumn : The written report must be returned to the laboratory no later than the Friday of the second week after the end of classes.
+Spring : The written report must be returned to the laboratory no later than the Friday of the first week after the end of classes.")
+  (summary "The student applies the acquired skills to a scientific, industry or a clinical project.")
+  (content "Students are required to realize an engineering project integrating   several aspects of Neuro-X. This project will  allow them to apply their  technical and transversal skills acquired  during their studies to  resolve a practical problem. The list of labs  where students can search  for a project is available on the web site of  SNX.
+This project could be carried out in a lab as Neuro-X project I, or in collaboration with an industrial (a company) or a clinical partner (a hospital) under the lab supervision and in the context of an existing collaboration.")
   (page neuro-x-project-ii-NX-492))
 (course (code NX-493) (name "Project in minor Neuro-X") (ects 7)
   (levels minor) (seasons autumn spring)
   (plans (minor NX "Mineur : Neuro-X"))
+  (exam semester winter)
+  (assessment (essay))
+  (assessment-text "Autumn : The written report must be returned to the laboratory no later than the Friday of the second week after the end of classes.
+Spring : The written report must be returned to the laboratory no later than the Friday of the first week after the end of classes.")
+  (summary "The student applies the acquired skills to an academic project.")
+  (content "Students are required to realize an engineering project integrating   several aspects of Neuro-X. This project will  allow them to apply their  technical and transversal skills acquired  during their studies to  resolve a practical problem. The list of labs  where students can search  for a project is available on the web site of  SNX.")
   (page project-in-minor-neuro-x-NX-493))
 (course (code NX-591) (name "Industry internship in Neuro-X") (ects 8)
   (levels master) (seasons autumn spring)
   (plans (master NX "Groupe 3"))
+  (exam semester winter)
+  (assessment (essay))
+  (assessment-text "At the end of the internship, the student should fill in the evaluation report which will be sent to him by e-mail. The evaluation procedure starts 2 weeks before the official end of the internship and consists of an evaluation by the student and by the supervisor.")
+  (summary "The industry internship is an integral part of the curriculum for master's students. They join companies in Switzerland or abroad to carry out an internship in a field of activity where the skills of the future Engineer in Neuro-X are highlighted.")
+  (content "The industry Internship represents an important experience for students, allowing them to achieve the following goals:
+Immerse themselves in the professional world
+Highlight the importance of teamwork
+Consider the imperatives of a company in its processes
+Put into practice the knowledge acquired from the study plan
+The duration of the internship could vary from 8 weeks to 6 months.")
   (page industry-internship-in-neuro-x-NX-591))
 (course (code NX-599) (name "Projet de master en Neuro-X") (ects 30)
   (levels master) (seasons autumn spring)
   (plans (master NX "Projet de Master"))
+  (exam oral winter)
+  (assessment (essay) (presentation))
+  (assessment-text "Written report and oral presentation")
+  (summary "Students apply the scientific and technical knowledge they have acquired during their studies to a research case study in an independent way.")
+  (content "Students are required to realize an engineering project integrating several aspects of Neuro-X. This project will allow them to apply their technical and transversal skills acquired during their studies to resolve a practical problem. The list of labs where students can search for a project is available on the web site of SNX.")
   (page projet-de-master-en-neuro-x-NX-599))
 (course (code PHYS-101a) (name "Physique générale : mécanique") (ects 6)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Proped Bloc 1 : moyenne du premier semestre"))
   (slots (tue 12 13 lecture) (tue 16 17 lecture) (tue 17 19 exercises) (thu 8 10 lecture))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Examen écrit à la session d'hiver")
+  (summary "Le but du cours de physique générale est de donner à l'étudiant les notions de base nécessaires à la compréhension des phénomènes physiques. L'objectif est atteint lorsque l'étudiant est capable de prévoir quantitativement les conséquences de ces phénomènes avec des outils théoriques appropriés.")
+  (content "Introduction et Cinématique :
+référentiels, trajectoire, vitesse, accélération, coordonnées cartésiennes et cylindriques.
+Dynamique du point matériel :
+quantité de mouvement, lois de Newton, forces fondamentales, empiriques et de liaison, mouvement oscillatoire, moment cinétique.
+Travail, puissance, énergie :
+énergies cinétique, potentielle, mécanique, lois de conservation, mouvements gravitationnels, collisions.
+Changement de référentiels
+: dynamique dans les référentiels non inertiels
+Dynamique des systèmes :
+centre de masse, moment cinétique, énergie
+Solide indéformable :
+moment cinétique, moment d'inertie, effets gyroscopiques
+Compléments
+L'enseignement peut contenir, mais pas exclusivement, les éléments  suivants: mécanique analytique, coordonnées sphériques, relativité  restreinte")
   (page physique-generale-mecanique-PHYS-101-A))
 (course (code PHYS-101c) (name "Physique générale : mécanique (IN)") (ects 6)
   (levels bachelor) (seasons autumn)
   (plans (bachelor IN "Proped Bloc 1 : moyenne du premier semestre"))
   (slots (tue 10 12 exercises) (wed 17 19 lecture) (thu 12 14 lecture))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Examen écrit à la session d'hiver")
+  (summary "Le but du cours de physique générale est de donner à l'étudiant les notions de base nécessaires à la compréhension des phénomènes physiques. L'objectif est atteint lorsque l'étudiant est capable de prévoir quantitativement les conséquences de ces phénomènes avec des outils théoriques appropriés.")
+  (content "Introduction et Cinématique :
+référentiels, trajectoire, vitesse, accélération, coordonnées cartésiennes et cylindriques.
+Dynamique du point matériel :
+quantité de mouvement, lois de Newton, forces fondamentales, empiriques et de liaison, mouvement oscillatoire, moment cinétique.
+Travail, puissance, énergie :
+énergies cinétique, potentielle, mécanique, lois de conservation, mouvements gravitationnels, collisions.
+Changement de référentiels
+: dynamique dans les référentiels non inertiels
+Dynamique des systèmes :
+centre de masse, moment cinétique, énergie
+Solide indéformable :
+moment cinétique, moment d'inertie, effets gyroscopiques
+Compléments
+L'enseignement peut contenir, mais pas exclusivement, les éléments  suivants: mécanique analytique, coordonnées sphériques, relativité  restreinte")
   (page physique-generale-mecanique-in-PHYS-101-C))
 (course (code PHYS-101l) (name "Physique générale : mécanique (classe inversée)") (ects 6)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Proped Bloc 1 : moyenne du premier semestre") (bachelor IN "Proped Bloc 1 : moyenne du premier semestre"))
   (slots (tue 10 11 lecture) (wed 17 19 lecture) (fri 16 17 lecture) (fri 17 19 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Examen écrit à la session d'hiver")
+  (summary "Le but du cours de physique générale est de donner à l'étudiant les notions de base nécessaires à la compréhension des phénomènes physiques. L'objectif est atteint lorsque l'étudiant est capable de prévoir quantitativement les conséquences de ces phénomènes avec des outils théoriques appropriés.")
+  (content "Introduction et Cinématique :
+référentiels, trajectoire, vitesse, accélération, coordonnées cartésiennes cylindriques.
+Dynamique du point matériel :
+quantité de mouvement, lois de Newton, forces fondamentales, empiriques et de liaison, mouvement oscillatoire, moment cinétique.
+Travail, puissance, énergie :
+énergies cinétique, potentielle, mécanique, lois de conservation, mouvements gravitationnels, collisions.
+Changement de référentiels
+: dynamique dans les référentiels non inertiels
+Dynamique des systèmes :
+centre de masse, moment cinétique, énergie
+Solide indéformable :
+moment cinétique, moment d'inertie, effets gyroscopiques
+Compléments
+L'enseignement peut contenir, mais pas exclusivement, les éléments  suivants: coordonnées sphériques, relativité  restreinte")
   (page physique-generale-mecanique-classe-inversee-PHYS-101-L))
 (course (code PHYS-101n) (name "Physique générale : mécanique (classe inversée en anglais)") (ects 6)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Proped Bloc 1 : moyenne du premier semestre") (bachelor IN "Proped Bloc 1 : moyenne du premier semestre"))
   (slots (mon 16 19 lecture) (fri 16 17 lecture) (fri 17 19 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "The course concludes with a written exam")
+  (summary "The principles of classical mechanics successfully describe many phenomena encountered in the world. In this course students will develop a conceptual understanding of the core concepts and an ability to apply the theoretical framework to describe and predict the motions of solid bodies.")
+  (content "Introduction and Kinematics:
+reference frames, trajectory, velocity, acceleration, Cartesian and cylindrical coordinates.
+Dynamics of a point mass:
+momentum, Newton's laws, fundamental, empirical, and constraint forces, oscillatory motion, angular momentum.
+Work, Power, Energy:
+kinetic, potential, and mechanical energy; conservation laws; gravitational motion; collisions.
+Changing Reference Frames:
+dynamics in non-inertial reference frames.
+Dynamics of Systems:
+center of mass, angular momentum, energy.
+Rigid Body Mechanics:
+angular momentum, moment of inertia, gyroscopic effects.
+Additional Topics:
+the course may include, but is not limited to, the following elements: spherical coordinates, special relativity.")
   (page physique-generale-mecanique-classe-inversee-en-anglais-PHYS-101-N))
 (course (code PHYS-114) (name "Physique générale : électromagnétisme") (ects 4)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Bloc B") (bachelor IN "Groupe \"Physique/Bio\" (.)"))
   (slots (tue 13 15 lecture) (thu 17 19 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Examen écrit 100%")
+  (summary "Le cours traite des concepts de l'électromagnétisme, avec le support d'expériences. Les sujets traités inclus l'électrostatique, le courant électrique et circuits, la magnétostatique, l'induction électromagnétique, les équations de Maxwell, et les ondes électromagnétiques.")
+  (content "Électrostatique : la loi de Coulomb et le champ électrique, la loi de  Gauss, le potentiel électrique, capacité et énergie, les champs  électriques dans les diélectriques.
+Courant électrique et circuits DC.
+Magnétostatique: les courants comme source du champ d'induction  magnétique, les lois fondamentales, les propriétés magnétiques de la  matière.
+L'induction électromagnétique : la force électromotrice, la loi d'induction, inductances, l'énergie magnétique, circuits AC.
+Les équations de Maxwell: le courant de déplacement et les équations  dans le vide (les ondes électromagnétiques), vecteur de Poynting et  énergie EM.")
   (page physique-generale-electromagnetisme-PHYS-114))
 (course (code PHYS-202) (name "Mécanique analytique (pour SPH)") (ects 5)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Physique/Bio\" (.)"))
   (slots (mon 13 15 exercises) (mon 15 18 lecture))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Examen écrit")
+  (summary "Ce cours propose une introduction à la mécanique analytique. Il introduit les formalismes lagrangien et hamiltonien, en insistant sur leur capacité à simplifier la description des systèmes contraints, des symétries et des lois de conservation. Il présente de nombreux exemples d'applications.")
+  (content "1. Introduction:
+motivations et intérêt de la mécanique analytique par rapport à la mécanique newtonienne.
+2. Les coordonnées généralisées
+et leur utilité pour traiter les systèmes contraints.
+3. Les équations de Lagrange
+, avec exemples d'application.
+4.
+Formulation des équations de Lagrange à partir du
+principe de moindre action
+(principe variationnel).
+5.
+Introduction à la
+formulation hamiltonienne et aux équations de Hamilton
+.
+6.
+Notion de
+transformations canoniques
+et introduction aux
+crochets de Poisson
+.
+7.
+Rôle des symétries et des lois de conservation :
+théorème de Noether
+et applications.
+Compétences requises")
   (page mecanique-analytique-pour-sph-PHYS-202))
 (course (code PHYS-344) (name "Quantum mechanics for non-physicists") (ects 5)
   (levels bachelor) (seasons autumn)
   (plans (bachelor SC "Groupe \"Options\"") (bachelor IN "Groupe \"Physique/Bio\" (.)"))
   (slots (mon 10 12 lecture) (thu 10 12 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Written exam")
+  (summary "This course introduces quantum mechanics to students who are interested in pursuing quantum science and technology but have not gone through the standard bachelor physics curriculum. The students will develop quantum intuition by working out numerical examples based on qubits and oscillator systems.")
+  (content "1. Review of classical physics in the context of quantum phenomena
+Planetary motion and atoms, radiation and quantization, stochastic processes and interference.
+2. Mathematical language of quantum mechanics
+Quantum states, operators, matrices, uncertainty, and time-evolution.
+3. Basic quantum systems
+Particle-in-a-box, harmonic oscillator, anharmonic oscillator, tunneling.
+A quick look into stationary perturbation theory.
+4. Coupled quantum systems
+Entanglement, density matrix, measurement, and decoherence.
+A quick look into Fermi's golden rule.
+5. Exploring the quantum
+Cavity quantum electrodynamics, quantum control, quantum non-demolishing measurements
+6. Introduction to quantum computing
+(time permitting)")
   (page quantum-mechanics-for-non-physicists-PHYS-344))
 (course (code PHYS-438) (name "Introduction to biomedical imaging") (ects 4)
   (levels master minor) (seasons autumn)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (thu 13 15 lecture) (thu 15 17 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "A written exam")
+  (summary "This course introduces the fundamentals of biomedical imaging and provides an overview of the major imaging modalities used in medicine and biological research. It focuses on understanding the physical principles, the mechanisms of image formation, and their biomedical applications.")
+  (content "This course introduces the fundamental principles of biomedical imaging and provides an overview of the major imaging modalities used in medicine and biological research. The primary focus is on understanding the physical principles underlying each imaging technique, the mechanisms of image formation, and their biomedical and clinical applications.
+The course covers Ultrasound (US) Imaging, X-ray Imaging, Computed Tomography (CT), Nuclear Medicine (PET/SPECT), and Magnetic Resonance Imaging (MRI). For each modality, students will learn how signals are generated and detected, how images are reconstructed and interpreted, and how image quality is influenced by factors such as resolution, contrast, and noise.
+By comparing the strengths, limitations, and applications of different imaging modalities, students gain a foundation for selecting and evaluating appropriate imaging techniques for specific biomedical and clinical problems.
+The course follows the outline below:
+1. Introduction to biomedical imaging: its historical development, and parameters for evaluating image quality. Visit of Lausanne University Hospital (CHUV)
+2. Ultrasound imaging: basic characteristics of sound wave, US transducer, ultrasound and tissue interaction, doppler effect
+3. X-ray imaging I: electromagnetic radiation, X-ray production, interaction of X-ray with matter
+4. X-ray imaging II: attenuation, detection and radiation protection
+5. Computed tomography:  from projection to image
+6. Emission computed tomography:  what are tracers and how to \"trace\" them in your body, gamma-ray detection
+7. Positron emission tomography (PET):  positron annihilation, coincidence detection
+8. Introduction to magnetic resonance (MR): scanner components, Boltzmann distribution, from spins to magnetization, motion of magnetization
+9. Relaxation of nuclear magnetization: excitation of spins, relaxation, the basis of MR contrast, equation of motion
+10. Echo formation and spatial encoding: principles of MR image formation, k-space, echo formation
+11. Basic MRI contrast mechanisms: T2* weighted MRI, biophysical basis of fMRI, Spin-echo imaging sequence, T1, T2, proton-density, contrast agents
+12. MR spectroscopy: In vivo biochemistry, chemical shift, J-coupling, localization
+13. MRI in action: hands-on MRI scanner session at CHUV
+14. Overview of imaging modalities: advanced contrasts (phase-contrast, diffusion), hybrid imaging (PET-MRI), comparison of imaging modalities")
   (page introduction-to-biomedical-imaging-PHYS-438))
 (course (code PHYS-473) (name "MRI Practicals on CIBM preclinical imaging systems") (ects 4)
   (levels master) (seasons autumn)
   (plans (master NX "Groupe 4"))
   (recommends (PHYS-438) (NX-421))
   (slots (tue 13 15 lecture) (tue 15 17 lab))
+  (exam semester winter)
+  (assessment (essay) (final))
+  (assessment-text "Report/mini project and oral presentation of this Report.
+MCQ exam primarily based on the practical sessions.")
+  (summary "The goal of this course is to teach students how to perform basic MRI and MRS experiments in-vivo and ex-vivo directly on preclinical horizontal ultra-high field MRI systems.")
+  (content "Main topics addressed in the course:
+1. Introduction to MRI: Nuclear spin and magnetic moment, nmr-active nuclei/isotopes, macroscopic magnetization, classical description of magnetic resonance, FID, spin echo, gradient echo signal acquisition.
+2. Basic anatomical imaging and contrast: T1, T2 and T2* weighted images, impact of acquisition parameters on image contrast
+3. Introduction to advanced MRI and contrast : fast MRI, 3D imaging, volumetry, diffusion MRI, in vivo vs ex vivo imaging, volume vs surface RF coils properties
+4. Introduction to Magnetic Resonance Spectroscopy (MRS), data acquisition and processing using MRS4Brain toolbox : 1H metabolites resonance patterns, chemical shift, J-coupling, shimming, MRS localization approaches, water signal suppression, outer volume signal suppression, metabolites quantification.
+5. Introduction to Magnetic Resonance Spectroscopic Imaging (MRSI), reconstruction, data acquisition  and processing using MRS4Brain toolbox : Basics of spectroscopic imaging, signal encoding for localization, 2D and 3D MRSI, FID vs echo-based MRSI
+6. Basic artifacts in MRS and MRI and how to avoid them
+7. Data processing: volumetry, DTI, metabolic imaging")
   (page mri-practicals-on-cibm-preclinical-imaging-systems-PHYS-473))
 (course (code PHYS-478) (name "Physics of magnetic resonance imaging") (ects 4)
   (levels master minor) (seasons spring)
   (plans (master NX "Groupe 4") (minor NX "Mineur : Neuro-X"))
   (slots (thu 9 11 lecture) (thu 11 13 exercises))
+  (exam written summer)
+  (assessment (final 100))
+  (assessment-text "A written exam")
+  (summary "The goal of this course is to develop a fundamental understanding of the physical principles underlying signal acquisition, image formation and reconstruction in magnetic resonance imaging (MRI) and to demonstrate how these principles enable modern biomedical imaging techniques and applications.")
+  (content "Magnetic resonance imaging (MRI) is a widely used, non-ionizing medical imaging modality that provides exceptional soft-tissue contrast. MRI enables the non-invasive visualization of anatomical structures and physiological processes in both clinical medicine and biomedical research.
+The present course focuses on the fundamental physical principles of MRI. It covers the physics of MRI signal generation, the principles of spatial encoding and image formation, the mechanisms affecting image contrast, and the mathematical foundations of image reconstruction. In addition, the course examines the key factors that influence image quality, common imaging artifacts and their underlying causes, as well as state-of-the-art techniques for accelerating MRI acquisitions.
+By the end of the course, students will have a solid understanding of the physical principles underlying MRI signal acquisition, image formation and image reconstruction. They will be able to relate these principles to image quality, recognize common sources of image artifacts, and understand the fundamental concepts behind modern MRI methods used in biomedical imaging applications.
+The course follows the outline below:
+1. Introduction of MRI applications and basics of MRI hardware
+2. Introduction to signal generation: nuclear magnetic moments, bulk magnetization, spin precession, chemical shift, resonance condition for radiofrequency (RF) excitation, RF pulse characteristics
+3.  Signal generation: rotating frame of reference, Bloch equation, on resonance excitation, rotation of magnetization vector after an RF pulse
+4. Signal detection: free precession, introduction to relaxation, detection principles, signal expression, free induction decay
+5. Signal characteristics: RF echo, gradient echo
+6. Signal localization I: slice selection, spatial encoding (frequency and phase encoding)
+7. Signal localization II: k-space encoding, 1D imaging, 2D imaging, 3D imaging
+8. Image contrast: introduction to image contrast, saturation recovery sequence, inversion recovery sequence, basic spin echo imaging, basic gradient echo imaging
+9. Sampling and image reconstruction: sampling of k-space, basic theory of image reconstruction, infinite sampling, finite sampling
+10. Reconstruction, resolution and SNR: reconstruction from FT samples, point spread function, image noise and SNR
+11. Artifacts: Gibbs ringing, aliasing, chemical shift artifact, motion artifacts
+12. Fast imaging acquisition techniques: turbo spin echo imaging, echo planar imaging
+13. Acceleration techniques: parallel imaging, compressed sensing, machine learning
+14. Optimization of MRI measurements: protocol optimization considering resolution-SNR-scan time trade-off in specific applications")
   (page physics-of-magnetic-resonance-imaging-PHYS-478))
 (course (code PHYS-512) (name "Statistical physics of computation") (ects 4)
   (levels master) (seasons autumn)
   (plans (master IN "Groupe 2 : Options"))
   (slots (thu 8 10 lecture) (thu 10 12 exercises))
+  (exam written winter)
+  (assessment (final 100))
+  (assessment-text "Final written exam.")
+  (summary "The students understand tools from the statistical physics of disordered systems, and apply them to study computational and statistical problems in graph theory, discrete optimisation, inference and machine learning.")
+  (content "Interest in the methods and concepts of statistical physics is rapidly growing in fields as diverse as theoretical computer science, probability theory, machine learning, discrete mathematics, optimization, signal processing and others. Large part of the related work has relied on the use of message-passing algorithms and their connection to the statistical physics of glasses and spin glasses.
+This course covers this active interdisciplinary research landscape. Specifically, we will review the statistical physics approach to problems ranging from graph theory (e.g. community detection) to discrete optimization and constraint satisfaction (e.g. satisfiability or coloring) and to inference and machine learning problems (learning in neural networks, clustering of data and of networks, compressed sensing or sparse linear regression, low-rank matrix factorization).
+We will expose theoretical methods of analysis (replica, cavity, ...) algorithms (message passing, spectral methods, etc), discuss concrete applications, highlight rigorous justifications as well as present the connection to the physics of glassy and disordered systems.
+This is an advanced theoretical course that is designed for students with background in mathematics, electrical engineering, computer science or physics. This course exposes advanced theoretical concepts and methods, with exercises in the analytical methods and usage of the related algorithms.")
   (page statistical-physics-of-computation-PHYS-512))

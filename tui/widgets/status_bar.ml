@@ -62,6 +62,7 @@ let left_hints (f : Frame.t) =
         hint "Esc" "done";
       ]
   | Some App.Help -> [ hint "F1/Esc" "close" ]
+  | Some (App.Info _) -> [] (* the preview has its own key line *)
   | None when m.focus = "constraints" ->
       [
         hint "n" "new rule";
@@ -80,7 +81,7 @@ let left_hints (f : Frame.t) =
           @ [ hint "w" "layout" ]
       | Some x ->
           let failed = Grade.outcome f.st.grades f.cs x = Grade.Failed in
-          [ hint "Space" (App.cycle_label ~failed x); hint "G" "grade"; hint "C" "counts"; hint "n" "note" ]
+          [ hint "Space" (App.cycle_label ~failed x); hint "G" "grade"; hint "C" "counts"; hint "n" "note"; hint "i" "preview" ]
           @ (match x.choice with
             | Course.Want _ when Course.slot x <> None -> [ hint "←→" "slide" ]
             | _ -> [])

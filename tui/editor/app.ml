@@ -19,6 +19,7 @@ type overlay =
   | Counts_picker of int
   | Program_picker of int
   | Timeline_editor of int
+  | Info of int  (** course preview, scrolled by n lines *)
   | Help
 
 type season_group = Catalogue_view.season_group =
@@ -49,6 +50,7 @@ type model = {
   filter : Filter_editor.query;
   overlay : overlay option;
   show_names : bool;
+  week_sem : Sem.t option;  (** the semester the `week` pane shows; None: follow the selection *)
   tick : int;
   flash_on : bool;
   quitting : bool;
@@ -120,6 +122,10 @@ type msg =
   | Counts_step of int
   | Counts_apply
   | Toggle_names
+  | Week_step of int
+  | Week_follow
+  | Info_open
+  | Info_scroll of int
   | Toggle_help
   | Close_overlay
   | Filter_start
@@ -189,6 +195,7 @@ let init world edits layouts =
       filter = Filter_editor.empty;
       overlay = None;
       show_names = false;
+      week_sem = None;
       tick = 0;
       flash_on = true;
       quitting = false;
@@ -554,6 +561,34 @@ let update m msg =
           | _ -> { m with overlay = None })
       (* help & display toggles *)
       | Toggle_names -> { m with show_names = not m.show_names; tick = 0 }
+      | Week_step d ->
+          let span = Profile.span p in
+          let current =
+            match m.week_sem with
+            | Some t -> Some t
+            | None -> Option.bind (selected m) Course.slot
+          in
+          let idx =
+            Option.bind current (fun t ->
+                List.mapi (fun i s -> (i, s)) span
+                |> List.find_map (fun (i, s) -> if s = t then Some i else None))
+          in
+          let i =
+            match idx with
+            | Some i -> Cursor.clamp ~len:(List.length span) (i + d)
+            | None -> 0
+          in
+          { m with week_sem = List.nth_opt span i }
+      | Week_follow -> { m with week_sem = None }
+      | Info_open -> (
+          match (m.overlay, selected m) with
+          | Some (Info _), _ -> { m with overlay = None }
+          | _, None -> m
+          | _, Some _ -> { m with overlay = Some (Info 0) })
+      | Info_scroll d -> (
+          match m.overlay with
+          | Some (Info n) -> { m with overlay = Some (Info (max 0 (n + d))) }
+          | _ -> m)
       | Toggle_help -> toggle_overlay (function Some Help -> true | _ -> false) Help
       | Close_overlay -> (
           match m.overlay with

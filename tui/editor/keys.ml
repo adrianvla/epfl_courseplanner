@@ -20,6 +20,7 @@ let sections =
           { keys = "G"; desc = "enter or clear a course grade (1.0–6.0)" };
           { keys = "C"; desc = "switch where course counts (incl. hors-plan)" };
           { keys = "n"; desc = "add, edit, or clear course note (?)" };
+          { keys = "i"; desc = "preview: grading, summary, content" };
           { keys = "o"; desc = "open course page" };
         ];
     };
@@ -43,7 +44,8 @@ let sections =
       title = "Layout";
       bindings =
         [
-          { keys = "w"; desc = "switch layout (planner / weeks / constraints)" };
+          { keys = "w"; desc = "switch layout (planner / weeks / week / constraints)" };
+          { keys = "←→ / a"; desc = "week pane: other semester / follow selection" };
           { keys = "Tab"; desc = "focus next pane" };
           { keys = "[ ] / S-↑↓←→"; desc = "move focused pane" };
           { keys = "< >"; desc = "shrink / grow pane" };
@@ -175,6 +177,16 @@ let timeline_editor_key : Notty.Unescape.key -> action option = function
   | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
   | _ -> None
 
+let info_key : Notty.Unescape.key -> action option = function
+  | `ASCII 'i', _ | `Escape, _ | `Enter, _ -> Some (Msg Close_overlay)
+  | `Arrow `Up, _ | `ASCII 'k', _ -> Some (Msg (Info_scroll (-1)))
+  | `Arrow `Down, _ | `ASCII 'j', _ -> Some (Msg (Info_scroll 1))
+  | `Page `Up, _ -> Some (Msg (Info_scroll (-10)))
+  | `Page `Down, _ | `ASCII ' ', _ -> Some (Msg (Info_scroll 10))
+  | `ASCII 'o', _ -> Some Open_page
+  | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
+  | _ -> None
+
 let help_key : Notty.Unescape.key -> action option = function
   | `Function 1, _ | `ASCII '?', _ | `Escape, _ | `Enter, _ -> Some (Msg Close_overlay)
   | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
@@ -215,6 +227,13 @@ let constraints_pane_key : Notty.Unescape.key -> action option = function
   | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
   | key -> layout_action key
 
+(* keys when the single-semester `week` pane is focused; the rest act on the course *)
+let week_pane_key : Notty.Unescape.key -> action option = function
+  | `Arrow `Left, [] | `ASCII 'h', _ -> Some (Msg (Week_step (-1)))
+  | `Arrow `Right, [] | `ASCII 'l', _ -> Some (Msg (Week_step 1))
+  | `ASCII 'a', _ -> Some (Msg Week_follow)
+  | _ -> None
+
 let course_action : Notty.Unescape.key -> action option = function
   | `Arrow `Up, [] | `ASCII 'k', _ -> Some (Msg Up)
   | `Arrow `Down, [] | `ASCII 'j', _ -> Some (Msg Down)
@@ -242,6 +261,7 @@ let course_action : Notty.Unescape.key -> action option = function
   | `ASCII 'u', _ -> Some (Msg Undo)
   | `ASCII 's', _ -> Some Save
   | `ASCII 'o', _ -> Some Open_page
+  | `ASCII 'i', _ -> Some (Msg Info_open)
   | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
   | `ASCII 'c', _ -> Some (Msg Constraints)
   | `ASCII '/', _ -> Some (Msg Filter_start)
@@ -259,9 +279,11 @@ let resolve (m : App.model) (key : Notty.Unescape.key) =
   | Some (Counts_picker _) -> counts_picker_key key
   | Some (Program_picker _) -> program_picker_key key
   | Some (Timeline_editor _) -> timeline_editor_key key
+  | Some (Info _) -> info_key key
   | Some Help -> help_key key
   | None ->
       if m.focus = "constraints" then constraints_pane_key key
+      else if m.focus = "week" && week_pane_key key <> None then week_pane_key key
       else
         match key with
         | `Escape, _ -> Some (Msg Filter_clear)

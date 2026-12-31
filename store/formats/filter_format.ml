@@ -58,6 +58,7 @@ let parse_time_word = parse_typed "a time (e.g. 10h)" Filter_sexp.expect_time
 let parse_credits_word = parse_typed "credits (e.g. 6cr)" Filter_sexp.expect_credits
 let parse_count_word = parse_typed "a count (e.g. 4)" Filter_sexp.expect_count
 let parse_grade_word = parse_typed "a grade (1.0–6.0)" Filter_sexp.expect_grade
+let parse_percent_word = parse_typed "a percentage (e.g. 80%)" Filter_sexp.expect_percent
 
 let skip_eq = function
   | Cmp Eq :: rest -> rest
@@ -233,6 +234,14 @@ let parse_infix_expr ?profile categories tokens =
             | "listed" ->
                 let* l, rest = parse_enum "listed" listed_values rest in
                 Ok (Listed l, rest)
+            | "exam" ->
+                let* f, rest = parse_enum "exam form" Assessment.forms rest in
+                Ok (Exam_form f, rest)
+            | "share" ->
+                let* k, rest = parse_enum "graded part" Assessment.kinds rest in
+                let* op, rest = parse_cmp rest in
+                let* n, rest = parse_percent_word rest in
+                Ok (Share (k, op, n), rest)
             | _ -> Error (Printf.sprintf "unknown term %S" raw)))
     | [] -> Error "unexpected end of expression"
     | RParen :: _ -> Error "unexpected ')'"

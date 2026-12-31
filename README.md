@@ -32,7 +32,7 @@ Set `COURSE_PLANNING_DATA=/path/to/dir` to load a different data folder.
 | Context | Keys | Action |
 |---|---|---|
 | Course | `↑↓` / `j k` · `Space` · `←→` / `h l` · `a` | Select · cycle `in → maybe → out` (or retake failed) · slide/pin semester · unpin |
-| Course | `G` · `C` · `n` · `1-3`/`+`/`-`/`0` · `o` | Enter/clear grade (1.0–6.0) · switch where it counts (incl. `hors-plan`) · edit/clear note (`?`) · rate · open EPFL page |
+| Course | `G` · `C` · `n` · `1-3`/`+`/`-`/`0` · `i` · `o` | Enter/clear grade (1.0–6.0) · switch where it counts (incl. `hors-plan`) · edit/clear note (`?`) · rate · preview grading & summary · open EPFL page |
 | Bulk & View | `I` / `M` / `X` · `g` · `b` · `/` · `Esc` · `N` | Bulk in/maybe/out visible · group (block/season/sem) · quick block filter · filter expression · clear · marquee names/codes |
 | Degree | `S` · `T` · `E` | Switch BA/MA/Minor sections · edit BA/MA timeline & merge semesters · equivalences & transfers (forwarded GPA; `e` edits the selected one) |
 | Constraints | `c` · `n` / `e` / `d` · `Space` · `t` · `f` | Focus constraints list · add/edit/delete rule · enable/disable · hard/soft · filter violating courses |
@@ -50,6 +50,7 @@ Shared infix language across `/` filtering, `rules.sexp`, and the `c` constraint
 | Category / level | `ba/block/*`, `ma/core/*`, `cat ba/option`, `hors-plan`, `BA`, `MA`, `compulsory`, `compensated` |
 | Course metadata | `dept CS`, `section SC`, `in-section`, `listed minor`, `ects >= 6cr`, `autumn`, `spring`, `search "machine"` |
 | Status & grades | `in`, `maybe`, `out`, `taken`, `graded`, `grade >= 4.0` |
+| Grading (course book) | `exam written`, `exam oral`, `exam semester`, `share final >= 80%`, `share essay > 0%`, `share project <= 50%` |
 | Timetable & order | `mon`..`fri`, `lecture`, `exercises`, `lab`, `untimed`, `start >= 10h`, `end <= 18h`, `sem >= MA1`, `before MA1`, `after COM-202` |
 
 **Constraint forms (`n` / `e` in constraints pane & `data/rules.sexp`):**
@@ -65,9 +66,17 @@ not fri
 ba/block/c -> before MA1
 ects (*) >= target
 ects (BA and sem >= MA1) <= 10cr
+not (share essay > 0%)
+not (share final > 80%)
 avg (ba/block/*) >= 4.0
 distinct (ma/core/*) >= 4
 ```
+
+## Grading data
+
+`tools/fetch_catalog.py` reads each course page's exam form and assessment method. The exam form becomes `(exam written winter)`; the free text is kept as `(assessment-text ...)`, and the weighted parts extracted from it become `(assessment (essay 50) (midterm 25) (final 25))`. A part whose weight the page doesn't state is written without a number, `(project)`. Part kinds: final, midterm, oral, essay, project, presentation, lab, homework, quiz, participation, other.
+
+`share KIND OP N%` is false when the share is unknown. So write constraints negatively, as `not (share essay > 0%)`: unknown courses pass instead of being flagged. Press `i` on a course to see its grading, the raw text it came from, and its summary.
 
 ## Editing a value
 

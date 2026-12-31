@@ -48,6 +48,7 @@ let syntax_help ~constraints categories inner =
       expression "before MA1|COM-300   after BA4|CS-202   sem >= MA1   autumn   spring";
       expression "BA   MA   hors-plan   section SC   in-section   dept CS   ects >= 4cr   grade >= 4.0";
       expression "compulsory   compensated   graded   in|maybe|out|taken   code/name/search";
+      expression "exam written|oral|semester   share final|essay|project|... >= 80%";
     ]
   @ names "cat (supports * wildcards):" paths
 

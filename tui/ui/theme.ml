@@ -71,6 +71,9 @@ let neighbour_emphasis = A.(st bold ++ st underline)
 (* compose styles / layer foreground onto a surface background *)
 let on back attr = A.(back ++ attr)
 let emph attr = A.(attr ++ st bold)
+
+(* a rule drawn under a line of text: hour boundaries that take no height *)
+let ruled attr = A.(attr ++ st underline)
 let dim_italic = A.(dim ++ st italic)
 
 (* ── domain -> style funnels ── *)

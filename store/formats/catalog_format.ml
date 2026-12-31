@@ -55,6 +55,28 @@ let years fs s =
     | None, [] -> Offer.Every
     | None, ys -> Offer.Not_given_in ys)
 
+(* (exam written winter) · (exam semester summer) *)
+let exam s =
+  match s with
+  | Sexp.List [ f ] ->
+      map (fun form -> Assessment.{ form; session = None }) (enum Assessment.forms) f
+  | Sexp.List [ f; se ] ->
+      let* form = enum Assessment.forms f in
+      let* session = enum Assessment.sessions se in
+      Ok Assessment.{ form; session = Some session }
+  | _ -> fail s "expected (written|oral|semester [winter|summer])"
+
+(* one graded part: (final 60) or (project) when the weight isn't stated *)
+let part s =
+  match s with
+  | Sexp.List [ k ] -> map (fun kind -> Assessment.{ kind; weight = None }) (enum Assessment.kinds) k
+  | Sexp.List [ k; w ] ->
+      let* kind = enum Assessment.kinds k in
+      let* w = int w in
+      if w < 0 || w > 100 then fail s "a weight is a percentage, 0 to 100"
+      else Ok Assessment.{ kind; weight = Some w }
+  | _ -> fail s "expected (KIND [PERCENT]), e.g. (final 60) or (project)"
+
 type entry = {
   info : Course.info;
   requires : Code.t list list;
@@ -90,6 +112,11 @@ let course_info ~known s =
             "recommends";
             "slots";
             "page";
+            "summary";
+            "content";
+            "exam";
+            "assessment";
+            "assessment-text";
           ]
     in
     let* c = field fs "code" code in
@@ -103,12 +130,35 @@ let course_info ~known s =
     let* recommends = field_list fs "recommends" groups in
     let* slots = field_list fs "slots" slot in
     let* page = field_opt fs "page" atom in
+    let* summary = field_opt fs "summary" atom in
+    let* content = field_opt fs "content" atom in
+    let* exam_v =
+      match find fs "exam" with
+      | None -> Ok None
+      | Some (_, args) -> map Option.some exam (Sexp.List args)
+    in
+    let* parts = field_list fs "assessment" part in
+    let* text = field_opt fs "assessment-text" atom in
+    let assessment =
+      match (exam_v, parts, text) with
+      | None, [], None -> None
+      | exam, parts, text ->
+          Some Assessment.{ exam; parts; text = Option.value ~default:"" text }
+    in
+    let about =
+      Course.
+        {
+          summary = Option.value ~default:"" summary;
+          content = Option.value ~default:"" content;
+          assessment;
+        }
+    in
     if ects < 0 then fail s "ECTS can't be negative"
     else if seasons = [] then
       fail s "%s: no season, so it could never be taken" (Code.to_string c)
     else
       let offer = Offer.{ seasons; years; not_before = None } in
       let info : Course.info =
-        { code = c; name; ects; listed; plans; offer; slots; page }
+        { code = c; name; ects; listed; plans; offer; slots; page; about }
       in
       Ok { info; requires; recommends }

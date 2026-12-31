@@ -40,7 +40,14 @@ let catalogue_height (f : Frame.t) size =
   | Some (_, ch) -> max 1 (ch - 2 - extra)
   | None -> 0
 
+(* the preview can't scroll past its end; the limit depends on the screen, so it's set here *)
+let clamp_info (m : App.model) size =
+  match (m.overlay, App.selected m) with
+  | Some (Info n), Some x -> { m with overlay = Some (Info (min n (Info_popup.max_scroll x size))) }
+  | _ -> m
+
 let draw (m : App.model) ((w, h) as size) =
+  let m = clamp_info m size in
   let f = Frame.of_model m in
   let m = Catalogue.scroll (catalogue_height f size) f in
   let f = { f with m } in
@@ -67,6 +74,7 @@ let draw (m : App.model) ((w, h) as size) =
     | Some (Counts_picker idx) -> Counts_picker.overlay f idx size screen
     | Some (Program_picker row) -> Program_picker.overlay f row size screen
     | Some (Timeline_editor idx) -> Program_picker.timeline_overlay f idx size screen
+    | Some (Info n) -> Info_popup.draw f n size screen
     | Some Help -> Help.overlay size screen
   in
   (m, screen)

@@ -171,7 +171,17 @@ let lift_scalar check s =
   | Error msg -> fail s "%s" msg
 
 let hour = lift_scalar expect_time
+(* a share of the grade: 80% (the % is required, so it can't be mistaken for a count) *)
+let expect_percent raw =
+  let n = String.length raw in
+  if n < 2 || raw.[n - 1] <> '%' then Error (Printf.sprintf "expected a percentage (e.g. 80%%), got %s" raw)
+  else
+    match int_of_string_opt (String.sub raw 0 (n - 1)) with
+    | Some p when p >= 0 && p <= 100 -> Ok p
+    | _ -> Error (Printf.sprintf "a percentage goes from 0%% to 100%%, got %s" raw)
+
 let credits_val = lift_scalar expect_credits
+let percent_val = lift_scalar expect_percent
 let grade_val = lift_scalar expect_grade
 
 let target ~profile s =
@@ -257,6 +267,14 @@ let rec decode ?profile : Filter.t Decode.t = function
               let* op = comparison op in
               map (fun n -> Credits (op, n)) credits_val n
           | _ -> fail s "expected (ects OP CREDITS), e.g. (ects >= 4cr)")
+      | "exam" -> unary (fun f -> Exam_form f) (enum Assessment.forms)
+      | "share" -> (
+          match args with
+          | [ k; op; n ] ->
+              let* k = enum Assessment.kinds k in
+              let* op = comparison op in
+              map (fun n -> Share (k, op, n)) percent_val n
+          | _ -> fail s "expected (share KIND OP PERCENT), e.g. (share final >= 80%%)")
       | "all" -> Result.map (fun fs -> All fs) (all (decode ?profile) args)
       | "any" -> Result.map (fun fs -> Any fs) (all (decode ?profile) args)
       | "not" -> unary (fun f -> Not f) (decode ?profile)
