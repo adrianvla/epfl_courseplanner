@@ -31,7 +31,7 @@ Set `COURSE_PLANNING_DATA=/path/to/dir` to load a different data folder.
 | Course | `↑↓` / `j k` · `Space` · `←→` / `h l` · `a` | Select · cycle `in → maybe → out` (or retake failed) · slide/pin semester · unpin |
 | Course | `G` · `C` · `n` · `1-3`/`+`/`-`/`0` · `o` | Enter/clear grade (1.0–6.0) · switch where it counts (incl. `hors-plan`) · edit/clear note (`?`) · rate · open EPFL page |
 | Bulk & View | `I` / `M` / `X` · `g` · `b` · `/` · `Esc` · `N` | Bulk in/maybe/out visible · group (block/season/sem) · quick block filter · filter expression · clear · marquee names/codes |
-| Degree | `S` · `T` · `E` | Switch BA/MA/Minor sections · edit BA/MA timeline & merge semesters · equivalences & transfers (forwarded GPA) |
+| Degree | `S` · `T` · `E` | Switch BA/MA/Minor sections · edit BA/MA timeline & merge semesters · equivalences & transfers (forwarded GPA; `e` edits the selected one) |
 | Constraints | `c` · `n` / `e` / `d` · `Space` · `t` · `f` | Focus constraints list · add/edit/delete rule · enable/disable · hard/soft · filter violating courses |
 | Layout & Session | `w` · `Tab` · `[ ]` · `< >` · `f` · `s` · `u` · `q` | Switch layout · focus pane · swap · resize · flip split · save · undo · quit |
 
@@ -65,6 +65,10 @@ ects (BA and sem >= MA1) <= 10cr
 avg (ba/block/*) >= 4.0
 distinct (ma/core/*) >= 4
 ```
+
+## Editing a value
+
+Every one-line editor opens on what is there: equivalences (`E`, then `e`), grades (`G`), notes (`n`), constraints (`e`) and the filter (`/`). Each kind of value has a line codec (`tui/editor/line_codec.ml`): `render` and `parse` are inverses, checked in `test/ui_test.ml`, and `Line_codec.place` decides whether the parsed value is new or replaces the one you opened.
 
 ## Architecture
 

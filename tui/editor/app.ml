@@ -5,7 +5,7 @@ open Course
 type draft = { editor : Filter_editor.t; previous : Code.t option; previous_top : int }
 
 type constraint_draft = Rule_ops.draft = {
-  index : int option;
+  target : Line_codec.target;
   hard : bool;
   editor : Filter_editor.t;
 }
@@ -111,6 +111,7 @@ type msg =
   | Equiv_open
   | Equiv_step of int
   | Equiv_new
+  | Equiv_edit_selected
   | Equiv_delete
   | Equiv_edit_action of Text_input.action
   | Equiv_apply
@@ -412,9 +413,10 @@ let update m msg =
       | Timeline_reset -> push_opt m (Picker_ops.reset_timeline m.world st)
       (* grade entry popup *)
       | Grade_open ->
+          let grades = World.effective_grades st in
           let init_text =
             match selected m with
-            | Some x -> Code.to_string (code x) ^ " "
+            | Some x -> Grade_ops.render (code x, Code.Map.find_opt (code x) grades)
             | None -> ""
           in
           { m with overlay = Some (Grade_edit (Text_input.of_string init_text)) }
@@ -474,18 +476,24 @@ let update m msg =
           }
       | Equiv_step d -> (
           match m.overlay with
-          | Some (Equiv_edit ({ adding = None; _ } as eq)) ->
+          | Some (Equiv_edit ({ editing = None; _ } as eq)) ->
               let cursor = Cursor.step ~len:(List.length st.equivs) d eq.cursor in
               { m with overlay = Some (Equiv_edit { eq with cursor }) }
           | _ -> m)
       | Equiv_new -> (
           match m.overlay with
           | Some (Equiv_edit eq) ->
-              { m with overlay = Some (Equiv_edit { eq with adding = Some Text_input.empty }) }
+              { m with overlay = Some (Equiv_edit (Equiv_ops.start New st.equivs eq)) }
+          | _ -> m)
+      | Equiv_edit_selected -> (
+          match m.overlay with
+          | Some (Equiv_edit ({ editing = None; cursor } as eq)) ->
+              let target = Line_codec.target_of_cursor st.equivs cursor in
+              { m with overlay = Some (Equiv_edit (Equiv_ops.start target st.equivs eq)) }
           | _ -> m)
       | Equiv_delete -> (
           match m.overlay with
-          | Some (Equiv_edit ({ adding = None; cursor } as eq)) when st.equivs <> [] ->
+          | Some (Equiv_edit ({ editing = None; cursor } as eq)) when st.equivs <> [] ->
               let eqs' = Equiv_ops.delete st.equivs cursor in
               let m' = push m (Edit.Set_equivs eqs') in
               let cursor' = Cursor.clamp ~len:(List.length eqs') cursor in
@@ -493,25 +501,24 @@ let update m msg =
           | _ -> m)
       | Equiv_edit_action action -> (
           match m.overlay with
-          | Some (Equiv_edit ({ adding = Some ed; _ } as eq)) ->
+          | Some (Equiv_edit ({ editing = Some (target, ed); _ } as eq)) ->
               let ed' = Text_input.update ed action in
-              { m with overlay = Some (Equiv_edit { eq with adding = Some ed' }) }
+              { m with overlay = Some (Equiv_edit { eq with editing = Some (target, ed') }) }
           | _ -> m)
       | Equiv_apply -> (
           match m.overlay with
-          | Some (Equiv_edit { adding = Some ed; _ }) -> (
-              match Equiv_ops.parse_line ~profile:p m.world.categories (courses m) ed.text with
+          | Some (Equiv_edit { editing = Some (target, ed); _ }) -> (
+              match Equiv_ops.codec.parse (p, m.world.categories, courses m) ed.text with
               | Error _ -> m
               | Ok e ->
-                  let eqs' = Equiv_ops.add_or_replace st.equivs e in
-                  let m' = push m (Edit.Set_equivs eqs') in
-                  let cursor = max 0 (List.length eqs' - 1) in
-                  { m' with overlay = Some (Equiv_edit { cursor; adding = None }) })
+                  let eqs', cursor = Equiv_ops.apply target st.equivs e in
+                  let m' = if eqs' = st.equivs then m else push m (Edit.Set_equivs eqs') in
+                  { m' with overlay = Some (Equiv_edit { cursor; editing = None }) })
           | _ -> m)
       | Equiv_cancel_add -> (
           match m.overlay with
-          | Some (Equiv_edit ({ adding = Some _; _ } as eq)) when st.equivs <> [] ->
-              { m with overlay = Some (Equiv_edit { eq with adding = None }) }
+          | Some (Equiv_edit ({ editing = Some _; _ } as eq)) when st.equivs <> [] ->
+              { m with overlay = Some (Equiv_edit { eq with editing = None }) }
           | Some (Equiv_edit _) -> { m with overlay = None }
           | _ -> m)
       (* where-it-counts category switcher (`C`) *)

@@ -830,6 +830,69 @@ let () =
   check (has_substr saved_text "(equiv (code EQ-PROPED)" && has_substr saved_text "(gpa 4.83)")
     "equivalence persists exact unrounded (gpa 4.83) cleanly to edits.sexp";
 
+  (* ── one-line editors open on what is there: render and parse are inverses ── *)
+  let ctx_eq = (f_eq.p, world.categories, f_eq.cs) in
+  List.iter
+    (fun (e : Equiv.t) ->
+      check (Line_codec.round_trips Equiv_ops.codec ctx_eq e)
+        ("equivalence line round-trips: " ^ Equiv_ops.render e))
+    (App.state m_eq).equivs;
+  let odd = { (List.hd (App.state m_eq).equivs) with gpa = Some 4.837; code = Result.get_ok (Code.of_string "EQ-ODD") } in
+  check (Line_codec.round_trips Equiv_ops.codec ctx_eq odd)
+    "a GPA with 3 decimals survives the line (no snapping to 2 decimals)";
+  let ungraded = { odd with gpa = None } in
+  check (Line_codec.round_trips Equiv_ops.codec ctx_eq ungraded) "an ungraded equivalence round-trips";
+  let graded =
+    List.filter_map
+      (fun x -> Option.map (fun g -> (code x, Some g)) (Code.Map.find_opt (code x) f_eq.grades))
+      f_eq.cs
+  in
+  let equiv_codes = List.map (fun (e : Equiv.t) -> e.code) (App.state m_eq).equivs in
+  List.iter
+    (fun cg ->
+      check (Line_codec.round_trips Grade_ops.codec (equiv_codes, f_eq.cs) cg)
+        ("grade line round-trips: " ^ Grade_ops.render cg))
+    graded;
+
+  (* place: New appends, At i replaces in place, [same] drops the entry it collides with *)
+  check (Line_codec.place New [ 1; 2 ] 3 = ([ 1; 2; 3 ], 2)) "place New appends";
+  check (Line_codec.place (At 0) [ 1; 2 ] 9 = ([ 9; 2 ], 0)) "place At replaces in place";
+  check (Line_codec.place ~same:( = ) (At 1) [ 1; 2; 3 ] 1 = ([ 1; 3 ], 0))
+    "place At drops the other element with the same key";
+
+  (* e on a selected equivalence opens its line; changing the GPA edits it in place *)
+  let opened = App.update (App.update { m_eq with overlay = None } Equiv_open) Equiv_edit_selected in
+  (match opened.overlay with
+  | Some (Equiv_edit { editing = Some (At 0, ed); _ }) ->
+      check (ed.text = Equiv_ops.render (List.hd (App.state m_eq).equivs))
+        "e prefills the selected equivalence's line"
+  | _ -> check false "e opens the editor on the selected equivalence");
+  let retyped =
+    String.fold_left
+      (fun acc c -> App.update acc (Equiv_edit_action (Insert (Uchar.of_char c))))
+      (App.update opened (Equiv_edit_action Clear))
+      "EQ-PROPED S26 60 5.10 ba/proped/* First-year equivalence"
+  in
+  let edited = App.update retyped Equiv_apply in
+  (match (App.state edited).equivs with
+  | [ e ] -> check (e.gpa = Some 5.10) "editing changes the GPA of the same entry"
+  | _ -> check false "editing keeps exactly one equivalence");
+  check (List.length edited.edits = List.length m_eq.edits + 1) "an edit is one undoable step";
+  let unchanged = App.update opened Equiv_apply in
+  check (List.length unchanged.edits = List.length m_eq.edits)
+    "saving an unchanged line records no edit";
+
+  (* G on a graded course opens on its grade *)
+  (match graded with
+  | (c, _) :: _ ->
+      let on_c = App.reconcile { m_eq with cursor = Some c } in
+      (match (App.update on_c Grade_open).overlay with
+      | Some (Grade_edit ed) ->
+          check (ed.text = Grade_ops.render (c, Code.Map.find_opt c f_eq.grades))
+            "G prefills the current grade"
+      | _ -> check false "G opens the grade editor")
+  | [] -> ());
+
   (* Strictly typed unit-safe DSL rejects untyped numbers & unit mismatches *)
   List.iter
     (fun (bad, msg) ->

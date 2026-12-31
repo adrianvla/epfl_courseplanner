@@ -1,15 +1,12 @@
 (* Pure parser & state operations for the `E` Equivalences & Transfers overlay.
-   Format: CODE SEM ECTS GRADE|- SATISFIES [NAME...]
-   Example: EQ-PROPED BA2 60 4.83 ba/proped/* First-year equivalence *)
+   One line per equivalence: CODE SEM ECTS GPA|- SATISFIES [NAME...]
+   Example: EQ-PROPED S26 60 4.83 ba/proped/* First-year equivalence *)
 open Course
 
 type draft = {
   cursor : int;
-  adding : Text_input.t option;
+  editing : (Line_codec.target * Text_input.t) option;  (** None: browsing the list *)
 }
-
-let open_draft (eqs : Equiv.t list) =
-  { cursor = 0; adding = (if eqs = [] then Some Text_input.empty else None) }
 
 let resolve_sem (p : Profile.t) s =
   let u = String.uppercase_ascii s in
@@ -28,6 +25,11 @@ let parse_gpa s =
       | Some g when g >= 1.0 && g <= 6.0 -> Ok (Some (Grade.clamp_gpa g))
       | _ -> Error ("expected GPA 1.00–6.00 or '-', got " ^ s))
 
+(* shortest text that reads back as exactly [g] *)
+let show_gpa_exact g =
+  let short = Grade.show_gpa g in
+  if float_of_string short = g then short else Printf.sprintf "%.17g" g
+
 let parse_satisfies ~profile categories cs sat_raw =
   match Filter_format.parse_expr ~profile categories sat_raw with
   | Ok f ->
@@ -35,9 +37,7 @@ let parse_satisfies ~profile categories cs sat_raw =
         match Category.matching categories (Filter_sexp.cat_pat sat_raw) with
         | cat :: _ -> cat.id
         | [] -> (
-            match
-              List.find_opt (Filter.matches profile f) cs
-            with
+            match List.find_opt (Filter.matches profile f) cs with
             | Some x -> x.counts.id
             | None -> (List.hd categories).id)
       in
@@ -97,11 +97,30 @@ let parse_line ~profile categories cs text =
                               })))))
   | _ ->
       Error
-        "Format: CODE SEM ECTS GRADE|- SATISFIES [NAME]   e.g. EQ-PROPED BA2 60 4.83 ba/proped/* First-year equivalence"
+        "Format: CODE SEM ECTS GPA|- SATISFIES [NAME]   e.g. EQ-PROPED S26 60 4.83 ba/proped/* First-year equivalence"
 
-let add_or_replace (eqs : Equiv.t list) (e : Equiv.t) =
-  let others = List.filter (fun (x : Equiv.t) -> not (Code.equal x.code e.code)) eqs in
-  others @ [ e ]
+let render (e : Equiv.t) =
+  String.concat " "
+    [
+      Code.to_string e.code;
+      Sem.to_string e.sem;
+      string_of_int e.ects;
+      (match e.gpa with Some g -> show_gpa_exact g | None -> "-");
+      e.satisfies_source;
+      e.name;
+    ]
 
-let delete (eqs : Equiv.t list) cur =
-  List.filteri (fun i _ -> i <> cur) eqs
+(* the line codec: context is (profile, categories, courses) *)
+let codec : (Profile.t * Category.t list * Course.t list, Equiv.t) Line_codec.t =
+  { render; parse = (fun (profile, categories, cs) text -> parse_line ~profile categories cs text) }
+
+let open_draft (eqs : Equiv.t list) =
+  { cursor = 0; editing = (if eqs = [] then Some (Line_codec.New, Text_input.empty) else None) }
+
+let start target eqs d = { d with editing = Some (target, Line_codec.start codec target eqs) }
+
+(* a code is unique: saving onto another entry's code replaces that entry *)
+let apply target eqs (e : Equiv.t) =
+  Line_codec.place ~same:(fun (a : Equiv.t) b -> Code.equal a.code b.code) target eqs e
+
+let delete (eqs : Equiv.t list) cur = List.filteri (fun i _ -> i <> cur) eqs

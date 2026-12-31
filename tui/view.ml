@@ -59,7 +59,7 @@ let draw (m : App.model) ((w, h) as size) =
     | Some (Filter d) ->
         Filter_popup.draw f d.editor (List.length f.visible) size screen
     | Some (Constraint_edit d) ->
-        Filter_popup.draw_constraint f ~editing:(Option.is_some d.index) ~hard:d.hard
+        Filter_popup.draw_constraint f ~editing:(d.target <> Line_codec.New) ~hard:d.hard
           d.editor size screen
     | Some (Grade_edit ed) -> Grade_popup.draw f ed size screen
     | Some (Note_edit ed) -> Note_popup.draw f ed size screen

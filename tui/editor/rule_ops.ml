@@ -1,18 +1,18 @@
 (* Pure state transitions for the unified Constraints list and Constraint Editor popup. *)
 
 type draft = {
-  index : int option;  (** None = new constraint; Some i = editing existing rule i *)
+  target : Line_codec.target;  (** New constraint, or At i: editing rule i *)
   hard : bool;
   editor : Filter_editor.t;
 }
 
-let open_new () = { index = None; hard = false; editor = Filter_editor.start_text "" }
+(* a constraint's line is its source text, kept verbatim, so render is [source] *)
+let open_new () = { target = New; hard = false; editor = Filter_editor.start_text "" }
 
 let open_edit (rules : Plan_constraint.t list) cur =
   match List.nth_opt rules cur with
   | None -> open_new ()
-  | Some r ->
-      { index = Some cur; hard = r.hard; editor = Filter_editor.start_text r.source }
+  | Some r -> { target = At cur; hard = r.hard; editor = Filter_editor.start_text r.source }
 
 let map_rules (rules : Plan_constraint.t list) f =
   let rules' = f rules in
@@ -51,21 +51,17 @@ let apply_editor (w : World.t) (st : Edit.state) (p : Profile.t) d =
       let rule : Plan_constraint.t =
         { label = None; source; spec; hard = d.hard; enabled = true }
       in
-      let rules' =
-        match d.index with
-        | None -> st.constraints @ [ rule ]
-        | Some idx ->
-            List.mapi
-              (fun i (r : Plan_constraint.t) ->
-                if i = idx then { rule with label = r.label; enabled = r.enabled } else r)
-              st.constraints
+      (* an edited rule keeps its label and on/off state *)
+      let rule =
+        match d.target with
+        | At i -> (
+            match List.nth_opt st.constraints i with
+            | Some (r : Plan_constraint.t) -> { rule with label = r.label; enabled = r.enabled }
+            | None -> rule)
+        | New -> rule
       in
+      let rules', next_cursor = Line_codec.place d.target st.constraints rule in
       let edit =
         if rules' = st.constraints then None else Some (Edit.Set_constraints rules')
-      in
-      let next_cursor =
-        match d.index with
-        | Some idx -> idx
-        | None -> max 0 (List.length rules' - 1)
       in
       Some (edit, next_cursor)

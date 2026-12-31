@@ -116,7 +116,7 @@ let note_edit_key : Notty.Unescape.key -> action option = function
   | key -> Option.map (fun a -> Msg (App.Note_edit_action a)) (text_edit_key key)
 
 let equiv_edit_key (d : Equiv_ops.draft) : Notty.Unescape.key -> action option =
-  match d.adding with
+  match d.editing with
   | Some _ -> (
       function
       | `ASCII 'C', [ `Ctrl ] -> Some Quit
@@ -128,7 +128,8 @@ let equiv_edit_key (d : Equiv_ops.draft) : Notty.Unescape.key -> action option =
       | `ASCII 'E', _ | `Escape, _ -> Some (Msg Close_overlay)
       | `Arrow `Up, _ | `ASCII 'k', _ -> Some (Msg (Equiv_step (-1)))
       | `Arrow `Down, _ | `ASCII 'j', _ -> Some (Msg (Equiv_step 1))
-      | `ASCII 'n', _ | `ASCII '+', _ | `Enter, _ -> Some (Msg Equiv_new)
+      | `ASCII 'n', _ | `ASCII '+', _ -> Some (Msg Equiv_new)
+      | `ASCII 'e', _ | `Enter, _ -> Some (Msg Equiv_edit_selected)
       | `ASCII 'd', _ | `Backspace, _ | `Delete, _ -> Some (Msg Equiv_delete)
       | `ASCII 'u', _ -> Some (Msg Undo)
       | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit

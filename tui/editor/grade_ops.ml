@@ -91,3 +91,22 @@ let complete_course (cs : Course.t list) (e : Text_input.t) =
   match match_course cs (String.trim e.text) with
   | c :: _ -> Text_input.of_string (Code.to_string (code c) ^ " ")
   | [] -> e
+
+(* the line a grade editor opens with: "CODE grade" when graded, "CODE " to type one *)
+let render (c, g) =
+  match g with
+  | Some g -> Code.to_string c ^ " " ^ Grade.show g
+  | None -> Code.to_string c ^ " "
+
+(* context: equivalence codes (graded as GPAs) and the courses; law:
+   parse ctx (render (c, Some g)) = Ok (c, Some g) *)
+let codec : (Code.t list * Course.t list, Code.t * Grade.t option) Line_codec.t =
+  {
+    render;
+    parse =
+      (fun (equiv_codes, cs) text ->
+        match parse_input ~equiv_codes ~selected:None cs text with
+        | Ok { course; action = Grade_set g } -> Ok (code course, Some g)
+        | Ok { course; action = Grade_clear } -> Ok (code course, None)
+        | Error e -> Error e);
+  }
