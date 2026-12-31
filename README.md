@@ -1,5 +1,6 @@
 # course_planning
-[ペースト済み 2026-12-31 2.34.55 午前.tiff](https://github.com/user-attachments/files/37034352/2026-12-31.2.34.55.tiff)
+<img width="1280" height="732" alt="ペースト済み-2026-12-31-2 34 55-午前" src="https://github.com/user-attachments/assets/22ea9406-c3b1-466f-bdd1-9fa84ea6da8a" />
+
 
 
 EPFL degree & timetable planner in OCaml + Notty.
