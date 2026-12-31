@@ -238,6 +238,34 @@ let text_input ?(back = Theme.popup_bg) ~prefix ~width (e : Text_input.t) =
   in
   I.(Canvas.text ~back Theme.accent_bold prefix <|> I.hcrop skip 0 body)
 
+(* a multi-line editor box: soft-wrapped rows, scrolled so the caret's row is in view;
+   [placeholder] shows dimmed while the buffer is empty *)
+let text_area ?(back = Theme.popup_bg) ?(placeholder = "") ~width ~height (e : Text_area.t) =
+  let width = max 2 width in
+  (* one column stays free for a caret at a row's end *)
+  let rows = Text_area.rows ~measure:Canvas.text_width ~width:(width - 1) e.text in
+  let cr = Text_area.caret_row rows e.caret in
+  let top = max 0 (cr - height + 1) in
+  let draw_row i (a, b) =
+    let seg x y = Canvas.text ~back Theme.plain (String.sub e.text x (y - x)) in
+    let img =
+      if i <> cr then seg a b
+      else if e.caret < b then
+        let j = Text_input.next_boundary e.text e.caret in
+        I.hcat
+          [ seg a e.caret; Canvas.text ~back Theme.caret_style (String.sub e.text e.caret (j - e.caret)); seg j b ]
+      else I.(seg a b <|> Canvas.text ~back Theme.caret_style " ")
+    in
+    I.hsnap ~align:`Left width img
+  in
+  let shown =
+    if e.text = "" && placeholder <> "" then
+      [ I.hsnap ~align:`Left width I.(Canvas.text ~back Theme.caret_style " " <|> Canvas.text ~back Theme.dim placeholder) ]
+    else List.filteri (fun i _ -> i >= top && i < top + height) (List.mapi draw_row rows)
+  in
+  let blank = Canvas.text ~back Theme.plain (String.make width ' ') in
+  I.vcat (shown @ List.init (max 0 (height - List.length shown)) (fun _ -> blank))
+
 (* ── filter syntax highlighting (single funnel for input, suggestions, examples, bar) ── *)
 let filter_expr ?(back = Theme.surface) ?caret ?force_kind text =
   let paint (t : Expr_lexer.token) =

@@ -237,9 +237,18 @@ let shown_sem (f : Frame.t) =
 
 let kind_word = function Slot.Lecture -> "lecture" | Exercises -> "exercises" | Lab -> "lab"
 
+(* the legend a printed timetable needs: the three kinds of meeting, nothing else *)
+let kind_legend () =
+  Canvas.hjoin ~sep:(Canvas.space 2)
+    (List.map
+       (fun k -> I.(Canvas.text (Theme.of_slot_box k) "  " <|> Canvas.text Theme.dim (" " ^ kind_word k)))
+       [ Slot.Lecture; Exercises; Lab ])
+
 let week (f : Frame.t) w h =
   let t = shown_sem f in
-  let here = Week.of_semester f.cs t in
+  let clean = f.m.week_clean in
+  (* clean: the semester as it will be lived and printed: only what counts, no marks *)
+  let here = Week.of_semester f.cs t |> List.filter (fun x -> (not clean) || Course.counted x) in
   let name c =
     match List.find_opt (fun x -> Code.equal (code x) c) here with
     | Some x -> x.info.name
@@ -256,17 +265,19 @@ let week (f : Frame.t) w h =
   in
   let title =
     I.hcat
-      [
-        sem_header f t;
-        Canvas.text Theme.dim
-          (if f.m.week_sem = None then "   ←→ other semesters"
-           else "   ←→ other semesters · a follow selection");
-      ]
+      ((if clean then
+          [
+            Canvas.text Theme.bold (Timetable.title f.p t);
+            Canvas.text Theme.dim (Printf.sprintf "  %d ECTS" (Plan.sem_ects ~grades:f.grades f.cs t));
+          ]
+        else [ sem_header f t ])
+      @ match f.m.notice with Some n -> [ Canvas.text Theme.good ("   " ^ n) ] | None -> [])
   in
   let spans = Frame.sem_clash_spans f t in
   let untimed = Week.untimed here in
   let foot =
-    (if spans = [] then [ Canvas.text Theme.good "no clashes" ]
+    (if clean then []
+     else if spans = [] then [ Canvas.text Theme.good "no clashes" ]
      else List.map (Paint.clash_span f) spans)
     @
     match untimed with
@@ -289,14 +300,16 @@ let week (f : Frame.t) w h =
   let n = max 1 (List.length hours) in
   let row_h = max 1 (max 0 (h - fixed) / n) in
   let pad s = Canvas.truncate col_w s |> fun s -> s ^ String.make (max 0 (col_w - Canvas.text_width s)) ' ' in
-  let attr_of e = Paint.slot_box_attr f ~conflict:`None e in
+  let attr_of (e : Week.entry) =
+    if clean then Theme.of_slot_box e.kind else Paint.slot_box_attr f ~conflict:`None e
+  in
   (* a line of a cell as data (mark, body), so the boundary can be drawn on it later *)
   let blank = ((Theme.dim, " "), (Theme.dim, pad "")) in
   (* a cell: exactly [row_h] lines. Its entries share them; each entry's first line
      names it, the rest are filled in its colour, so a course is a solid block *)
   let cell_lines d hr =
     let es = cell d hr in
-    let clash = Week.clash es in
+    let clash = (not clean) && Week.clash es in
     let shown, hidden =
       if List.length es <= row_h then (es, 0)
       else (List.filteri (fun i _ -> i < row_h - 1) es, List.length es - (row_h - 1))
@@ -312,14 +325,16 @@ let week (f : Frame.t) w h =
     in
     let more =
       if hidden = 0 then []
-      else [ ((Theme.clash, "×"), (Theme.clash, pad (Printf.sprintf "+%d more here" hidden))) ]
+      else
+        let more = pad (Printf.sprintf "+%d more here" hidden) in
+        [ (if clean then ((Theme.dim, " "), (Theme.dim, more)) else ((Theme.clash, "×"), (Theme.clash, more))) ]
     in
     let lines =
       if row_h = 1 && List.length es > 1 then
         (* one line for several courses: their codes, so the clash is still named *)
         [
-          ( (Theme.clash, "×"),
-            (Theme.clash, pad (String.concat " × " (List.map (fun (e : Week.entry) -> Code.to_string e.code) es))) );
+          ( (Theme.dim, if clean then " " else "×"),
+            ((if clean then Theme.plain else Theme.clash), pad (String.concat " × " (List.map (fun (e : Week.entry) -> Code.to_string e.code) es))) );
         ]
       else List.concat (List.mapi block shown) @ more
     in
@@ -361,4 +376,6 @@ let week (f : Frame.t) w h =
   in
   let grid = List.mapi (fun i hr -> row ~last:(i = List.length hours - 1) hr) hours in
   Canvas.fit w h
-    (I.vcat ((title :: Paint.slot_legend () :: days :: grid) @ (I.void 0 1 :: foot)))
+    (I.vcat
+       ((title :: (if clean then kind_legend () else Paint.slot_legend ()) :: days :: grid)
+       @ (I.void 0 1 :: foot)))

@@ -280,7 +280,7 @@ let detail (f : Frame.t) w h =
           | Some why -> [ Canvas.text (Theme.of_health h_.level) why ]
           | None -> [])
         @ (match Code.Map.find_opt (code x) f.st.notes with
-          | Some n -> [ Canvas.text Theme.warn ("? " ^ n) ]
+          | Some n -> [ Canvas.text Theme.warn ("? " ^ Note_text.summary n) ]
           | None -> [])
         @ moves
       in

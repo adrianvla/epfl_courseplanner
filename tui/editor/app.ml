@@ -14,7 +14,7 @@ type overlay =
   | Filter of draft
   | Constraint_edit of constraint_draft
   | Grade_edit of Text_input.t
-  | Note_edit of Text_input.t
+  | Note_edit of Text_area.t * overlay option  (** the notes editor, and where Esc returns *)
   | Equiv_edit of Equiv_ops.draft
   | Counts_picker of int
   | Program_picker of int
@@ -51,6 +51,8 @@ type model = {
   overlay : overlay option;
   show_names : bool;
   week_sem : Sem.t option;  (** the semester the `week` pane shows; None: follow the selection *)
+  week_clean : bool;  (** the `week` pane shows only what counts, as it will be printed *)
+  notice : string option;  (** a one-off message from an effect (where a page was written) *)
   tick : int;
   flash_on : bool;
   quitting : bool;
@@ -108,7 +110,7 @@ type msg =
   | Grade_complete
   | Grade_apply
   | Note_open
-  | Note_edit_action of Text_input.action
+  | Note_edit_action of Text_area.action
   | Note_apply
   | Equiv_open
   | Equiv_step of int
@@ -124,6 +126,7 @@ type msg =
   | Toggle_names
   | Week_step of int
   | Week_follow
+  | Week_clean
   | Info_open
   | Info_scroll of int
   | Toggle_help
@@ -196,6 +199,8 @@ let init world edits layouts =
       overlay = None;
       show_names = false;
       week_sem = None;
+      week_clean = false;
+      notice = None;
       tick = 0;
       flash_on = true;
       quitting = false;
@@ -260,7 +265,7 @@ let update m msg =
   match msg with
   | Tick -> { m with tick = m.tick + 1; flash_on = not m.flash_on }
   | _ -> (
-      let m = { m with flash_on = true } in
+      let m = { m with flash_on = true; notice = None } in
       let st = state m in
       let p = effective_profile m st in
       let on_selected f = Option.fold ~none:m ~some:f (selected m) in
@@ -459,18 +464,20 @@ let update m msg =
           | None -> m
           | Some x ->
               let existing = Option.value ~default:"" (Code.Map.find_opt (code x) st.notes) in
-              { m with overlay = Some (Note_edit (Text_input.of_string existing)) })
+              let back = match m.overlay with Some (Info _) as o -> o | _ -> None in
+              { m with overlay = Some (Note_edit (Text_input.of_string existing, back)) })
       | Note_edit_action action -> (
           match m.overlay with
-          | Some (Note_edit ed) ->
-              { m with overlay = Some (Note_edit (Text_input.update ed action)) }
+          | Some (Note_edit (ed, back)) ->
+              { m with overlay = Some (Note_edit (Text_area.update ed action, back)) }
           | _ -> m)
       | Note_apply -> (
           match (m.overlay, selected m) with
-          | Some (Note_edit ed), Some x ->
+          | Some (Note_edit (ed, back)), Some x ->
               let trimmed = String.trim ed.text in
               let note = if trimmed = "" then None else Some trimmed in
-              { (push m (Edit.Note (code x, note))) with overlay = None }
+              let m = if note = Code.Map.find_opt (code x) st.notes then m else push m (Edit.Note (code x, note)) in
+              { m with overlay = back }
           | _ -> { m with overlay = None })
       (* equivalences & transfers overlay *)
       | Equiv_open ->
@@ -580,6 +587,7 @@ let update m msg =
           in
           { m with week_sem = List.nth_opt span i }
       | Week_follow -> { m with week_sem = None }
+      | Week_clean -> { m with week_clean = not m.week_clean }
       | Info_open -> (
           match (m.overlay, selected m) with
           | Some (Info _), _ -> { m with overlay = None }

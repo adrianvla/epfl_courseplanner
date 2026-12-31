@@ -74,7 +74,9 @@ let note_cell x =
     |> Option.to_list
   in
   let note =
-    Code.Map.find_opt (code x) state.notes |> Option.map (cell ~tone:Warn) |> Option.to_list
+    Code.Map.find_opt (code x) state.notes
+    |> Option.map (fun n -> cell ~tone:Warn (Note_text.headline n))
+    |> Option.to_list
   in
   match worst @ blocked @ note with
   | first :: _ -> first
@@ -182,7 +184,7 @@ let check () =
     |> List.map (fun x ->
         [
           cell (Code.to_string (code x));
-          cell ~tone:Warn (Code.Map.find (code x) state.notes);
+          cell ~tone:Warn (Note_text.summary (Code.Map.find (code x) state.notes));
         ])
   in
   print (notes @ List.map (fun (k, v) -> [ cell k; cell ~tone:Warn v ]) w.questions)
@@ -216,8 +218,8 @@ let candidates () =
 let usage () =
   print_endline
     "\n\
-    \  report [sem | rules | check | prereqs | candidates | all | a28 | s27 ...]    tui \
-     to edit"
+    \  report [sem | rules | check | prereqs | candidates | all | a28 | s27 ... | print s27 > \
+     ba4.html]    tui to edit"
 
 let () =
   (match List.tl (Array.to_list Sys.argv) with
@@ -234,6 +236,10 @@ let () =
       constraints_table ();
       check ();
       prereqs ()
+  | [ "print"; arg ] -> (
+      match Sem.of_string (String.uppercase_ascii arg) with
+      | Ok t -> print_string (Timetable_html.render ~title:(Timetable.title p t) (Timetable.of_semester ~total:(Plan.sem_ects ~grades plan t) plan t))
+      | Error _ -> usage ())
   | [ arg ] -> (
       match Sem.of_string (String.uppercase_ascii arg) with
       | Ok t -> semester t

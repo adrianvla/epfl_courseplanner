@@ -1,7 +1,7 @@
 (* Single source of truth for keybindings: input dispatch and help documentation
    derive from the same definitions. *)
 
-type action = Msg of App.msg | Save | Open_page | Quit
+type action = Msg of App.msg | Save | Open_page | Print | Quit
 type binding = { keys : string; desc : string }
 type section = { title : string; bindings : binding list }
 
@@ -19,7 +19,7 @@ let sections =
           { keys = "1-3 / + - / 0"; desc = "rate interest (1–3) / clear" };
           { keys = "G"; desc = "enter or clear a course grade (1.0–6.0)" };
           { keys = "C"; desc = "switch where course counts (incl. hors-plan)" };
-          { keys = "n"; desc = "add, edit, or clear course note (?)" };
+          { keys = "n"; desc = "your notes on the course (several lines; also in the preview)" };
           { keys = "i"; desc = "preview: grading, summary, content" };
           { keys = "o"; desc = "open course page" };
         ];
@@ -46,6 +46,7 @@ let sections =
         [
           { keys = "w"; desc = "switch layout (planner / weeks / week / constraints)" };
           { keys = "←→ / a"; desc = "week pane: other semester / follow selection" };
+          { keys = "p / P"; desc = "week pane: clean view (no maybes) / print it" };
           { keys = "Tab"; desc = "focus next pane" };
           { keys = "[ ] / S-↑↓←→"; desc = "move focused pane" };
           { keys = "< >"; desc = "shrink / grow pane" };
@@ -113,9 +114,13 @@ let grade_edit_key : Notty.Unescape.key -> action option = function
 
 let note_edit_key : Notty.Unescape.key -> action option = function
   | `ASCII 'C', [ `Ctrl ] -> Some Quit
-  | `Enter, _ -> Some (Msg Note_apply)
-  | `Escape, _ -> Some (Msg Close_overlay)
-  | key -> Option.map (fun a -> Msg (App.Note_edit_action a)) (text_edit_key key)
+  | `Escape, _ | `ASCII 'S', [ `Ctrl ] -> Some (Msg Note_apply)
+  | `Enter, _ -> Some (Msg (Note_edit_action Newline))
+  | `Arrow `Up, _ -> Some (Msg (Note_edit_action Up))
+  | `Arrow `Down, _ -> Some (Msg (Note_edit_action Down))
+  | `Home, _ -> Some (Msg (Note_edit_action Line_home))
+  | `End, _ -> Some (Msg (Note_edit_action Line_end))
+  | key -> Option.map (fun a -> Msg (App.Note_edit_action (Edit a))) (text_edit_key key)
 
 let equiv_edit_key (d : Equiv_ops.draft) : Notty.Unescape.key -> action option =
   match d.editing with
@@ -184,6 +189,7 @@ let info_key : Notty.Unescape.key -> action option = function
   | `Page `Up, _ -> Some (Msg (Info_scroll (-10)))
   | `Page `Down, _ | `ASCII ' ', _ -> Some (Msg (Info_scroll 10))
   | `ASCII 'o', _ -> Some Open_page
+  | `ASCII 'n', _ -> Some (Msg Note_open)
   | `ASCII 'q', _ | `ASCII 'C', [ `Ctrl ] -> Some Quit
   | _ -> None
 
@@ -232,6 +238,8 @@ let week_pane_key : Notty.Unescape.key -> action option = function
   | `Arrow `Left, [] | `ASCII 'h', _ -> Some (Msg (Week_step (-1)))
   | `Arrow `Right, [] | `ASCII 'l', _ -> Some (Msg (Week_step 1))
   | `ASCII 'a', _ -> Some (Msg Week_follow)
+  | `ASCII 'p', _ -> Some (Msg Week_clean)
+  | `ASCII 'P', _ -> Some Print
   | _ -> None
 
 let course_action : Notty.Unescape.key -> action option = function

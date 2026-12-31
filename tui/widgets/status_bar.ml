@@ -32,8 +32,7 @@ let left_hints (f : Frame.t) =
         hint "clear/-" "remove";
         hint "Esc" "cancel";
       ]
-  | Some (App.Note_edit _) ->
-      [ hint "Enter" "save note"; hint "Ctrl-U" "clear"; hint "Esc" "cancel" ]
+  | Some (App.Note_edit _) -> [] (* the notes editor has its own key line *)
   | Some (App.Equiv_edit _) ->
       [
         hint "n" "new equiv";
@@ -73,6 +72,17 @@ let left_hints (f : Frame.t) =
         hint "f" "filter bad";
         hint "Esc" "back";
       ]
+  | None when m.focus = "week" ->
+      [
+        hint "←→" "semester";
+        hint "a" "follow selection";
+        hint "p" (if m.week_clean then "full view" else "clean view");
+        hint "P" "print";
+      ]
+      @ (match f.selected with
+        | Some _ -> [ hint "n" "notes"; hint "i" "preview" ]
+        | None -> [])
+      @ [ hint "w" "layout" ]
   | None -> (
       match f.selected with
       | None ->
@@ -81,7 +91,7 @@ let left_hints (f : Frame.t) =
           @ [ hint "w" "layout" ]
       | Some x ->
           let failed = Grade.outcome f.st.grades f.cs x = Grade.Failed in
-          [ hint "Space" (App.cycle_label ~failed x); hint "G" "grade"; hint "C" "counts"; hint "n" "note"; hint "i" "preview" ]
+          [ hint "Space" (App.cycle_label ~failed x); hint "G" "grade"; hint "C" "counts"; hint "n" "notes"; hint "i" "preview" ]
           @ (match x.choice with
             | Course.Want _ when Course.slot x <> None -> [ hint "←→" "slide" ]
             | _ -> [])

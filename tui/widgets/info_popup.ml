@@ -144,18 +144,24 @@ let prose inner text =
   in
   snd (List.fold_left render (None, []) lines)
 
-let lines inner (x : Course.t) =
+(* your own notes, line breaks kept as you typed them *)
+let notes inner text =
+  Note_text.lines text
+  |> List.concat_map (fun l -> if String.trim l = "" then [ blank ] else List.map (line Theme.plain) (wrap inner l))
+
+let lines ?note inner (x : Course.t) =
   let heading s = [ blank; line Theme.accent_bold s ] in
   let a = x.info.about in
-  heading "Grading" @ grading inner a.assessment
+  (match note with Some n -> heading "Your notes" @ notes inner n | None -> [])
+  @ heading "Grading" @ grading inner a.assessment
   @ (if a.summary = "" then [] else heading "Summary" @ prose inner a.summary)
   @ if a.content = "" then [] else heading "Content" @ prose inner a.content
 
 let inner_of size = Popup.inner_width ~max_width:96 size
 
 (* the most the body can scroll, so the view never scrolls past the end *)
-let max_scroll x ((_, h) as size) =
-  max 0 (List.length (lines (inner_of size) x) - max 1 (h - 9))
+let max_scroll ?note x ((_, h) as size) =
+  max 0 (List.length (lines ?note (inner_of size) x) - max 1 (h - 9))
 
 let draw (f : Frame.t) scroll size screen =
   match f.selected with
@@ -171,10 +177,12 @@ let draw (f : Frame.t) scroll size screen =
             line Theme.dim (Printf.sprintf "  %d ECTS" (ects x));
           ]
       in
-      let body = lines inner x |> List.filteri (fun i _ -> i >= scroll) in
+      let note = Code.Map.find_opt (code x) f.st.notes in
+      let body = lines ?note inner x |> List.filteri (fun i _ -> i >= scroll) in
       let footer =
         Canvas.hjoin ~sep:(Canvas.space ~back:bg 3)
           ([ Paint.key_hint ~back:bg "↑↓" "scroll" ]
+          @ [ Paint.key_hint ~back:bg "n" (if note = None then "add notes" else "edit notes") ]
           @ (if x.info.page = None then [] else [ Paint.key_hint ~back:bg "o" "course page" ])
           @ [ Paint.key_hint ~back:bg "Esc" "close" ])
       in

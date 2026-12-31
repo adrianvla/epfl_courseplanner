@@ -43,7 +43,9 @@ let catalogue_height (f : Frame.t) size =
 (* the preview can't scroll past its end; the limit depends on the screen, so it's set here *)
 let clamp_info (m : App.model) size =
   match (m.overlay, App.selected m) with
-  | Some (Info n), Some x -> { m with overlay = Some (Info (min n (Info_popup.max_scroll x size))) }
+  | Some (Info n), Some x ->
+      let note = Code.Map.find_opt (Course.code x) (App.state m).notes in
+      { m with overlay = Some (Info (min n (Info_popup.max_scroll ?note x size))) }
   | _ -> m
 
 let draw (m : App.model) ((w, h) as size) =
@@ -69,7 +71,7 @@ let draw (m : App.model) ((w, h) as size) =
         Filter_popup.draw_constraint f ~editing:(d.target <> Line_codec.New) ~hard:d.hard
           d.editor size screen
     | Some (Grade_edit ed) -> Grade_popup.draw f ed size screen
-    | Some (Note_edit ed) -> Note_popup.draw f ed size screen
+    | Some (Note_edit (ed, _)) -> Note_popup.draw f ed size screen
     | Some (Equiv_edit d) -> Equiv_popup.draw f d size screen
     | Some (Counts_picker idx) -> Counts_picker.overlay f idx size screen
     | Some (Program_picker row) -> Program_picker.overlay f row size screen

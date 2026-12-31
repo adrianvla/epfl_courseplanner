@@ -1010,30 +1010,99 @@ let () =
   check (Frame.sem_clash_spans (Frame.of_model m_no_taken_clash) ba3 = [])
     "scoping with `no-clash (not taken)` composes cleanly to ignore taken semesters";
 
-  (* ── Inline course note editor (`n`): add, render `?`, persist, clear, undo ── *)
-  let m_n0 = App.update { initial with cursor = Some ee_code } Note_open in
-  let m_n_typed =
+  (* ── Course notes (`n`): several lines, Esc keeps them, persist, clear, preview ── *)
+  let type_note m text =
     String.fold_left
-      (fun acc c -> App.update acc (Note_edit_action (Insert (Uchar.of_char c))))
-      m_n0 "check lab room"
+      (fun acc c ->
+        App.update acc
+          (Note_edit_action (if c = '\n' then Newline else Edit (Insert (Uchar.of_char c)))))
+      m text
   in
+  let m_n0 = App.update { initial with cursor = Some ee_code } Note_open in
+  let m_n_typed = type_note m_n0 "check lab room\nprof: Burg, labs on Fridays" in
   let s_note_popup = render_str (snd (View.draw m_n_typed (170, 52))) in
   check
-    (has_substr s_note_popup "Course Note" && has_substr s_note_popup "check lab room")
-    "n opens inline Note_popup showing live note preview";
+    (has_substr s_note_popup "Notes" && has_substr s_note_popup "check lab room"
+    && has_substr s_note_popup "labs on Fridays")
+    "n opens the notes editor showing every line";
   let m_noted = App.update m_n_typed Note_apply in
   let f_noted = Frame.of_model m_noted in
-  check (Code.Map.find_opt ee_code f_noted.st.notes = Some "check lab room")
-    "Enter saves note into Edit.state";
   check
-    (has_substr (Write.edits world.initial m_noted.edits) "(note EE-202b \"check lab room\")")
-    "note persists to edits.sexp";
+    (Code.Map.find_opt ee_code f_noted.st.notes = Some "check lab room\nprof: Burg, labs on Fridays")
+    "Esc keeps a multi-line note in Edit.state";
+  check (m_noted.overlay = None) "the editor closes back to the course list";
+  let written = Write.edits world.initial m_noted.edits in
+  check (has_substr written "(note EE-202b") "note persists to edits.sexp";
+  check
+    (match Parsexp.Many.parse_string written with
+    | Ok forms ->
+        List.exists
+          (function
+            | Sexplib0.Sexp.List [ Atom "note"; Atom "EE-202b"; Atom text ] ->
+                text = "check lab room\nprof: Burg, labs on Fridays"
+            | _ -> false)
+          forms
+    | Error _ -> false)
+    "a multi-line note round-trips through edits.sexp";
+  check
+    (Note_text.summary "check lab room\nprof: Burg\n\nmore" = "check lab room (+2 lines)")
+    "one-line places show the first line and how much more there is";
+  let m_same = App.update (App.update m_noted Note_open) Note_apply in
+  check (List.length m_same.edits = List.length m_noted.edits) "closing an unchanged note records no edit";
   let m_cleared =
     let m1 = App.update m_noted Note_open in
-    let m2 = App.update m1 (Note_edit_action Clear) in
+    let m2 = App.update m1 (Note_edit_action (Edit Clear)) in
     App.update m2 Note_apply
   in
   check (Code.Map.find_opt ee_code (App.state m_cleared).notes = None)
-    "clearing note in Note_popup removes it cleanly";
+    "clearing the notes removes them";
+  (* from the preview: n edits, Esc goes back to the preview, which shows the notes *)
+  let m_info = App.update { m_noted with overlay = None } Info_open in
+  let m_info_n = App.update m_info Note_open in
+  let m_back = App.update (type_note m_info_n "\nok") Note_apply in
+  check (match m_back.overlay with Some (Info _) -> true | _ -> false) "notes opened from the preview return to it";
+  let s_info = render_str (snd (View.draw m_back (170, 52))) in
+  check (has_substr s_info "Your notes" && has_substr s_info "labs on Fridays") "the preview shows your notes";
+
+  (* ── Text_area: moves across lines keep the column ── *)
+  let ta = Text_input.of_string "abcdef\nxy\nlonger line" in
+  let ta = { ta with caret = 4 } in
+  let down = Text_area.update ta Down in
+  check (down.caret = 9) "Down lands at the column, or the end of a shorter line";
+  let down2 = Text_area.update down Down in
+  check (down2.caret = 12) "Down again keeps the column it reached";
+  check ((Text_area.update down2 Up).caret = 9) "Up moves back a line";
+  check ((Text_area.update { ta with caret = 0 } Up).caret = 0) "Up on the first line goes to the start";
+  check ((Text_area.update ta Line_end).caret = 6 && (Text_area.update down Line_home).caret = 7)
+    "Home/End work within the line";
+  let rows = Text_area.rows ~measure:String.length ~width:6 "aaa bbb ccc\n\nz" in
+  check (rows = [ (0, 4); (4, 8); (8, 11); (12, 12); (13, 14) ]) "soft wrap breaks after spaces and keeps empty lines";
+  check (Text_area.caret_row rows 4 = 1 && Text_area.caret_row rows 12 = 3 && Text_area.caret_row rows 11 = 2)
+    "the caret's row follows wraps and line ends";
+
+  (* ── Clean timetable and the printable page ── *)
+  let tt = Timetable.of_semester f0.cs s27 in
+  check (List.for_all (fun (c : Timetable.course) -> Course.counted (find_course f0.cs (Code.to_string c.c_code))) tt.courses)
+    "the clean timetable holds only courses that count (no maybes)";
+  check
+    (List.for_all
+       (fun (a : Timetable.block) ->
+         a.lane < a.lanes
+         && List.for_all
+              (fun (b : Timetable.block) ->
+                a == b || a.day <> b.day || not (Timetable.overlaps a b) || a.lane <> b.lane)
+              tt.blocks)
+       tt.blocks)
+    "overlapping meetings never share a lane";
+  let html = Timetable_html.render ~title:"BA4 · Spring 2027" tt in
+  check (has_substr html "<!DOCTYPE html>" && has_substr html "size: A4 landscape" && has_substr html "ECTS")
+    "the printable page is a self-contained A4 landscape document";
+  check
+    (List.for_all (fun (c : Timetable.course) -> has_substr html (Code.to_string c.c_code)) tt.courses)
+    "every counted course is on the page";
+  let m_clean = App.update { initial with focus = "week"; week_sem = Some s27 } Week_clean in
+  check m_clean.week_clean "p toggles the clean week view";
+  let s_clean = render_str (snd (View.draw { m_clean with current = 2 } (200, 50))) in
+  check (not (has_substr s_clean "clash")) "the clean view has no clash marks or legend";
 
   print_endline "ui tests passed"
